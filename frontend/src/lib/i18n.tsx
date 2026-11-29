@@ -94,7 +94,7 @@ const AR: Record<string, string> = {
   'Retrain models now': 'أعد تدريب النماذج الآن', 'Retraining started. Results update in a few minutes.': 'بدأت إعادة التدريب. ستتحدث النتائج خلال دقائق.',
   'baseline {v}%': 'خط الأساس {v}%', 'Last model run': 'آخر تشغيل للنماذج', 'Users and roles': 'المستخدمون والأدوار', 'Add user': 'إضافة مستخدم',
   'Name': 'الاسم', 'Role': 'الدور', 'Last active': 'آخر نشاط', 'Active': 'نشط', 'Disabled': 'معطل', 'Pipeline checks': 'فحوصات النظام',
-  'Passed': 'ناجح', 'Failed': 'فشل', 'owner': 'المالك', 'manager': 'مدير', 'staff': 'موظف', 'admin': 'مسؤول النظام',
+  'Passed': 'ناجح', 'Run time': 'مدة التشغيل', 'Failed': 'فشل', 'owner': 'المالك', 'manager': 'مدير', 'staff': 'موظف', 'admin': 'مسؤول النظام',
   // generic
   'Loading…': 'جاري التحميل…', 'Something went wrong.': 'حدث خطأ.', 'Try again': 'حاول مرة أخرى',
   'No analysis yet': 'لا يوجد تحليل بعد', 'Upload your sales data to get recommendations.': 'ارفع بيانات مبيعاتك للحصول على التوصيات.',

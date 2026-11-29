@@ -96,7 +96,7 @@ export function AdminPage() {
               <>
                 <div className="setting-row"><span>{t('Status')}</span><Pill tone={run.status === 'done' ? 'good' : run.status === 'failed' ? 'critical' : 'info'}>{run.status}</Pill></div>
                 <div className="setting-row"><span>{t('Date')}</span><span>{day(run.started_at, lang, { year: true })} · {run.trigger}</span></div>
-                <div className="setting-row"><span>⏱</span><span className="num">{num(totalSec, 1)} s</span></div>
+                <div className="setting-row"><span>{t('Run time')}</span><span className="num">{num(totalSec, 1)} s</span></div>
                 {run.error && <p className="crit small">{run.error}</p>}
               </>
             ) : <p className="muted">{t('Nothing here right now.')}</p>}
