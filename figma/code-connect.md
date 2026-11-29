@@ -24,7 +24,7 @@ Change a colour in Figma, export again, run `npm run tokens`, and the website ch
 | Input (2:47) | Label, Placeholder | `Input` |
 | KPI Card (2:52) | Label, Value, Note | `KpiCard` |
 | Action Card (2:88) | Tone: Critical, Serious, Info, Warning, Neutral · Title, Count, Note | `ActionCard` (`tone`) |
-| Sidebar (2:138) | — | `Layout` in `frontend/src/components/Layout.tsx` |
+| Sidebar (2:138) | 10 nav items incl. Notifications with unread badge | `Layout` in `frontend/src/components/Layout.tsx` |
 | Toggle (8:380) | State: On, Off | `Toggle` (`checked`) |
 
 ## Screens
@@ -41,6 +41,11 @@ Change a colour in Figma, export again, run `npm run tokens`, and the website ch
 | AI assistant 7:457 / 8:1287 | `#/assistant` | `pages/Assistant.tsx` |
 | Settings 8:381 / 8:1328 | `#/settings` | `pages/Settings.tsx` |
 | Admin 8:483 / 8:1370 | `#/admin` | `pages/Admin.tsx` |
+| Notifications 21:1211 / 22:1294 | `#/notifications` | `pages/Notifications.tsx` |
+| Profile 21:1391 / 22:1379 | `#/profile` | `pages/Profile.tsx` |
+| Plan and Billing 21:1531 / 22:1415 | `#/billing` | `pages/Billing.tsx` |
+| Forgot Password 22:1211 / 22:1509 | `#/forgot-password` | `pages/Account.tsx` `ForgotPasswordPage` |
+| Reset Password 22:1253 / 22:1540 | `#/reset-password?token=…` | `pages/Account.tsx` `ResetPasswordPage` |
 
 The website adds a **Sales** screen (`pages/Sales.tsx`) that is not in the Figma file.
 Each Figma component's description says which React component it is, shows how to use it, and links to the file on GitHub
