@@ -58,4 +58,4 @@ def update_prefs(body: PrefsIn, user: User = Depends(current_user), db: Session 
         prefs[k] = {**(prefs.get(k) or {}), **v} if isinstance(v, dict) else v
     user.preferences = prefs
     db.commit()
-    return {k: v for k, v in prefs.items() if k not in ("avatar", "password_changed_at")}
+    return {k: v for k, v in prefs.items() if k not in ("avatar", "password_changed_at", "password_version")}

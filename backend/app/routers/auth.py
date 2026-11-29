@@ -42,15 +42,20 @@ RESET_MINUTES = 60
 
 
 def user_out(u: User, store: Store | None = None) -> dict:
-    prefs = {k: v for k, v in (u.preferences or {}).items() if k not in ("avatar", "password_changed_at")}
+    prefs = {k: v for k, v in (u.preferences or {}).items() if k not in ("avatar", "password_changed_at", "password_version")}
     return {"id": u.id, "name": u.name, "email": u.email, "role": u.role, "store_id": u.store_id,
             "store_name": store.name if store else None, "plan": store.plan if store else None,
             "avatar": (u.preferences or {}).get("avatar", ""), "preferences": prefs}
 
 
 def mark_password_changed(u: User) -> None:
-    """Sessions issued before now stop working (see deps.current_user)."""
-    u.preferences = {**(u.preferences or {}), "password_changed_at": int(time.time())}
+    """Every session issued before this change stops working (see deps.current_user)."""
+    prefs = u.preferences or {}
+    u.preferences = {**prefs, "password_version": int(prefs.get("password_version", 0)) + 1, "password_changed_at": int(time.time())}
+
+
+def token_for(u: User) -> str:
+    return create_token(u.id, u.store_id, u.role, int((u.preferences or {}).get("password_version", 0)))
 
 
 class ForgotIn(BaseModel):
@@ -63,7 +68,7 @@ class ResetIn(BaseModel):
 
 
 def _session(u: User, db: Session) -> dict:
-    return {"token": create_token(u.id, u.store_id, u.role), "user": user_out(u, db.get(Store, u.store_id))}
+    return {"token": token_for(u), "user": user_out(u, db.get(Store, u.store_id))}
 
 
 @router.post("/login")

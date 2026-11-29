@@ -10,8 +10,8 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..deps import current_user
 from ..models import Store, User
-from ..security import create_token, hash_password, verify_password
-from .auth import Password, mark_password_changed, user_out
+from ..security import hash_password, verify_password
+from .auth import Password, mark_password_changed, token_for, user_out
 
 router = APIRouter(prefix="/api/profile", tags=["profile"])
 AVATAR = re.compile(r"^data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$")
@@ -72,4 +72,4 @@ def change_password(body: PasswordIn, user: User = Depends(current_user), db: Se
     mark_password_changed(user)
     db.commit()
     # Other devices are signed out; this one gets a fresh session
-    return {"message": "Password changed.", "token": create_token(user.id, user.store_id, user.role)}
+    return {"message": "Password changed.", "token": token_for(user)}

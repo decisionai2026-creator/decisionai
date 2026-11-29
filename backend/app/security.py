@@ -29,9 +29,11 @@ def verify_password(password: str, stored: str) -> bool:
         return False
 
 
-def create_token(user_id: int, store_id: int, role: str) -> str:
+def create_token(user_id: int, store_id: int, role: str, password_version: int = 0) -> str:
+    """password_version goes up on every password change or reset; older tokens then stop working."""
     now = datetime.now(timezone.utc)
-    payload = {"sub": str(user_id), "store": store_id, "role": role, "iat": now, "exp": now + timedelta(hours=settings.token_hours)}
+    payload = {"sub": str(user_id), "store": store_id, "role": role, "pv": password_version, "iat": now,
+               "exp": now + timedelta(hours=settings.token_hours)}
     return jwt.encode(payload, settings.secret_key, algorithm="HS256")
 
 

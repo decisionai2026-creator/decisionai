@@ -26,7 +26,7 @@ def current_user(creds: HTTPAuthorizationCredentials | None = Depends(bearer), d
     if user is None or not user.is_active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Account not found or disabled.")
     # A password change or reset signs out every session that started before it
-    if int(data.get("iat", 0)) < int((user.preferences or {}).get("password_changed_at", 0)):
+    if int(data.get("pv", 0)) != int((user.preferences or {}).get("password_version", 0)):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Your password was changed. Please log in again.")
     user.last_active = datetime.utcnow()
     db.commit()
