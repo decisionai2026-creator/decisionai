@@ -205,6 +205,15 @@ def main() -> None:
                                   "status": "analysed", "lines": len(sales), "net_sales_egp": float((sales.quantity * sales.unit_price_egp).sum()) if "unit_price_egp" in sales else 0,
                                   "error": "", "created_at": today, "report": {}}], "analysis_status": "done"})
     print(f"Demo data written to {OUT} ({sum(1 for _ in OUT.rglob('*.json'))} files)")
+    # Results summary (also used for the Chapter 7 test results)
+    print("RESULTS models", json.dumps(clean(fc.models)))
+    for b in fc.backtest:
+        print("RESULTS backtest", json.dumps(clean(b)))
+    print("RESULTS actions", json.dumps({k: int(v) for k, v in recs.action.value_counts().items()}, ensure_ascii=False))
+    print("RESULTS plan", round(float(plan.order_value_egp.sum()), 2), len(plan))
+    print("RESULTS segments", json.dumps({sg: int((cust.segment == sg).sum()) for sg in ORDER}), int(cust.alert_high_value_lapsed.sum()))
+    print("RESULTS checks", json.dumps(clean(res.checks)))
+    print("RESULTS seconds", json.dumps(clean(res.seconds)))
 
 
 if __name__ == "__main__":
