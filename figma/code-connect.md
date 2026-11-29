@@ -43,4 +43,6 @@ Change a colour in Figma, export again, run `npm run tokens`, and the website ch
 | Admin 8:483 / 8:1370 | `#/admin` | `pages/Admin.tsx` |
 
 The website adds a **Sales** screen (`pages/Sales.tsx`) that is not in the Figma file.
-The Figma components are also linked to these files with Code Connect, so Dev Mode in Figma shows the React code.
+Each Figma component's description says which React component it is, shows how to use it, and links to the file on GitHub
+(Dev Mode → Documentation). Figma's Code Connect feature needs an Organization or Enterprise plan; on Professional
+these description links do the same job.
