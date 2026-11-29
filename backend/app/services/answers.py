@@ -21,6 +21,31 @@ def _rule_answer(q: str, ctx: dict) -> tuple[str, str]:
     t = q.lower()
     acts = ctx["actions"]
     has = lambda *w: any(x in t for x in w)
+    if has("accura", "error", "wape", "reliab", "trust", "دقيق", "دقة", "خطأ", "غلط", "أثق", "اثق"):
+        rows = [b for b in ctx.get("model_accuracy") or [] if b.get("wape") is not None]
+        if not rows:
+            return ("لسه ماتقاسناش دقة النماذج. شغّل إعادة التدريب من صفحة الإدارة." if ar else
+                    "Model accuracy has not been measured yet. Run a retrain from the Admin page."), "Model back-test"
+        if ar:
+            parts = [f"{b['level']} ({b['model']}): خطأ {b['wape']}% مقابل {b['baseline_wape']}% للمتوسط المتحرك" for b in rows]
+            msg = "دقة التوقع على آخر 13 أسبوع (WAPE، كل ما يقل أحسن): " + "؛ ".join(parts) + "."
+        else:
+            parts = [f"{b['level']} ({b['model']}): {b['wape']}% error vs {b['baseline_wape']}% for the moving average" for b in rows]
+            msg = "Forecast error on the last 13 weeks (WAPE, lower is better): " + "; ".join(parts) + "."
+        return msg, "Model back-test on the last 13 weeks"
+    if has("promot", "advertis", "feature", "push", "روّج", "اروج", "أروج", "ترويج", "إعلان", "اعلان"):
+        a = acts.get("Promote", {})
+        top = ", ".join(p["name"] for p in ctx.get("promote_top", [])[:3])
+        msg = (f"روّج لـ {int(a.get('products', 0))} منتج متوقع يزيد الطلب عليهم وعندك مخزون كفاية. أهمهم: {top}." if ar else
+               f"Promote {int(a.get('products', 0))} products whose demand is forecast to rise and that have enough stock. Top picks: {top}.")
+        return msg, "Inventory actions: promote"
+    if has("champion", "segment", "loyal", "at risk", "how many customers", "شريحة", "شرائح", "الأبطال", "الأوفياء", "كام عميل"):
+        seg = ctx["segments"]
+        msg = ("شرائح العملاء: " + "، ".join(f"{k}: {v}" for k, v in seg.items()) + "." if ar else
+               "Customer segments: " + ", ".join(f"{k}: {v}" for k, v in seg.items()) + ".")
+        return msg, "Customer segments (RFM + K-Means)"
+    if has("stopped", "lapsed", "inactive", "lost customer", "بطلوا", "وقفوا", "مبقوش"):
+        return _customers(ctx, ar), "Customer segments (RFM + K-Means)"
     if has("order", "restock", "buy", "purchase", "اطلب", "أطلب", "طلب", "نطلب", "شراء", "نفاد", "تخلص", "يخلص"):
         plan = ctx["purchase_plan"]
         total = sum(p["order_value_egp"] for p in plan)
@@ -58,14 +83,8 @@ def _rule_answer(q: str, ctx: dict) -> tuple[str, str]:
                "Clear them with a discount, bundle them with best-sellers, or offer them to Champions as a lot.")
         return msg, "Inventory actions: dead stock"
     if has("call", "customer", "contact", "client", "عميل", "عملاء", "اتصل", "أكلم", "اكلم"):
-        lapsed = ctx["high_value_lapsed_customers"]
-        ids = ", ".join(c["customer_id"] for c in lapsed[:3])
-        at_risk = ctx["segments"].get("At risk", 0)
-        msg = (f"اتصل بالعملاء {ids}: من أعلى 10% صرفاً ومطلبوش من أكتر من 6 شهور. وكمان فيه {at_risk} عميل معرضين للفقد، ابعتلهم رسالة واتساب بعرض لفترة محدودة." if ar else
-               f"Call customers {ids}: they are in your top 10% by spend but have not ordered for 6+ months. "
-               f"Also send the {at_risk} At-risk customers a time-limited WhatsApp offer.")
-        return msg, "Customer segments (RFM + K-Means)"
-    if has("forecast", "ramadan", "season", "next month", "grow", "رمضان", "توقع", "الموسم", "الشهر الجاي"):
+        return _customers(ctx, ar), "Customer segments (RFM + K-Means)"
+    if has("forecast", "ramadan", "season", "next month", "grow before", "رمضان", "توقع", "الموسم", "الشهر الجاي"):
         rising = ctx["rising_categories_pct"]
         ev = ctx["upcoming_events"][0] if ctx["upcoming_events"] else None
         cats = ", ".join(f"{c} ({v:+.0f}%)" for c, v in rising.items()) or ("مفيش" if ar else "none")
@@ -78,7 +97,7 @@ def _rule_answer(q: str, ctx: dict) -> tuple[str, str]:
             if ev:
                 msg += f" Next season: {ev['event']} starts {ev['start']}."
         return msg, "13-week category forecast and Egyptian calendar"
-    if has("sales", "revenue", "growth", "margin", "مبيعات", "إيراد", "ربح", "نمو"):
+    if has("sales", "revenue", "growth", "growing", "margin", "doing", "مبيعات", "إيراد", "ربح", "نمو"):
         k = ctx["kpis"]
         msg = (f"مبيعات {k['period_label']}: {_fmt_egp(k['sales_ytd_egp'] or 0, True)}، بزيادة {k['sales_growth_pct']}% عن نفس الفترة السنة اللي فاتت. هامش الربح الإجمالي {k['gross_margin_pct']}%." if ar else
                f"Sales {k['period_label']}: {_fmt_egp(k['sales_ytd_egp'] or 0, False)}, {k['sales_growth_pct']:+}% on the same period last year "
@@ -88,3 +107,13 @@ def _rule_answer(q: str, ctx: dict) -> tuple[str, str]:
            "You can ask: What should I order this week? Which products need a discount? Who should I call? "
            "Which categories grow before Ramadan? How are sales this year?")
     return msg, ""
+
+
+def _customers(ctx: dict, ar: bool) -> str:
+    lapsed = ctx["high_value_lapsed_customers"]
+    ids = ", ".join(c["customer_id"] for c in lapsed[:3])
+    at_risk = ctx["segments"].get("At risk", 0)
+    msg = (f"اتصل بالعملاء {ids}: من أعلى 10% صرفاً ومطلبوش من أكتر من 6 شهور. وكمان فيه {at_risk} عميل معرضين للفقد، ابعتلهم رسالة واتساب بعرض لفترة محدودة." if ar else
+           f"Call customers {ids}: they are in your top 10% by spend but have not ordered for 6+ months. "
+           f"Also send the {at_risk} At-risk customers a time-limited WhatsApp offer.")
+    return msg
