@@ -15,6 +15,7 @@ import math
 import sys
 import zipfile
 from datetime import date, datetime
+from types import SimpleNamespace
 from pathlib import Path
 
 import numpy as np
@@ -27,6 +28,8 @@ from app.ml.pipeline import run_pipeline  # noqa: E402
 from app.ml.segmentation import ORDER, PLAYBOOK  # noqa: E402
 from app.services.answers import _rule_answer  # noqa: E402
 from app.services.kpis import compute_kpis  # noqa: E402
+from app.services.notify import run_messages  # noqa: E402
+from app.routers.billing import ANNUAL_PAID_MONTHS, PLANS  # noqa: E402
 
 DATASET = ROOT.parent / "data" / "Decisionai_Dataset_v2.zip"
 OUT = ROOT.parent / "frontend" / "public" / "demo"
@@ -185,12 +188,40 @@ def main() -> None:
         answers[q] = {"answer": text, "sources": source or "Latest Decisionai analysis", "engine": "built-in"}
     save("assistant", answers)
 
+    # Notifications (what the users see after this run) and billing
+    fake_run = SimpleNamespace(today=res.today.date(), info={"kpis": kpis, "high_value_lapsed": int(cust.alert_high_value_lapsed.sum()),
+                                                             "upcoming_events": events})
+    for lang in ("en", "ar"):
+        items = [{"id": i + 1, **m, "read": False, "created_at": f"{today}T06:01:00"} for i, m in enumerate(run_messages(fake_run, lang == "ar"))]
+        items.append({"id": len(items) + 1, "kind": "billing", "level": "good", "link": "/billing", "read": True,
+                      "created_at": "2025-11-01T10:00:00",
+                      "title": "تم استلام الدفع: خطة Pro لحد 30 نوفمبر 2026" if lang == "ar" else "Payment received: Pro plan until 30 Nov 2026",
+                      "body": "فاتورة DA-2025-00012، 9,990 ج.م." if lang == "ar" else "Invoice DA-2025-00012, EGP 9,990."})
+        save(f"notifications_{lang}", {"unread": sum(not n["read"] for n in items), "items": items,
+                                        "channels": {"email": True, "whatsapp": True}, "channels_available": {"email": True, "whatsapp": True},
+                                        "deliveries": [{"channel": "email", "kind": "alerts", "recipient": "owner@decisionai.app", "status": "sent",
+                                                        "subject": f"Decisionai: {len(items) - 1} new alerts", "created_at": f"{today}T06:01:05"},
+                                                       {"channel": "whatsapp", "kind": "alerts", "recipient": "010 1234 5678", "status": "sent",
+                                                        "subject": f"Decisionai: {len(items) - 1} new alerts", "created_at": f"{today}T06:01:06"}]})
+    save("billing", {"plan": "Pro", "paid_until": "2026-11-30",
+                     "plans": [{"name": k, **v, "annual_price_egp": v["price_egp"] * ANNUAL_PAID_MONTHS} for k, v in PLANS.items()],
+                     "invoices": [{"id": 1, "number": "DA-2025-00012", "plan": "Pro", "billing_cycle": "annual", "months": 12, "amount_egp": 9990,
+                                   "status": "paid", "payment_method": "instapay", "payment_reference": "IPN-778812",
+                                   "period_start": "2025-12-01", "period_end": "2026-11-30", "created_at": "2025-11-01T09:30:00",
+                                   "paid_at": "2025-11-01T10:00:00"}],
+                     "payment_methods": {"instapay": "decisionai@instapay", "bank_transfer": "Banque Misr · Decisionai · EG38 0002 …",
+                                         "wallet": "010 0000 0000 (Vodafone Cash)"},
+                     "can_manage": True, "can_confirm": False})
+
     # Settings, admin, uploads
     save("me", {"id": 1, "name": "Mohamed Elgebaly", "email": "owner@decisionai.app", "role": "owner", "store_id": 1,
-                "store_name": "Nile Home Store", "preferences": {}})
+                "store_name": "Nile Home Store", "plan": "Pro", "avatar": "", "preferences": {}, "phone": "010 1234 5678",
+                "last_active": f"{today}T09:00:00", "member_since": "2025-09-01T10:00:00"})
     save("settings", {"store": {"name": "Nile Home Store", "business_type": "Home and kitchen", "city": "Cairo", "phone": "",
-                                "currency": "EGP", "week_ends_on": "Thursday", "plan": "Growth"},
-                      "preferences": {"language": "en", "theme": "light", "notifications": {}}})
+                                "currency": "EGP", "week_ends_on": "Thursday", "plan": "Pro"},
+                      "preferences": {"language": "en", "theme": "light", "notifications": {k: True for k in ("urgent_restock", "weekly_plan", "high_value", "seasons")},
+                                      "channels": {"email": True, "whatsapp": True}},
+                      "channels_available": {"email": True, "whatsapp": True}, "phone": "010 1234 5678"})
     save("admin", {
         "model_health": fc.backtest, "models": fc.models,
         "last_run": {"id": 1, "status": "done", "started_at": f"{today}T06:00:00", "finished_at": f"{today}T06:01:00",
@@ -200,6 +231,9 @@ def main() -> None:
                   for i, (n, r) in enumerate([("Mohamed Elgebaly", "owner"), ("Youssef Sherif", "manager"),
                                               ("Wesal Mostafa", "staff"), ("Ahmed Emad", "admin")])],
         "uploads": [{"file_name": "sales_transactions.csv", "status": "analysed", "created_at": today}], "runs_total": 1,
+        "alerts": {"channels_available": {"email": True, "whatsapp": True},
+                   "deliveries": [{"channel": "email", "kind": "alerts", "recipient": "owner@decisionai.app", "status": "sent", "created_at": today}]},
+        "payments_to_confirm": 0,
     })
     save("uploads", {"uploads": [{"id": 1, "file_name": "sales_transactions.csv", "kind": "sales", "detected_format": "standard",
                                   "status": "analysed", "lines": len(sales), "net_sales_egp": float((sales.quantity * sales.unit_price_egp).sum()) if "unit_price_egp" in sales else 0,

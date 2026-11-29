@@ -9,7 +9,37 @@ export interface User {
   role: Role;
   store_id: number;
   store_name: string | null;
-  preferences: { language?: 'en' | 'ar'; theme?: 'light' | 'dark' };
+  plan?: string | null;
+  avatar?: string;
+  preferences: { language?: 'en' | 'ar'; theme?: 'light' | 'dark'; phone?: string };
+}
+
+export interface Profile extends User { phone: string; last_active: string | null; member_since: string | null }
+
+export type Channels = { email: boolean; whatsapp: boolean };
+
+export interface NotificationItem {
+  id: number; kind: string; level: 'critical' | 'warning' | 'info' | 'good'; title: string; body: string; link: string;
+  read: boolean; created_at: string | null;
+}
+
+export interface Delivery { channel: 'email' | 'whatsapp'; kind: string; recipient: string; subject?: string; status: 'sent' | 'failed' | 'not_configured'; error?: string; created_at: string | null }
+
+export interface NotificationsData {
+  unread: number; items: NotificationItem[]; channels: Channels; channels_available: Channels; deliveries: Delivery[];
+}
+
+export interface PlanInfo { name: string; price_egp: number; annual_price_egp: number; for: string; features: string[] }
+
+export interface Invoice {
+  id: number; number: string; plan: string; billing_cycle: 'monthly' | 'annual'; months: number; amount_egp: number;
+  status: 'awaiting_payment' | 'awaiting_confirmation' | 'paid' | 'cancelled'; payment_method: string; payment_reference: string;
+  period_start: string | null; period_end: string | null; created_at: string | null; paid_at: string | null;
+}
+
+export interface Billing {
+  plan: string; paid_until: string | null; plans: PlanInfo[]; invoices: Invoice[];
+  payment_methods: { instapay: string; bank_transfer: string; wallet: string }; can_manage: boolean; can_confirm: boolean;
 }
 
 export interface Session { token: string; user: User }
@@ -144,9 +174,13 @@ export interface AdminOverview {
   users: { id: number; name: string; email: string; role: Role; is_active: boolean; last_active: string | null }[];
   uploads: { file_name: string; status: string; created_at: string }[];
   runs_total: number;
+  alerts?: { channels_available: Channels; deliveries: Delivery[] };
+  payments_to_confirm?: number;
 }
 
 export interface SettingsData {
   store: { name: string; business_type: string; city: string; phone: string; currency: string; week_ends_on: string; plan: string };
-  preferences: { language: 'en' | 'ar'; theme: 'light' | 'dark'; notifications: Record<string, boolean> };
+  preferences: { language: 'en' | 'ar'; theme: 'light' | 'dark'; notifications: Record<string, boolean>; channels: Channels };
+  channels_available: Channels;
+  phone: string;
 }

@@ -103,7 +103,7 @@ def report_payment(invoice_id: int, body: PaymentIn, user: User = Depends(requir
     inv.payment_method, inv.payment_reference, inv.status = body.payment_method, body.payment_reference.strip(), "awaiting_confirmation"
     for admin in db.scalars(select(User).where(User.store_id == user.store_id, User.role == "admin", User.is_active.is_(True))).all():
         notify_user(db, admin, "billing", f"Payment to confirm: {inv.number}", f"EGP {inv.amount_egp:,.0f} by {inv.payment_method}, "
-                    f"reference {inv.payment_reference}.", "/settings/billing", "warning")
+                    f"reference {inv.payment_reference}.", "/billing", "warning")
     db.commit()
     return invoice_out(inv)
 
@@ -123,7 +123,7 @@ def confirm_payment(invoice_id: int, user: User = Depends(require_roles("admin")
     owner = db.get(User, inv.created_by) if inv.created_by else None
     if owner:
         title = f"Payment received: {inv.plan} plan until {inv.period_end:%-d %b %Y}"
-        notify_user(db, owner, "billing", title, f"Invoice {inv.number}, EGP {inv.amount_egp:,.0f}.", "/settings/billing", "good")
+        notify_user(db, owner, "billing", title, f"Invoice {inv.number}, EGP {inv.amount_egp:,.0f}.", "/billing", "good")
         deliver(db, owner, f"Decisionai: {title}", f"Thank you. Invoice {inv.number} for EGP {inv.amount_egp:,.0f} is paid.\n"
                 f"Your {inv.plan} plan runs from {inv.period_start:%-d %b %Y} to {inv.period_end:%-d %b %Y}.", kind="billing",
                 channels={"email": True})

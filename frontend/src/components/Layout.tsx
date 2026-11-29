@@ -5,6 +5,8 @@ import { can, useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
 import { Link, useRoute } from '../lib/router';
 import { Button } from './ui';
+import { Avatar } from './Avatar';
+import { useUnread } from '../lib/unread';
 
 const ICONS: Record<string, ReactNode> = {
   overview: <path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z" />,
@@ -16,6 +18,7 @@ const ICONS: Record<string, ReactNode> = {
   upload: <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />,
   settings: <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15l1.6 1.3-2 3.4-2-.7a7 7 0 0 1-2.2 1.3L14.4 22h-4l-.4-2.1a7 7 0 0 1-2.2-1.3l-2 .7-2-3.4L5.4 15a7 7 0 0 1 0-2.6L3.8 11l2-3.4 2 .7a7 7 0 0 1 2.2-1.3L10.4 5h4l.4 2a7 7 0 0 1 2.2 1.3l2-.7 2 3.4-1.6 1.4a7 7 0 0 1 0 2.6z" />,
   admin: <path d="M12 3l8 3v6c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V6l8-3z" />,
+  notifications: <path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16l-2-2zM10 21h4" />,
 };
 
 export function Logo({ size = 32 }: { size?: number }) {
@@ -32,10 +35,11 @@ export function Layout({ children, badge }: { children: ReactNode; badge?: numbe
   const { user, logout } = useAuth();
   const { path } = useRoute();
   const [open, setOpen] = useState(false);
+  const { unread } = useUnread();
   const items = [
     ['overview', '/overview', 'Overview'], ['sales', '/sales', 'Sales'], ['forecasts', '/forecasts', 'Forecasts'],
     ['inventory', '/inventory', 'Inventory actions'], ['customers', '/customers', 'Customers'], ['assistant', '/assistant', 'AI assistant'],
-    ['upload', '/upload', 'Upload data'], ['settings', '/settings', 'Settings'],
+    ['upload', '/upload', 'Upload data'], ['notifications', '/notifications', 'Notifications'], ['settings', '/settings', 'Settings'],
     ...(can.admin(user) ? [['admin', '/admin', 'Admin']] : []),
   ];
   return (
@@ -58,12 +62,16 @@ export function Layout({ children, badge }: { children: ReactNode; badge?: numbe
                 {t(label)}
               </span>
               {key === 'inventory' && badge ? <span className="badge">{badge}</span> : null}
+              {key === 'notifications' && unread ? <span className="badge" aria-label={t('{n} unread', { n: unread })}>{unread > 99 ? '99+' : unread}</span> : null}
             </Link>
           ))}
         </div>
         <div className="store-panel">
           {user?.store_name ?? 'Decisionai'}{DEMO && <b className="pill tone-info" style={{ marginInlineStart: 8 }}>Demo</b>}
-          <span>{user?.name} · {t(user?.role ?? '')}</span>
+          <Link to="/profile" className="me" ariaCurrent={path === '/profile'} onClick={() => setOpen(false)}>
+            <Avatar name={user?.name ?? ''} src={user?.avatar} size={30} />
+            <span><b>{user?.name}</b><small>{t(user?.role ?? '')} · {t('Profile')}</small></span>
+          </Link>
           <button type="button" onClick={logout}>{t('Log out')}</button>
         </div>
       </nav>

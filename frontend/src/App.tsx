@@ -2,7 +2,11 @@ import { useEffect, type ComponentType } from 'react';
 import { Layout, LoadingState } from './components/Layout';
 import { AdminPage } from './pages/Admin';
 import { AssistantPage } from './pages/Assistant';
+import { ForgotPasswordPage, ResetPasswordPage } from './pages/Account';
 import { LoginPage, SignupPage } from './pages/Auth';
+import { BillingPage } from './pages/Billing';
+import { NotificationsPage } from './pages/Notifications';
+import { ProfilePage } from './pages/Profile';
 import { CustomersPage } from './pages/Customers';
 import { ForecastsPage } from './pages/Forecasts';
 import { InventoryPage } from './pages/Inventory';
@@ -18,6 +22,10 @@ import { useTheme } from './lib/theme';
 const PAGES: Record<string, ComponentType> = {
   '/overview': OverviewPage, '/sales': SalesPage, '/forecasts': ForecastsPage, '/inventory': InventoryPage,
   '/customers': CustomersPage, '/assistant': AssistantPage, '/upload': UploadPage, '/settings': SettingsPage, '/admin': AdminPage,
+  '/profile': ProfilePage, '/notifications': NotificationsPage, '/billing': BillingPage,
+};
+const PUBLIC: Record<string, ComponentType> = {
+  '/login': LoginPage, '/signup': SignupPage, '/forgot-password': ForgotPasswordPage, '/reset-password': ResetPasswordPage,
 };
 
 export function App() {
@@ -32,15 +40,20 @@ export function App() {
     if (user?.preferences.theme) setTheme(user.preferences.theme);
   }, [user, setLang, setTheme]);
 
-  const isAuthPage = path === '/login' || path === '/signup';
+  const isAuthPage = path in PUBLIC;
   useEffect(() => {
     if (!ready) return;
     if (!user && !isAuthPage) navigate('/login');
-    else if (user && (isAuthPage || !PAGES[path] || (path === '/admin' && !can.admin(user)))) navigate('/overview');
+    else if (user && path === '/reset-password') return;   // a reset link opened while logged in still works
+    else if (user && (isAuthPage || !PAGES[path] || (path === '/admin' && !can.admin(user)) || (path === '/billing' && !can.billing(user))))
+      navigate('/overview');
   }, [ready, user, path, isAuthPage]);
 
   if (!ready) return <LoadingState />;
-  if (!user) return path === '/signup' ? <SignupPage /> : <LoginPage />;
+  if (!user || path === '/reset-password') {
+    const Public = PUBLIC[path] ?? LoginPage;
+    return <Public />;
+  }
   const Page = PAGES[path] ?? OverviewPage;
   return <Layout><Page /></Layout>;
 }

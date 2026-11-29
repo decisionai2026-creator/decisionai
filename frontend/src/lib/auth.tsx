@@ -8,9 +8,11 @@ interface Auth {
   login: (email: string, password: string) => Promise<void>;
   signup: (body: Record<string, string>) => Promise<void>;
   logout: () => void;
+  refresh: () => Promise<void>;
+  replaceToken: (token: string) => void;
 }
 
-const Ctx = createContext<Auth>({ user: null, ready: false, login: async () => {}, signup: async () => {}, logout: () => {} });
+const Ctx = createContext<Auth>({ user: null, ready: false, login: async () => {}, signup: async () => {}, logout: () => {}, refresh: async () => {}, replaceToken: () => {} });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -31,7 +33,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(s.token);
     setUser(s.user);
   }, []);
-  const value = useMemo(() => ({ user, ready, login, signup, logout }), [user, ready, login, signup, logout]);
+  const refresh = useCallback(async () => { setUser(await api.get<User>('/api/auth/me')); }, []);
+  const replaceToken = useCallback((token: string) => setToken(token), []);
+  const value = useMemo(() => ({ user, ready, login, signup, logout, refresh, replaceToken }),
+    [user, ready, login, signup, logout, refresh, replaceToken]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
@@ -41,4 +46,5 @@ export const can = {
   admin: (u: User | null) => !!u && (u.role === 'owner' || u.role === 'admin'),
   upload: (u: User | null) => !!u,
   editStore: (u: User | null) => !!u && (u.role === 'owner' || u.role === 'admin'),
+  billing: (u: User | null) => !!u && (u.role === 'owner' || u.role === 'admin'),
 };

@@ -5,6 +5,15 @@ import type { ChatMessage } from './types';
 const BASE = `${import.meta.env.BASE_URL ?? '/'}demo/`;
 const cache = new Map<string, Promise<unknown>>();
 const chat: ChatMessage[] = [];
+const readIds = new Set<number>();
+let allRead = false;
+const lang = () => (document.documentElement.lang === 'ar' ? 'ar' : 'en');
+type Notes = { unread: number; items: { id: number; read: boolean }[] };
+async function notes<T>(unreadOnly = false): Promise<T> {
+  const d = await file<Notes>(`notifications_${lang()}`);
+  const items = d.items.map((n) => ({ ...n, read: n.read || allRead || readIds.has(n.id) }));
+  return { ...d, unread: items.filter((n) => !n.read).length, items: unreadOnly ? items.filter((n) => !n.read) : items } as T;
+}
 
 function file<T>(name: string): Promise<T> {
   if (!cache.has(name)) {
@@ -24,6 +33,10 @@ export async function demoRequest<T>(method: string, path: string, body?: unknow
   if (method === 'GET') {
     switch (route) {
       case '/api/auth/me': return file<T>('me');
+      case '/api/profile': return file<T>('me');
+      case '/api/notifications': return notes<T>(q.get('unread_only') === 'true');
+      case '/api/notifications/count': return { unread: (await notes<Notes>()).unread } as T;
+      case '/api/billing': return file<T>('billing');
       case '/api/overview': return file<T>('overview');
       case '/api/sales': return file<T>('sales');
       case '/api/forecasts': return file<T>(`forecasts/${q.get('series') || 'Store total'}`);
@@ -58,6 +71,10 @@ export async function demoRequest<T>(method: string, path: string, body?: unknow
     return hit as T;
   }
   if (route === '/api/assistant/history' && method === 'DELETE') { chat.length = 0; return undefined as T; }
+  if (route === '/api/notifications/read-all') { allRead = true; return { unread: 0 } as T; }
+  const read = route.match(/^\/api\/notifications\/(\d+)\/read$/);
+  if (read) { readIds.add(Number(read[1])); return { unread: (await notes<Notes>()).unread } as T; }
+  if (route === '/api/auth/forgot-password') return { message: 'Demo: no email is sent.' } as T;
   if (method !== 'GET') throw new Error('This action needs the server. The demo shows saved results only.');
   throw new Error(`Not available in the demo: ${route}`);
 }

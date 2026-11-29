@@ -1,7 +1,8 @@
 // Figma: Admin (8:483)
 import { useState, type FormEvent } from 'react';
 import { ErrorState, LoadingState } from '../components/Layout';
-import { Button, Card, Input, KpiCard, PageHeader, Pill, Toast } from '../components/ui';
+import { Alert, Button, Card, Input, KpiCard, PageHeader, Pill, Toast } from '../components/ui';
+import { Link } from '../lib/router';
 import { api, ApiError } from '../lib/api';
 import { day, num } from '../lib/format';
 import { useI18n } from '../lib/i18n';
@@ -38,6 +39,9 @@ export function AdminPage() {
     <>
       <PageHeader title={t('Admin dashboard')} subtitle={t('Users, data uploads and AI model health')}
         actions={<Button variant="primary" onClick={retrain}>{t('Retrain models now')}</Button>} />
+      {!!data.payments_to_confirm && (
+        <Alert tone="warning"><b>{t('{n} payment(s) to confirm.', { n: data.payments_to_confirm })}</b> <Link to="/billing">{t('Open Plan and billing')}</Link></Alert>
+      )}
       <div className="grid grid-4">
         {data.model_health.slice(0, 4).map((m) => (
           <KpiCard key={m.level + m.model} label={`${m.level} · ${m.model}`} value={`${num(m.wape, 1)}%`}
@@ -106,6 +110,15 @@ export function AdminPage() {
               <div className="setting-row" key={k}><span className="small">{k.replaceAll('_', ' ')}</span><Pill tone={ok ? 'good' : 'critical'}>{ok ? t('Passed') : t('Failed')}</Pill></div>
             ))}
           </Card>
+          {data.alerts && (
+            <Card title={t('Alert channels')}>
+              {(['email', 'whatsapp'] as const).map((k) => (
+                <div className="setting-row" key={k}><span>{k === 'email' ? t('Email') : 'WhatsApp'}</span>
+                  <Pill tone={data.alerts!.channels_available[k] ? 'good' : 'neutral'}>{data.alerts!.channels_available[k] ? t('Set up') : t('Not set up')}</Pill></div>
+              ))}
+              <p className="muted small">{t('{n} messages tried recently', { n: data.alerts.deliveries.length })}. {t('Set SMTP_HOST or WHATSAPP_TOKEN on the server to send them.')}</p>
+            </Card>
+          )}
           <Card title={t('Recent uploads')}>
             {data.uploads.slice(0, 5).map((u, i) => (
               <div className="setting-row" key={i}><span className="small">{u.file_name}</span><Pill tone={u.status === 'failed' ? 'critical' : 'good'}>{t(u.status)}</Pill></div>

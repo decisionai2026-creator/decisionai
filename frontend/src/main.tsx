@@ -5,6 +5,7 @@ import { AuthProvider } from './lib/auth';
 import { I18nProvider } from './lib/i18n';
 import { RouterProvider } from './lib/router';
 import { ThemeProvider } from './lib/theme';
+import { UnreadProvider } from './lib/unread';
 import './styles/tokens.css';
 import './styles/base.css';
 
@@ -14,7 +15,9 @@ createRoot(document.getElementById('root')!).render(
       <I18nProvider>
         <RouterProvider>
           <AuthProvider>
-            <App />
+            <UnreadProvider>
+              <App />
+            </UnreadProvider>
           </AuthProvider>
         </RouterProvider>
       </I18nProvider>

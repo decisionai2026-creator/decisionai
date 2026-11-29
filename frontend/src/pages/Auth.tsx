@@ -7,7 +7,7 @@ import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
 import { Link, navigate } from '../lib/router';
 
-function Brand({ signup }: { signup?: boolean }) {
+export function Brand({ signup }: { signup?: boolean }) {
   const { t } = useI18n();
   const points = signup
     ? ['Set up your store in 3 minutes.', 'Upload your sales file', 'Get your first recommendations']
@@ -22,7 +22,7 @@ function Brand({ signup }: { signup?: boolean }) {
   );
 }
 
-function LangSwitch() {
+export function LangSwitch() {
   const { lang, setLang } = useI18n();
   return (
     <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -65,6 +65,7 @@ export function LoginPage() {
             value={email} onChange={(e) => setEmail(e.target.value)} required />
           <Input id="password" label={t('Password')} type="password" autoComplete="current-password" placeholder={t('Enter your password')}
             value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <div style={{ textAlign: 'end', marginTop: -6 }}><Link to="/forgot-password">{t('Forgot password?')}</Link></div>
           {error && <div className="form-error" role="alert">{error}</div>}
           <Button type="submit" variant="primary" block disabled={busy || !email || !password}>{busy ? t('Loading…') : t('Log in')}</Button>
           <p className="muted" style={{ textAlign: 'center' }}>
@@ -76,7 +77,8 @@ export function LoginPage() {
   );
 }
 
-const PLANS = [['Free', 0], ['Starter', 299], ['Growth', 699], ['Pro', 1499]] as const;
+// Chapter 3 revenue model
+const PLANS = [['Free', 0], ['Basic', 499], ['Pro', 999], ['Business', 1999]] as const;
 const TYPES = ['Home and kitchen', 'Grocery', 'Fashion', 'Electronics', 'Pharmacy', 'Other'];
 
 export function SignupPage() {
@@ -135,7 +137,7 @@ export function SignupPage() {
               {PLANS.map(([name, price]) => (
                 <button key={name} type="button" className="plan" aria-pressed={f.plan === name} onClick={() => setF({ ...f, plan: name })}>
                   <b>{name}</b>
-                  <div className="muted small">{price ? `${lang === 'ar' ? `${price} ج.م` : `EGP ${price}`} / ${t('month')}` : '—'}</div>
+                  <div className="muted small">{price ? `${lang === 'ar' ? `${price.toLocaleString('ar-EG')} ج.م` : `EGP ${price.toLocaleString('en-US')}`} / ${t('month')}` : t('Free')}</div>
                 </button>
               ))}
             </div>

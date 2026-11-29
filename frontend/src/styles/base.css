@@ -184,3 +184,37 @@ td .sub { display: block; font-size: 12px; color: var(--text-muted); margin-top:
   .two, .plans { grid-template-columns: 1fr 1fr; }
   .msg { max-width: 92%; }
 }
+
+/* ---------- profile link in the sidebar */
+.store-panel .me { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--nav-title); text-decoration: none; border-radius: var(--radius-control); padding: 6px; margin-inline: -6px; }
+.store-panel .me:hover, .store-panel .me[aria-current='page'] { background: var(--nav-active); }
+.store-panel .me span { display: flex; flex-direction: column; margin: 0; color: var(--nav-title); font-size: 13px; }
+.store-panel .me small { color: var(--nav-subtle); font-size: 12px; }
+.store-panel .me .avatar { display: inline-flex; margin: 0; }
+
+/* ---------- avatar */
+.avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 50%; object-fit: cover;
+  background: var(--accent-default); color: var(--text-on-accent); font-weight: 700; }
+.profile-head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+
+/* ---------- notifications */
+.notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.note { display: flex; gap: 12px; width: 100%; text-align: start; padding: 12px; border: 0; border-radius: var(--radius-control);
+  background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.note:hover { background: var(--bg-input); }
+.note.unread { background: var(--accent-soft); }
+.note-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.note-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex: none; background: var(--text-muted); }
+.dot.tone-critical { background: var(--status-critical); }
+.dot.tone-warning { background: var(--status-warning); }
+.dot.tone-info { background: var(--accent-default); }
+.dot.tone-good { background: var(--status-good-text); }
+
+/* ---------- billing */
+.plan-card { display: flex; flex-direction: column; gap: 8px; }
+.plan-card.current { border-color: var(--accent-default); box-shadow: 0 0 0 1px var(--accent-default) inset; }
+.plan-card .value { font-size: 26px; font-weight: 700; }
+.plan-card .features { list-style: none; padding: 0; margin: 4px 0 8px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-secondary); flex: 1; }
+.pay-methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 14px; }
+@media (max-width: 800px) { .pay-methods { grid-template-columns: 1fr; } }
