@@ -1,0 +1,114 @@
+"""Moving data between the database and pandas: master-data imports, sales imports and pipeline inputs."""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+from sqlalchemy import delete, insert, select
+from sqlalchemy.orm import Session
+
+from ..models import Customer, Product, SalesLine, Stock, Supplier
+
+MASTER_KINDS = {
+    "products": {"product_id", "description", "category", "supplier_id", "case_size", "unit_cost_egp"},
+    "suppliers": {"supplier_id", "supplier_name", "order_day"},
+    "stock": {"product_id", "stock_on_hand"},
+    "customers": {"customer_id", "customer_type"},
+}
+MODEL_OF = {"products": Product, "suppliers": Supplier, "stock": Stock, "customers": Customer}
+
+
+def master_kind(columns) -> str | None:
+    cols = {str(c).strip() for c in columns}
+    if {"invoice_id", "quantity"} <= cols:
+        return None                       # a sales file in the standard template
+    for kind, need in MASTER_KINDS.items():
+        if need <= cols:
+            return kind
+    return None
+
+
+def _records(df: pd.DataFrame, model, store_id: int) -> list[dict]:
+    cols = [c.key for c in model.__table__.columns if c.key != "store_id"]
+    d = df[[c for c in cols if c in df.columns]].copy()
+    d = d.replace({np.nan: None})
+    recs = d.to_dict("records")
+    for r in recs:
+        r["store_id"] = store_id
+    return recs
+
+
+def import_master(db: Session, store_id: int, kind: str, df: pd.DataFrame) -> int:
+    """Replace the store's products / suppliers / stock / customers with the uploaded table."""
+    model = MODEL_OF[kind]
+    df = df.copy()
+    for key in ("product_id", "supplier_id", "customer_id"):
+        if key in df:
+            df[key] = df[key].astype(str).str.strip()
+    if kind == "products":
+        for c, default in (("case_size", 1), ("lead_time_days", 7), ("wholesale_price_egp", 0), ("retail_price_egp", 0)):
+            df[c] = pd.to_numeric(df.get(c, default), errors="coerce").fillna(default)
+        df["case_size"] = df.case_size.clip(lower=1).astype(int)
+        df["lead_time_days"] = df.lead_time_days.astype(int)
+        df.loc[df.wholesale_price_egp <= 0, "wholesale_price_egp"] = df.retail_price_egp
+    if kind == "stock":
+        df["on_order_qty"] = pd.to_numeric(df.get("on_order_qty", 0), errors="coerce").fillna(0)
+        if "snapshot_date" in df:
+            df["snapshot_date"] = pd.to_datetime(df.snapshot_date).dt.date
+    db.execute(delete(model).where(model.store_id == store_id))
+    recs = _records(df.drop_duplicates(subset=[c.key for c in model.__table__.primary_key.columns if c.key != "store_id"]), model, store_id)
+    for i in range(0, len(recs), 5000):
+        db.execute(insert(model), recs[i:i + 5000])
+    db.commit()
+    return len(recs)
+
+
+def products_frame(db: Session, store_id: int) -> pd.DataFrame:
+    rows = db.execute(select(Product).where(Product.store_id == store_id)).scalars().all()
+    cols = [c.key for c in Product.__table__.columns if c.key != "store_id"]
+    return pd.DataFrame([{c: getattr(r, c) for c in cols} for r in rows], columns=cols)
+
+
+def import_sales(db: Session, store_id: int, upload_id: int | None, clean: pd.DataFrame, products: pd.DataFrame) -> int:
+    """Insert cleaned lines. Re-uploading the same invoices replaces them instead of counting them twice."""
+    cost = products.set_index("product_id").unit_cost_egp
+    d = clean.copy()
+    d["unit_cost_egp"] = d.product_id.map(cost).fillna(0.0)
+    d["invoice_datetime"] = pd.to_datetime(d.invoice_datetime)
+    for (source, ids) in d.groupby("source").record_id:
+        uniq = list(map(str, ids.unique()))
+        for i in range(0, len(uniq), 1000):
+            db.execute(delete(SalesLine).where(SalesLine.store_id == store_id, SalesLine.source == source,
+                                               SalesLine.record_id.in_(uniq[i:i + 1000])))
+    cols = ["source", "record_id", "original_invoice_id", "line_type", "invoice_datetime", "product_id", "quantity",
+            "unit_price_egp", "line_total_egp", "unit_cost_egp", "customer_id", "payment_method", "channel", "governorate"]
+    recs = d[cols].replace({np.nan: None}).to_dict("records")
+    for r in recs:
+        r["store_id"], r["upload_id"] = store_id, upload_id
+        r["invoice_datetime"] = r["invoice_datetime"].to_pydatetime()
+        r["quantity"] = int(r["quantity"])
+    for i in range(0, len(recs), 5000):
+        db.execute(insert(SalesLine), recs[i:i + 5000])
+    db.commit()
+    return len(recs)
+
+
+def sales_frame(db: Session, store_id: int) -> pd.DataFrame:
+    """Sales and returns (not shipping or discount lines), with the product category, for the models."""
+    q = (select(SalesLine.record_id.label("invoice_id"), SalesLine.invoice_datetime, SalesLine.product_id,
+                SalesLine.quantity, SalesLine.unit_price_egp, SalesLine.line_total_egp, SalesLine.unit_cost_egp,
+                SalesLine.customer_id, SalesLine.channel, SalesLine.payment_method, SalesLine.governorate, Product.category)
+         .join(Product, (Product.store_id == SalesLine.store_id) & (Product.product_id == SalesLine.product_id))
+         .where(SalesLine.store_id == store_id, SalesLine.line_type.in_(["sale", "return"])))
+    df = pd.DataFrame(db.execute(q).all())
+    if df.empty:
+        return pd.DataFrame(columns=["invoice_id", "invoice_datetime", "product_id", "quantity", "unit_price_egp", "line_total_egp",
+                                     "unit_cost_egp", "customer_id", "channel", "payment_method", "governorate", "category"])
+    df["invoice_datetime"] = pd.to_datetime(df.invoice_datetime)
+    df["customer_id"] = df.customer_id.fillna("").astype(str)
+    return df
+
+
+def table_frame(db: Session, model, store_id: int) -> pd.DataFrame:
+    rows = db.execute(select(model).where(model.store_id == store_id)).scalars().all()
+    cols = [c.key for c in model.__table__.columns if c.key != "store_id"]
+    return pd.DataFrame([{c: getattr(r, c) for c in cols} for r in rows], columns=cols)

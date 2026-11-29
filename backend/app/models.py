@@ -1,0 +1,230 @@
+"""Database tables. Every business table carries store_id, so one installation can serve many shops."""
+from __future__ import annotations
+
+from datetime import date, datetime
+
+from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, String, Text, func
+from sqlalchemy.orm import Mapped, mapped_column
+
+from .db import Base
+
+ROLES = ("owner", "manager", "staff", "admin")
+
+
+class Store(Base):
+    __tablename__ = "stores"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+    business_type: Mapped[str] = mapped_column(String(80), default="Home and kitchen")
+    city: Mapped[str] = mapped_column(String(80), default="Cairo")
+    phone: Mapped[str] = mapped_column(String(40), default="")
+    currency: Mapped[str] = mapped_column(String(8), default="EGP")
+    week_ends_on: Mapped[str] = mapped_column(String(12), default="Friday")
+    plan: Mapped[str] = mapped_column(String(20), default="Free")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(200), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(300))
+    role: Mapped[str] = mapped_column(String(20), default="owner")
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    preferences: Mapped[dict] = mapped_column(JSON, default=dict)
+    last_active: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class Supplier(Base):
+    __tablename__ = "suppliers"
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), primary_key=True)
+    supplier_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    supplier_name: Mapped[str] = mapped_column(String(160))
+    city: Mapped[str] = mapped_column(String(80), default="")
+    supplier_type: Mapped[str] = mapped_column(String(80), default="")
+    lead_time_days: Mapped[int] = mapped_column(Integer, default=7)
+    order_day: Mapped[str] = mapped_column(String(12), default="Sunday")
+
+
+class Product(Base):
+    __tablename__ = "products"
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), primary_key=True)
+    product_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    description: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str] = mapped_column(String(80), index=True)
+    category_ar: Mapped[str] = mapped_column(String(80), default="")
+    supplier_id: Mapped[str] = mapped_column(String(40), default="")
+    case_size: Mapped[int] = mapped_column(Integer, default=1)
+    lead_time_days: Mapped[int] = mapped_column(Integer, default=7)
+    unit_cost_egp: Mapped[float] = mapped_column(Float, default=0)
+    wholesale_price_egp: Mapped[float] = mapped_column(Float, default=0)
+    retail_price_egp: Mapped[float] = mapped_column(Float, default=0)
+    status: Mapped[str] = mapped_column(String(20), default="Active")
+
+
+class Customer(Base):
+    __tablename__ = "customers"
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), primary_key=True)
+    customer_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    customer_type: Mapped[str] = mapped_column(String(40), default="")
+    governorate: Mapped[str] = mapped_column(String(60), default="")
+    preferred_channel: Mapped[str] = mapped_column(String(40), default="")
+
+
+class Stock(Base):
+    __tablename__ = "stock"
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), primary_key=True)
+    product_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    stock_on_hand: Mapped[float] = mapped_column(Float, default=0)
+    on_order_qty: Mapped[float] = mapped_column(Float, default=0)
+    snapshot_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+
+
+class Upload(Base):
+    __tablename__ = "uploads"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), index=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    file_name: Mapped[str] = mapped_column(String(255))
+    kind: Mapped[str] = mapped_column(String(20), default="sales")           # sales | products | suppliers | stock | customers
+    detected_format: Mapped[str] = mapped_column(String(40), default="")
+    status: Mapped[str] = mapped_column(String(20), default="processing")    # processing | analysed | failed
+    lines: Mapped[int] = mapped_column(Integer, default=0)
+    net_sales_egp: Mapped[float] = mapped_column(Float, default=0)
+    report: Mapped[dict] = mapped_column(JSON, default=dict)
+    error: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class SalesLine(Base):
+    __tablename__ = "sales_lines"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"))
+    upload_id: Mapped[int | None] = mapped_column(ForeignKey("uploads.id"), nullable=True)
+    source: Mapped[str] = mapped_column(String(30), default="")
+    record_id: Mapped[str] = mapped_column(String(60))
+    original_invoice_id: Mapped[str] = mapped_column(String(60), default="")
+    line_type: Mapped[str] = mapped_column(String(12), default="sale")       # sale | return | shipping | discount
+    invoice_datetime: Mapped[datetime] = mapped_column(DateTime)
+    product_id: Mapped[str] = mapped_column(String(40), default="")
+    quantity: Mapped[int] = mapped_column(Integer)
+    unit_price_egp: Mapped[float] = mapped_column(Float)
+    line_total_egp: Mapped[float] = mapped_column(Float)
+    unit_cost_egp: Mapped[float] = mapped_column(Float, default=0)
+    customer_id: Mapped[str] = mapped_column(String(40), default="")
+    payment_method: Mapped[str] = mapped_column(String(40), default="")
+    channel: Mapped[str] = mapped_column(String(40), default="")
+    governorate: Mapped[str] = mapped_column(String(60), default="")
+    __table_args__ = (Index("ix_sales_store_time", "store_id", "invoice_datetime"),
+                      Index("ix_sales_store_record", "store_id", "source", "record_id"))
+
+
+class ModelRun(Base):
+    __tablename__ = "model_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), index=True)
+    trigger: Mapped[str] = mapped_column(String(40), default="upload")
+    status: Mapped[str] = mapped_column(String(20), default="running")       # running | done | failed
+    started_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    today: Mapped[date | None] = mapped_column(Date, nullable=True)
+    models: Mapped[dict] = mapped_column(JSON, default=dict)
+    backtest: Mapped[list] = mapped_column(JSON, default=list)
+    checks: Mapped[dict] = mapped_column(JSON, default=dict)
+    seconds: Mapped[dict] = mapped_column(JSON, default=dict)
+    info: Mapped[dict] = mapped_column(JSON, default=dict)
+    error: Mapped[str] = mapped_column(Text, default="")
+
+
+class ForecastRow(Base):
+    __tablename__ = "forecasts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("model_runs.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(10), default="forecast")         # forecast | history
+    level: Mapped[str] = mapped_column(String(20))
+    series: Mapped[str] = mapped_column(String(120))
+    week_end: Mapped[date] = mapped_column(Date)
+    units: Mapped[float] = mapped_column(Float)
+    model: Mapped[str] = mapped_column(String(60), default="")
+
+
+class ProductRecommendation(Base):
+    __tablename__ = "product_recommendations"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("model_runs.id"), index=True)
+    product_id: Mapped[str] = mapped_column(String(40))
+    description: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str] = mapped_column(String(80))
+    abc: Mapped[str] = mapped_column(String(2))
+    action: Mapped[str] = mapped_column(String(30), index=True)
+    reason: Mapped[str] = mapped_column(Text, default="")
+    stock_on_hand: Mapped[float] = mapped_column(Float)
+    on_order_qty: Mapped[float] = mapped_column(Float)
+    fc_4w: Mapped[float] = mapped_column(Float)
+    fc_13w: Mapped[float] = mapped_column(Float)
+    weeks_of_cover: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lead_time_days: Mapped[int] = mapped_column(Integer)
+    safety_stock: Mapped[float] = mapped_column(Float)
+    reorder_point: Mapped[float] = mapped_column(Float)
+    order_qty: Mapped[int] = mapped_column(Integer)
+    case_size: Mapped[int] = mapped_column(Integer)
+    order_value_egp: Mapped[float] = mapped_column(Float)
+    supplier_id: Mapped[str] = mapped_column(String(40), default="")
+    supplier_name: Mapped[str] = mapped_column(String(160), default="")
+    order_day: Mapped[str] = mapped_column(String(12), default="")
+    lost_units_if_ignored: Mapped[int] = mapped_column(Integer, default=0)
+    margin_at_risk_egp: Mapped[float] = mapped_column(Float, default=0)
+    excess_units: Mapped[int] = mapped_column(Integer, default=0)
+    cash_tied_egp: Mapped[float] = mapped_column(Float, default=0)
+    suggested_discount_pct: Mapped[float] = mapped_column(Float, default=0)
+    discounted_price_egp: Mapped[float] = mapped_column(Float, default=0)
+    unit_cost_egp: Mapped[float] = mapped_column(Float, default=0)
+    wholesale_price_egp: Mapped[float] = mapped_column(Float, default=0)
+    priority_egp: Mapped[float] = mapped_column(Float, default=0)
+
+
+class PurchasePlanRow(Base):
+    __tablename__ = "purchase_plan"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("model_runs.id"), index=True)
+    supplier_id: Mapped[str] = mapped_column(String(40))
+    supplier_name: Mapped[str] = mapped_column(String(160))
+    order_day: Mapped[str] = mapped_column(String(12))
+    order_date: Mapped[date] = mapped_column(Date)
+    expected_delivery: Mapped[date] = mapped_column(Date)
+    products: Mapped[int] = mapped_column(Integer)
+    urgent: Mapped[int] = mapped_column(Integer)
+    units: Mapped[int] = mapped_column(Integer)
+    order_value_egp: Mapped[float] = mapped_column(Float)
+    lead_time_days: Mapped[int] = mapped_column(Integer)
+
+
+class CustomerSegment(Base):
+    __tablename__ = "customer_segments"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("model_runs.id"), index=True)
+    customer_id: Mapped[str] = mapped_column(String(40))
+    recency_days: Mapped[int] = mapped_column(Integer)
+    frequency: Mapped[int] = mapped_column(Integer)
+    monetary_egp: Mapped[float] = mapped_column(Float)
+    segment: Mapped[str] = mapped_column(String(40), index=True)
+    alert_high_value_lapsed: Mapped[bool] = mapped_column(Boolean, default=False)
+    favourite_category: Mapped[str] = mapped_column(String(80), default="")
+    action: Mapped[str] = mapped_column(String(60), default="")
+    message: Mapped[str] = mapped_column(Text, default="")
+    suggested_products: Mapped[str] = mapped_column(Text, default="")
+    priority_egp: Mapped[float] = mapped_column(Float, default=0)
+
+
+class ChatMessage(Base):
+    __tablename__ = "chat_messages"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    role: Mapped[str] = mapped_column(String(12))            # user | assistant
+    content: Mapped[str] = mapped_column(Text)
+    sources: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

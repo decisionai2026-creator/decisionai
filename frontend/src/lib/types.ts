@@ -1,0 +1,152 @@
+// Shapes returned by the Decisionai API (backend/app/routers).
+
+export type Role = 'owner' | 'manager' | 'staff' | 'admin';
+
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
+  store_id: number;
+  store_name: string | null;
+  preferences: { language?: 'en' | 'ar'; theme?: 'light' | 'dark' };
+}
+
+export interface Session { token: string; user: User }
+
+export interface Point { week_end: string; units: number }
+
+export type ActionName = 'Restock – urgent' | 'Restock' | 'Promote' | 'Discount – overstock' | 'Clear – dead stock' | 'No action';
+export type ActionSlug = 'urgent' | 'restock' | 'promote' | 'discount' | 'clear' | 'none';
+
+export interface ActionSummary {
+  action: ActionName;
+  products: number;
+  order_value_egp: number;
+  margin_at_risk_egp: number;
+  cash_tied_egp: number;
+}
+
+export interface SeasonEvent { event: string; start: string; end: string; expected_date: boolean }
+
+export interface Overview {
+  data_up_to: string;
+  forecast_weeks: string[];
+  kpis: {
+    period_label: string;
+    sales_ytd_egp: number;
+    sales_growth_pct: number | null;
+    units_growth_pct: number | null;
+    gross_margin_pct: number | null;
+    revenue_12m_egp: number;
+    stock_value_egp: number;
+    dead_stock_share_pct: number | null;
+    purchase_plan_egp: number;
+    products_to_order: number;
+    suppliers_to_order: number;
+  };
+  actions: ActionSummary[];
+  season_alert: SeasonEvent | null;
+  rising_categories: Record<string, number>;
+  chart: { history: Point[]; forecast: Point[]; model: string };
+  restock_urgent: {
+    product_id: string; description: string; category: string; weeks_of_cover: number | null;
+    lead_time_days: number; order_qty: number; supplier_name: string; order_day: string;
+  }[];
+}
+
+export interface Accuracy {
+  level: string; model: string; wape: number; total_error: number; baseline: string;
+  baseline_wape: number; baseline_total_error: number; test_weeks: string;
+}
+
+export interface Forecasts {
+  data_up_to: string;
+  series: string;
+  series_options: string[];
+  history: Point[];
+  forecast: Point[];
+  model: string;
+  accuracy: Accuracy | null;
+  by_category: { category: string; last_13_weeks: number; next_13_weeks: number; change_pct: number | null; model: string }[];
+  top_products: { series: string; next_13_weeks: number }[];
+  upcoming_events: SeasonEvent[];
+}
+
+export interface Recommendation {
+  product_id: string; description: string; category: string; abc: string; action: ActionName; reason: string;
+  stock_on_hand: number; on_order_qty: number; fc_4w: number; fc_13w: number; weeks_of_cover: number | null;
+  lead_time_days: number; safety_stock: number; reorder_point: number; order_qty: number; case_size: number;
+  order_value_egp: number; supplier_id: string; supplier_name: string; order_day: string; lost_units_if_ignored: number;
+  margin_at_risk_egp: number; excess_units: number; cash_tied_egp: number; suggested_discount_pct: number;
+  wholesale_price_egp: number; discounted_price_egp: number; unit_cost_egp: number;
+}
+
+export interface InventoryActions {
+  data_up_to: string;
+  action: ActionSlug;
+  counts: Record<ActionSlug, number>;
+  total: number;
+  page: number;
+  page_size: number;
+  items: Recommendation[];
+  highlights: Record<'discount' | 'clear' | 'promote', Recommendation | null>;
+}
+
+export interface PlanRow {
+  supplier_id: string; supplier_name: string; order_day: string; order_date: string; expected_delivery: string;
+  products: number; urgent: number; units: number; order_value_egp: number; lead_time_days: number;
+}
+
+export interface Customers {
+  data_up_to: string;
+  total: number;
+  high_value_lapsed: number;
+  segments: { segment: string; customers: number; past_spend_egp: number; action: string; message: string }[];
+  contacts: {
+    customer_id: string; segment: string; alert_high_value_lapsed: boolean; recency_days: number; frequency: number;
+    monetary_egp: number; favourite_category: string; action: string; message: string; suggested_products: string;
+    preferred_channel: string;
+  }[];
+}
+
+export interface SalesSummary {
+  data_up_to: string;
+  period_label: string;
+  sales_ytd_egp: number;
+  sales_growth_pct: number | null;
+  units_growth_pct: number | null;
+  revenue_12m_egp: number;
+  gross_margin_pct: number | null;
+  monthly_sales: { month: string; sales_egp: number }[];
+  sales_by_category: { category: string; sales_egp: number }[];
+  sales_by_channel: { channel: string; sales_egp: number }[];
+  registered_sales_share_pct: number | null;
+  customers_12m: number;
+  invoices_12m: number;
+}
+
+export interface UploadRecord {
+  id: number; file_name: string; kind: string; detected_format: string; status: string; lines: number;
+  net_sales_egp: number; error: string; created_at: string;
+  report: { issues_fixed?: number; issues?: Record<string, number>; rows_read?: number; lines_out?: number;
+            checks?: { matches_report_total?: boolean; report_total_egp?: number }; rows_saved?: number };
+}
+
+export interface ChatMessage { role: 'user' | 'assistant'; content: string; sources?: string }
+
+export interface AdminOverview {
+  model_health: Accuracy[];
+  models: Record<string, string>;
+  last_run: { id: number; status: string; started_at: string; finished_at: string | null; seconds: Record<string, number>; error: string; trigger: string } | null;
+  checks: Record<string, boolean>;
+  data_up_to: string | null;
+  users: { id: number; name: string; email: string; role: Role; is_active: boolean; last_active: string | null }[];
+  uploads: { file_name: string; status: string; created_at: string }[];
+  runs_total: number;
+}
+
+export interface SettingsData {
+  store: { name: string; business_type: string; city: string; phone: string; currency: string; week_ends_on: string; plan: string };
+  preferences: { language: 'en' | 'ar'; theme: 'light' | 'dark'; notifications: Record<string, boolean> };
+}

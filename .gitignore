@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+node_modules/
+frontend/dist/
+frontend/dist-demo/
+frontend/public/demo/
+*.db
+.DS_Store
+.ipynb_checkpoints/
