@@ -15,6 +15,7 @@ from ..ml.pipeline import run_pipeline
 from ..models import (CustomerSegment, ForecastRow, ModelRun, ProductRecommendation, PurchasePlanRow, Stock, Supplier)
 from .data import products_frame, sales_frame, table_frame
 from .kpis import compute_kpis
+from .notify import notify_run
 
 log = logging.getLogger(__name__)
 
@@ -47,7 +48,8 @@ def _bulk(db: Session, model, rows: list[dict]) -> None:
             db.execute(insert(model), rows[i:i + 5000])
 
 
-def run_for_store(db: Session, store_id: int, trigger: str = "upload", run_backtest: bool | None = None) -> ModelRun:
+def run_for_store(db: Session, store_id: int, trigger: str = "upload", run_backtest: bool | None = None,
+                  notify: bool = True) -> ModelRun:
     run = ModelRun(store_id=store_id, trigger=trigger, status="running")
     db.add(run)
     db.commit()
@@ -80,7 +82,8 @@ def run_for_store(db: Session, store_id: int, trigger: str = "upload", run_backt
         run.status, run.finished_at, run.today = "done", datetime.utcnow(), res.today.date()
         run.models, run.backtest, run.checks, run.seconds = fc.models, fc.backtest, res.checks, res.seconds
         kpis = compute_kpis(sales, products, stock, res.products, res.purchase_plan, res.today)
-        run.info = {**res.info, "kpis": kpis, "as_of": fc.as_of.date().isoformat(), "forecast_weeks": [w.date().isoformat() for w in fc.weeks]}
+        run.info = {**res.info, "kpis": kpis, "as_of": fc.as_of.date().isoformat(), "forecast_weeks": [w.date().isoformat() for w in fc.weeks],
+                    "high_value_lapsed": int(res.customers.alert_high_value_lapsed.sum())}
         db.commit()
     except Exception as e:  # noqa: BLE001 - the error is shown on the Admin screen
         log.exception("pipeline failed for store %s", store_id)
@@ -88,4 +91,10 @@ def run_for_store(db: Session, store_id: int, trigger: str = "upload", run_backt
         run = db.get(ModelRun, run.id)
         run.status, run.error, run.finished_at = "failed", str(e)[:2000], datetime.utcnow()
         db.commit()
+    if notify:
+        try:
+            notify_run(db, run)
+        except Exception:  # noqa: BLE001 - alerts must never undo a finished analysis
+            log.exception("alerts failed for run %s", run.id)
+            db.rollback()
     return run

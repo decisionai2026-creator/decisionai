@@ -100,3 +100,111 @@ def test_signup_new_store_has_no_analysis_yet(client):
     assert client.get("/api/overview", headers=h).status_code == 409
     t = client.get("/api/uploads/templates/products")
     assert t.status_code == 200 and t.text.startswith("product_id")
+
+
+# ---------------------------------------------------------------- notifications, password reset, profile, billing
+
+def signup(client, email, name="Omar Nabil", store="Omar Store"):
+    r = client.post("/api/auth/signup", json={"name": name, "store_name": store, "email": email, "password": "FirstPass123"})
+    assert r.status_code == 201, r.text
+    return {"Authorization": f"Bearer {r.json()['token']}"}
+
+
+def test_model_run_creates_notifications(client):
+    h = login(client)
+    r = client.get("/api/notifications", headers=h)
+    assert r.status_code == 200
+    data = r.json()
+    kinds = {n["kind"] for n in data["items"]}
+    assert {"urgent_restock", "weekly_plan", "high_value"} <= kinds
+    assert data["unread"] == len(data["items"])
+    # no SMTP server in the tests: the email attempt is logged as not configured, not lost
+    assert data["deliveries"] and data["deliveries"][0]["status"] == "not_configured"
+    first = data["items"][0]["id"]
+    assert client.post(f"/api/notifications/{first}/read", headers=h).json()["unread"] == data["unread"] - 1
+    assert client.post("/api/notifications/read-all", headers=h).json()["unread"] == 0
+    assert client.get("/api/notifications/count", headers=h).json()["unread"] == 0
+
+
+def test_notifications_are_private(client):
+    owner_items = client.get("/api/notifications", headers=login(client)).json()["items"]
+    staff = login(client, "staff@decisionai.app")
+    assert client.post(f"/api/notifications/{owner_items[0]['id']}/read", headers=staff).status_code == 404
+
+
+def test_forgot_and_reset_password(client, monkeypatch):
+    from app.services import notify
+    sent = []
+    monkeypatch.setattr(notify, "send_email", lambda to, subject, text: (sent.append((to, text)), ("sent", ""))[1])
+    old = signup(client, "reset.me@example.com")
+    same = {"message": "If an account uses this email, a reset link is on its way. It works for one hour."}
+    assert client.post("/api/auth/forgot-password", json={"email": "nobody@example.com"}).json() == same
+    assert client.post("/api/auth/forgot-password", json={"email": "Reset.Me@example.com"}).json() == same
+    assert len(sent) == 1 and sent[0][0] == "reset.me@example.com"
+    token = sent[0][1].split("token=")[1].split()[0]
+    assert client.post("/api/auth/reset-password", json={"token": token, "password": "short"}).status_code == 422
+    assert client.post("/api/auth/reset-password", json={"token": token, "password": "BrandNew456"}).status_code == 200
+    assert client.post("/api/auth/reset-password", json={"token": token, "password": "Another789"}).status_code == 400
+    assert client.get("/api/auth/me", headers=old).status_code == 401          # old sessions are signed out
+    assert client.post("/api/auth/login", json={"email": "reset.me@example.com", "password": "FirstPass123"}).status_code == 401
+    assert client.post("/api/auth/login", json={"email": "reset.me@example.com", "password": "BrandNew456"}).status_code == 200
+
+
+def test_profile_and_password_change(client):
+    h = signup(client, "profile@example.com")
+    r = client.put("/api/profile", headers=h, json={"name": "Omar N.", "phone": "010 1234 5678"})
+    assert r.status_code == 200 and r.json()["name"] == "Omar N." and r.json()["phone"] == "010 1234 5678"
+    assert client.put("/api/profile", headers=h, json={"avatar": "data:text/html;base64,PGI+"}).status_code == 422
+    png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg=="
+    assert client.put("/api/profile", headers=h, json={"avatar": png}).json()["avatar"] == png
+    assert client.put("/api/profile", headers=h, json={"phone": "call me"}).status_code == 422
+    bad = client.post("/api/profile/password", headers=h, json={"current_password": "wrong-one", "new_password": "Second456"})
+    assert bad.status_code == 400
+    r = client.post("/api/profile/password", headers=h, json={"current_password": "FirstPass123", "new_password": "Second456"})
+    assert r.status_code == 200
+    assert client.get("/api/profile", headers={"Authorization": f"Bearer {r.json()['token']}"}).status_code == 200
+
+
+def test_alert_channel_preferences(client):
+    h = signup(client, "channels@example.com")
+    client.put("/api/settings/preferences", headers=h, json={"channels": {"whatsapp": True}, "notifications": {"seasons": False}})
+    p = client.get("/api/settings", headers=h).json()
+    assert p["preferences"]["channels"] == {"email": True, "whatsapp": True}
+    assert p["preferences"]["notifications"]["seasons"] is False and p["preferences"]["notifications"]["urgent_restock"] is True
+    assert p["channels_available"] == {"email": False, "whatsapp": False}
+
+
+def test_billing_annual_plan_paid_by_instapay(client):
+    owner = signup(client, "billing.owner@example.com", store="Billing Store")
+    data = client.get("/api/billing", headers=owner).json()
+    assert data["plan"] == "Free" and [p["name"] for p in data["plans"]] == ["Free", "Basic", "Pro", "Business"]
+    assert [p["price_egp"] for p in data["plans"]] == [0, 499, 999, 1999]
+    r = client.post("/api/billing/plan", headers=owner, json={"plan": "Pro", "billing_cycle": "annual"})
+    assert r.status_code == 201
+    inv = r.json()["invoice"]
+    assert inv["amount_egp"] == 9990 and inv["months"] == 12 and inv["status"] == "awaiting_payment"   # 10 months for 12
+    assert client.get("/api/billing", headers=owner).json()["plan"] == "Free"                          # not paid yet
+    pay = client.post(f"/api/billing/invoices/{inv['id']}/payment", headers=owner,
+                      json={"payment_method": "instapay", "payment_reference": "IPN-778812"})
+    assert pay.status_code == 200 and pay.json()["status"] == "awaiting_confirmation"
+    assert client.post(f"/api/billing/invoices/{inv['id']}/confirm", headers=owner).status_code == 403  # only an admin confirms
+    client.post("/api/admin/users", headers=owner, json={"name": "Billing Admin", "email": "billing.admin@example.com",
+                                                         "role": "admin", "password": "AdminPass123"})
+    admin = login_as(client, "billing.admin@example.com", "AdminPass123")
+    assert client.get("/api/admin/overview", headers=admin).json()["payments_to_confirm"] == 1
+    done = client.post(f"/api/billing/invoices/{inv['id']}/confirm", headers=admin)
+    assert done.status_code == 200 and done.json()["status"] == "paid"
+    b = client.get("/api/billing", headers=owner).json()
+    assert b["plan"] == "Pro" and b["paid_until"] is not None
+    titles = [n["title"] for n in client.get("/api/notifications", headers=owner).json()["items"]]
+    assert any(t.startswith("Payment received: Pro plan") for t in titles)
+
+
+def test_staff_cannot_change_the_plan(client):
+    assert client.post("/api/billing/plan", headers=login(client, "staff@decisionai.app"), json={"plan": "Basic"}).status_code == 403
+
+
+def login_as(client, email, password):
+    r = client.post("/api/auth/login", json={"email": email, "password": password})
+    assert r.status_code == 200, r.text
+    return {"Authorization": f"Bearer {r.json()['token']}"}

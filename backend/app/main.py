@@ -9,7 +9,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .db import init_db
-from .routers import admin, assistant, auth, customers, dashboard, forecasts, inventory, settings as settings_router, uploads
+from .routers import (admin, assistant, auth, billing, customers, dashboard, forecasts, inventory, notifications, profile,
+                      settings as settings_router, uploads)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -24,7 +25,7 @@ app = FastAPI(title="Decisionai API", version="1.0.0", lifespan=lifespan,
               description="AI decision support for retail and e-commerce SMEs in Egypt: forecasts, restock, discount and "
                           "promotion recommendations, customer segments and an AI assistant.")
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
-for r in (auth, dashboard, forecasts, inventory, customers, uploads, assistant, settings_router, admin):
+for r in (auth, profile, dashboard, forecasts, inventory, customers, uploads, assistant, notifications, settings_router, billing, admin):
     app.include_router(r.router)
 
 

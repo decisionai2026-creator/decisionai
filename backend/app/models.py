@@ -228,3 +228,64 @@ class ChatMessage(Base):
     content: Mapped[str] = mapped_column(Text)
     sources: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class PasswordReset(Base):
+    __tablename__ = "password_resets"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)   # only the SHA-256 of the link token is kept
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    run_id: Mapped[int | None] = mapped_column(ForeignKey("model_runs.id"), nullable=True)
+    kind: Mapped[str] = mapped_column(String(30))          # urgent_restock | weekly_plan | high_value | seasons | analysis_failed | billing
+    level: Mapped[str] = mapped_column(String(12), default="info")   # critical | warning | info | good
+    title: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text, default="")
+    link: Mapped[str] = mapped_column(String(200), default="")
+    read_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class AlertDelivery(Base):
+    """Every email or WhatsApp message the system tried to send, and what happened."""
+    __tablename__ = "alert_deliveries"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    store_id: Mapped[int | None] = mapped_column(ForeignKey("stores.id"), nullable=True, index=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    run_id: Mapped[int | None] = mapped_column(ForeignKey("model_runs.id"), nullable=True)
+    channel: Mapped[str] = mapped_column(String(12))       # email | whatsapp
+    kind: Mapped[str] = mapped_column(String(30), default="alerts")   # alerts | password_reset | billing
+    recipient: Mapped[str] = mapped_column(String(200))
+    subject: Mapped[str] = mapped_column(String(200), default="")
+    status: Mapped[str] = mapped_column(String(20))        # sent | failed | not_configured
+    error: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class Invoice(Base):
+    __tablename__ = "invoices"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), index=True)
+    number: Mapped[str] = mapped_column(String(30), unique=True)
+    plan: Mapped[str] = mapped_column(String(20))
+    billing_cycle: Mapped[str] = mapped_column(String(10), default="monthly")   # monthly | annual
+    months: Mapped[int] = mapped_column(Integer, default=1)
+    amount_egp: Mapped[float] = mapped_column(Float)
+    status: Mapped[str] = mapped_column(String(24), default="awaiting_payment")   # awaiting_payment | awaiting_confirmation | paid | cancelled
+    payment_method: Mapped[str] = mapped_column(String(30), default="")
+    payment_reference: Mapped[str] = mapped_column(String(80), default="")
+    period_start: Mapped[date | None] = mapped_column(Date, nullable=True)
+    period_end: Mapped[date | None] = mapped_column(Date, nullable=True)
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    confirmed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

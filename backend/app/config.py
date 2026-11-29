@@ -19,6 +19,32 @@ class Settings:
     anthropic_model: str = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
     max_upload_mb: int = int(os.getenv("MAX_UPLOAD_MB", "50"))
     run_backtest: bool = os.getenv("RUN_BACKTEST", "1") == "1"
+    # Address of the website, used in links inside emails (password reset, alerts)
+    app_url: str = os.getenv("APP_URL", "http://localhost:8080").rstrip("/")
+    # Email alerts (any SMTP server, e.g. Gmail with an app password, SendGrid, Mailgun)
+    smtp_host: str = os.getenv("SMTP_HOST", "")
+    smtp_port: int = int(os.getenv("SMTP_PORT", "587"))
+    smtp_user: str = os.getenv("SMTP_USER", "")
+    smtp_password: str = os.getenv("SMTP_PASSWORD", "")
+    smtp_from: str = os.getenv("SMTP_FROM", "Decisionai <no-reply@decisionai.app>")
+    smtp_ssl: bool = os.getenv("SMTP_SSL", "0") == "1"
+    # WhatsApp alerts (WhatsApp Business Cloud API by Meta)
+    whatsapp_token: str = os.getenv("WHATSAPP_TOKEN", "")
+    whatsapp_phone_id: str = os.getenv("WHATSAPP_PHONE_ID", "")
+    whatsapp_template: str = os.getenv("WHATSAPP_TEMPLATE", "")          # approved template with one body variable
+    whatsapp_template_lang: str = os.getenv("WHATSAPP_TEMPLATE_LANG", "en")
+    # How customers pay for a plan (shown on the Billing screen)
+    payment_instapay: str = os.getenv("PAYMENT_INSTAPAY", "")
+    payment_bank: str = os.getenv("PAYMENT_BANK", "")
+    payment_wallet: str = os.getenv("PAYMENT_WALLET", "")
+
+    @property
+    def email_ready(self) -> bool:
+        return bool(self.smtp_host)
+
+    @property
+    def whatsapp_ready(self) -> bool:
+        return bool(self.whatsapp_token and self.whatsapp_phone_id)
 
 
 settings = Settings()

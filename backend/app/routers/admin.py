@@ -7,8 +7,9 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import latest_run, require_roles
-from ..models import ROLES, ModelRun, Upload, User
+from ..models import ROLES, AlertDelivery, Invoice, ModelRun, Upload, User
 from ..security import hash_password
+from ..services.notify import channels_status
 from .uploads import _background_run
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
@@ -47,6 +48,12 @@ def overview(user: User = Depends(ADMINS), db: Session = Depends(get_db)):
         "users": [user_row(u) for u in users],
         "uploads": [{"file_name": u.file_name, "status": u.status, "created_at": str(u.created_at)} for u in uploads],
         "runs_total": db.scalar(select(func.count()).select_from(ModelRun).where(ModelRun.store_id == user.store_id)),
+        "alerts": {"channels_available": channels_status(),
+                   "deliveries": [{"channel": d.channel, "kind": d.kind, "recipient": d.recipient, "status": d.status,
+                                   "created_at": str(d.created_at)} for d in db.scalars(
+                       select(AlertDelivery).where(AlertDelivery.store_id == user.store_id).order_by(AlertDelivery.id.desc()).limit(8)).all()]},
+        "payments_to_confirm": int(db.scalar(select(func.count()).select_from(Invoice).where(
+            Invoice.store_id == user.store_id, Invoice.status == "awaiting_confirmation")) or 0),
     }
 
 
