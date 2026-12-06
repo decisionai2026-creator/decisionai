@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date
+
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
@@ -9,11 +11,14 @@ from ..db import get_db
 from ..deps import latest_run, require_roles
 from ..models import ROLES, AlertDelivery, Invoice, ModelRun, Upload, User
 from ..security import hash_password
+from ..ml import calendar_eg as cal
+from ..services import calendar_sync
 from ..services.notify import channels_status
 from .uploads import _background_run
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 ADMINS = require_roles("owner", "admin")
+PLATFORM_ADMINS = require_roles("admin")      # the season calendar is shared by every store
 
 
 class UserIn(BaseModel):
@@ -21,6 +26,11 @@ class UserIn(BaseModel):
     email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     role: str = "staff"
     password: str = Field(min_length=8)
+
+
+class CalendarDateIn(BaseModel):
+    date: date | None = None          # None = remove the admin date
+    note: str = ""
 
 
 class UserPatch(BaseModel):
@@ -90,3 +100,28 @@ def edit_user(user_id: int, body: UserPatch, user: User = Depends(ADMINS), db: S
         u.is_active = body.is_active
     db.commit()
     return user_row(u)
+
+
+# ---------------------------------------------------------------- season calendar
+
+@router.get("/calendar")
+def calendar(user: User = Depends(ADMINS), db: Session = Depends(get_db)):
+    """Season dates for last year to two years ahead, with where each date comes from."""
+    return {"dates": calendar_sync.table(), "sync": calendar_sync.status(db), "can_edit": user.role == "admin"}
+
+
+@router.post("/calendar/sync")
+def calendar_sync_now(user: User = Depends(PLATFORM_ADMINS), db: Session = Depends(get_db)):
+    entry = calendar_sync.sync(db)
+    return {"status": entry.status, "found": entry.dates_found, "changed": entry.dates_changed, "error": entry.error,
+            "dates": calendar_sync.table()}
+
+
+@router.put("/calendar/{key}/{year}")
+def calendar_set(key: str, year: int, body: CalendarDateIn, user: User = Depends(PLATFORM_ADMINS), db: Session = Depends(get_db)):
+    if key not in cal.KEYS:
+        raise HTTPException(404, "Unknown season.")
+    if body.date is not None and abs(body.date.year - year) > 1:
+        raise HTTPException(422, "The date must be in the same year as the season.")
+    calendar_sync.set_date(db, key, year, body.date, user.id, body.note)
+    return {"dates": calendar_sync.table()}

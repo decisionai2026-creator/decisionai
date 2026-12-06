@@ -1,6 +1,7 @@
 // Figma: Admin (8:483)
 import { useState, type FormEvent } from 'react';
 import { ErrorState, LoadingState } from '../components/Layout';
+import { SeasonCalendar } from '../components/SeasonCalendar';
 import { Alert, Button, Card, Input, KpiCard, PageHeader, Pill, Toast } from '../components/ui';
 import { Link } from '../lib/router';
 import { api, ApiError } from '../lib/api';
@@ -126,6 +127,7 @@ export function AdminPage() {
           </Card>
         </div>
       </div>
+      <SeasonCalendar onMessage={setToast} />
       <Toast message={toast} onClose={() => setToast(null)} />
     </>
   );

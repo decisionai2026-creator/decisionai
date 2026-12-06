@@ -298,3 +298,24 @@ def test_unclear_spreadsheet_read_by_ai_without_asking(client, monkeypatch):
                                  "mapping": {"date": "X1"}})
     r = client.post("/api/uploads", files={"file": ("other.csv", b"X1,X2,X3\n2025-11-01,a,b\n")}, headers=h)
     assert r.json()["status"] == "needs_mapping" and r.json()["report"]["ai_note"] == "Not sure"
+
+
+def test_season_calendar_admin_can_confirm_dates(client):
+    owner, admin = login(client), login(client, "admin@decisionai.app")
+    cal_view = client.get("/api/admin/calendar", headers=owner).json()
+    assert cal_view["can_edit"] is False and cal_view["sync"]["feed"] is False
+    keys = {(d["key"], d["year"]): d for d in cal_view["dates"]}
+    assert any(d["source"] == "computed" for d in cal_view["dates"])
+    assert client.put("/api/admin/calendar/ramadan_start/2026", json={"date": "2026-02-18"}, headers=owner).status_code == 403
+    r = client.put("/api/admin/calendar/ramadan_start/2026", json={"date": "2026-02-18", "note": "test"}, headers=admin)
+    assert r.status_code == 200, r.text
+    row = next(d for d in r.json()["dates"] if d["key"] == "ramadan_start" and d["year"] == 2026)
+    assert row["date"] == "2026-02-18" and row["source"] == "admin"
+    ev = {e["event"]: e for e in client.get("/api/forecasts", headers=owner).json()["upcoming_events"]}
+    assert ev["Ramadan"]["start"] == "2026-02-18"                       # every screen uses the new date at once
+    r = client.put("/api/admin/calendar/ramadan_start/2026", json={"date": None}, headers=admin)
+    row = next(d for d in r.json()["dates"] if d["key"] == "ramadan_start" and d["year"] == 2026)
+    assert row["date"] == "2026-02-19" and row["source"] == "official"
+    assert client.put("/api/admin/calendar/nope/2026", json={"date": "2026-01-01"}, headers=admin).status_code == 404
+    assert client.post("/api/admin/calendar/sync", headers=admin).json()["status"] == "off"   # no feed in the tests
+    assert len(keys) > 10

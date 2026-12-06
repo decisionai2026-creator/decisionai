@@ -18,6 +18,10 @@ class Settings:
     anthropic_api_key: str = os.getenv("ANTHROPIC_API_KEY", "")
     anthropic_model: str = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
     max_upload_mb: int = int(os.getenv("MAX_UPLOAD_MB", "50"))
+    # Online Egypt holiday calendar (iCal) used to confirm season dates; empty = do not sync (dates are still computed)
+    calendar_ics_url: str = os.getenv("CALENDAR_ICS_URL",
+                                      "https://calendar.google.com/calendar/ical/en.eg%23holiday%40group.v.calendar.google.com/public/basic.ics")
+    calendar_sync_hours: int = int(os.getenv("CALENDAR_SYNC_HOURS", "24"))
     run_backtest: bool = os.getenv("RUN_BACKTEST", "1") == "1"
     # Address of the website, used in links inside emails (password reset, alerts)
     app_url: str = os.getenv("APP_URL", "http://localhost:8080").rstrip("/")

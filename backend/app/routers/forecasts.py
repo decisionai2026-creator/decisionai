@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import current_user, latest_run
+from ..ml import calendar_eg as cal
 from ..models import ForecastRow, User
 
 router = APIRouter(prefix="/api/forecasts", tags=["forecasts"])
@@ -35,5 +36,5 @@ def forecasts(series: str = Query("Store total"), user: User = Depends(current_u
         "model": run.models.get(level, ""), "accuracy": accuracy.get(level), "by_category": table,
         "top_products": [{"series": s, "next_13_weeks": round(sum(r.units for r in rows if r.series == s and r.kind == "forecast"))}
                          for s in sorted({r.series for r in rows if r.level == "Top products"})],
-        "upcoming_events": run.info.get("upcoming_events", []),
+        "upcoming_events": cal.upcoming_events(run.today),
     }

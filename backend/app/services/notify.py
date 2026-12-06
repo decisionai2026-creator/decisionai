@@ -18,6 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import settings
+from ..ml import calendar_eg as cal
 from ..models import AlertDelivery, ModelRun, Notification, User
 
 log = logging.getLogger(__name__)
@@ -76,7 +77,8 @@ def run_messages(run: ModelRun, ar: bool) -> list[dict]:
                     "body": ("من أعلى 10% في الإنفاق ومطلبوش من أكتر من 6 شهور. كلمهم الأسبوع ده." if ar else
                              "They are in the top 10% by spend and have not ordered for over 6 months. Call them this week.")})
     today = run.today or date.today()
-    for e in info.get("upcoming_events") or []:
+    events = cal.upcoming_events(run.today) if run.today else (info.get("upcoming_events") or [])
+    for e in events:
         if e.get("event") in SEASON_EVENTS:
             days = (date.fromisoformat(str(e["start"])[:10]) - today).days
             if 0 <= days <= 60:

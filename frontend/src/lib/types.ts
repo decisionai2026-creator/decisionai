@@ -57,7 +57,14 @@ export interface ActionSummary {
   cash_tied_egp: number;
 }
 
-export interface SeasonEvent { event: string; start: string; end: string; expected_date: boolean }
+export interface SeasonEvent { event: string; start: string; end: string; expected_date: boolean; source?: string }
+
+/** Admin screen: season dates and where each one comes from (admin > synced > official > computed). */
+export interface CalendarDateRow { key: string; label: string; year: number; date: string; source: 'admin' | 'synced' | 'official' | 'computed'; computed: string | null }
+export interface CalendarData {
+  dates: CalendarDateRow[]; can_edit: boolean;
+  sync: { feed: boolean; every_hours: number; last_sync: { at: string; status: string; found: number; changed: number; error: string } | null };
+}
 
 export interface Overview {
   data_up_to: string;

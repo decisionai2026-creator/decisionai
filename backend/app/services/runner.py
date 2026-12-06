@@ -50,6 +50,8 @@ def _bulk(db: Session, model, rows: list[dict]) -> None:
 
 def run_for_store(db: Session, store_id: int, trigger: str = "upload", run_backtest: bool | None = None,
                   notify: bool = True) -> ModelRun:
+    from .calendar_sync import load_overrides
+    load_overrides(db)                       # newest confirmed season dates for the forecast features
     run = ModelRun(store_id=store_id, trigger=trigger, status="running")
     db.add(run)
     db.commit()

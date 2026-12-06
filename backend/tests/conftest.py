@@ -12,6 +12,7 @@ import pytest
 os.environ.setdefault("DATABASE_URL", f"sqlite:///{tempfile.mkdtemp()}/decisionai_test.db")
 os.environ.setdefault("RUN_BACKTEST", "0")
 os.environ.setdefault("ANTHROPIC_API_KEY", "")
+os.environ.setdefault("CALENDAR_ICS_URL", "")          # no network in tests; tests/test_calendar.py feeds a sample calendar
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import current_user, latest_run
+from ..ml import calendar_eg as cal
 from ..models import ForecastRow, ProductRecommendation, User
 
 router = APIRouter(prefix="/api", tags=["dashboard"])
@@ -28,7 +29,7 @@ def overview(user: User = Depends(current_user), db: Session = Depends(get_db)):
     acts = k.get("actions", {})
     urgent = db.scalars(select(ProductRecommendation).where(ProductRecommendation.run_id == run.id,
                         ProductRecommendation.action == "Restock – urgent").order_by(ProductRecommendation.priority_egp.desc()).limit(5)).all()
-    events = run.info.get("upcoming_events", [])
+    events = cal.upcoming_events(run.today)        # live, so corrected season dates show at once
     season = next((e for e in events if e["event"] in ("Pre-Ramadan", "Back to school", "White Friday", "Pre-Eid al-Adha")), None)
     return {
         "data_up_to": str(run.today), "forecast_weeks": run.info.get("forecast_weeks", []),

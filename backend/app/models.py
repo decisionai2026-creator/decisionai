@@ -83,6 +83,32 @@ class Stock(Base):
     snapshot_date: Mapped[date | None] = mapped_column(Date, nullable=True)
 
 
+class CalendarDate(Base):
+    """A season date confirmed for Egypt: synced from the online holiday calendar or set by an admin.
+    Dates not stored here are computed (see ml/calendar_eg.py)."""
+    __tablename__ = "calendar_dates"
+    __table_args__ = (Index("ix_calendar_key_year_source", "event_key", "year", "source", unique=True),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    event_key: Mapped[str] = mapped_column(String(30))       # ramadan_start | eid_fitr | eid_adha | school_start | ...
+    year: Mapped[int] = mapped_column(Integer)
+    on_date: Mapped[date] = mapped_column(Date)
+    source: Mapped[str] = mapped_column(String(10))          # synced | admin
+    note: Mapped[str] = mapped_column(String(200), default="")
+    updated_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+class CalendarSync(Base):
+    """One row per attempt to read the online holiday calendar."""
+    __tablename__ = "calendar_syncs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    status: Mapped[str] = mapped_column(String(20))           # ok | failed | off
+    dates_found: Mapped[int] = mapped_column(Integer, default=0)
+    dates_changed: Mapped[int] = mapped_column(Integer, default=0)
+    error: Mapped[str] = mapped_column(Text, default="")
+
+
 class ColumnMapping(Base):
     """A file layout the user matched once ("match your columns"); reused for the next file with the same headers."""
     __tablename__ = "column_mappings"

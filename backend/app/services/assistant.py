@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import settings
+from ..ml import calendar_eg as cal
 from ..models import CustomerSegment, ModelRun, ProductRecommendation, PurchasePlanRow
 from .answers import _fmt_egp, _rule_answer, is_arabic  # noqa: F401
 
@@ -46,7 +47,7 @@ def build_context(db: Session, run: ModelRun) -> dict:
         "dead_stock_top": [item(r) for r in recs("Clear – dead stock", 5)],
         "promote_top": [item(r) for r in recs("Promote", 5)],
         "rising_categories_pct": run.info.get("rising_categories", {}),
-        "upcoming_events": run.info.get("upcoming_events", [])[:5],
+        "upcoming_events": cal.upcoming_events(run.today)[:5],
         "segments": segs,
         "high_value_lapsed_customers": [{"customer_id": c.customer_id, "days_since_order": c.recency_days, "spend_egp": round(c.monetary_egp),
                                          "favourite_category": c.favourite_category} for c in lapsed[:5]],

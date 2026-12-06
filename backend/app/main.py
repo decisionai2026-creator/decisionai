@@ -18,6 +18,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
+    from .services.calendar_sync import start_background_sync
+    start_background_sync()          # saved season dates now; the online calendar is read in the background
     yield
 
 
