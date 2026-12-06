@@ -83,6 +83,17 @@ class Stock(Base):
     snapshot_date: Mapped[date | None] = mapped_column(Date, nullable=True)
 
 
+class ColumnMapping(Base):
+    """A file layout the user matched once ("match your columns"); reused for the next file with the same headers."""
+    __tablename__ = "column_mappings"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), index=True)
+    signature: Mapped[str] = mapped_column(String(32), index=True)
+    file_name: Mapped[str] = mapped_column(String(255), default="")
+    mapping: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
 class Upload(Base):
     __tablename__ = "uploads"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -91,7 +102,7 @@ class Upload(Base):
     file_name: Mapped[str] = mapped_column(String(255))
     kind: Mapped[str] = mapped_column(String(20), default="sales")           # sales | products | suppliers | stock | customers
     detected_format: Mapped[str] = mapped_column(String(40), default="")
-    status: Mapped[str] = mapped_column(String(20), default="processing")    # processing | analysed | failed
+    status: Mapped[str] = mapped_column(String(20), default="processing")    # processing | analysed | saved | needs_mapping | failed
     lines: Mapped[int] = mapped_column(Integer, default=0)
     net_sales_egp: Mapped[float] = mapped_column(Float, default=0)
     report: Mapped[dict] = mapped_column(JSON, default=dict)

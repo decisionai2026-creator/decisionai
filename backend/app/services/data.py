@@ -10,10 +10,44 @@ from ..models import Customer, Product, SalesLine, Stock, Supplier
 
 MASTER_KINDS = {
     "products": {"product_id", "description", "category", "supplier_id", "case_size", "unit_cost_egp"},
+    "products ": {"product_id", "description", "category"},          # a simpler product list (other columns default)
     "suppliers": {"supplier_id", "supplier_name", "order_day"},
     "stock": {"product_id", "stock_on_hand"},
     "customers": {"customer_id", "customer_type"},
 }
+# Other names for master-data columns (normalised with flexible.norm). The template names always work too.
+MASTER_SYNONYMS = {
+    "product_id": ["product id", "product code", "item code", "sku", "code", "barcode", "كود الصنف", "كود", "الكود", "كود المنتج", "الباركود"],
+    "description": ["description", "product name", "item name", "name", "product", "item", "اسم الصنف", "الصنف", "اسم المنتج", "المنتج", "البيان"],
+    "category": ["category", "product category", "group", "department", "الفئه", "التصنيف", "القسم", "المجموعه"],
+    "supplier_id": ["supplier id", "supplier code", "vendor id", "vendor code", "كود المورد", "المورد"],
+    "supplier_name": ["supplier name", "vendor name", "supplier", "vendor", "اسم المورد"],
+    "case_size": ["case size", "pack size", "units per case", "carton qty", "عدد العبوه", "الكرتونه", "حجم العبوه"],
+    "lead_time_days": ["lead time", "lead time days", "delivery days", "مده التوريد", "ايام التوريد"],
+    "unit_cost_egp": ["cost", "unit cost", "cost price", "purchase price", "التكلفه", "سعر التكلفه", "سعر الشراء"],
+    "retail_price_egp": ["price", "retail price", "selling price", "sale price", "سعر البيع", "السعر", "سعر المستهلك"],
+    "wholesale_price_egp": ["wholesale price", "سعر الجمله"],
+    "stock_on_hand": ["stock", "stock on hand", "on hand", "qty on hand", "quantity on hand", "balance", "available",
+                      "الرصيد", "المخزون", "الكميه المتاحه", "رصيد المخزن", "الرصيد الحالي"],
+    "on_order_qty": ["on order", "on order qty", "ordered", "تحت الطلب", "كميه تحت الطلب"],
+    "order_day": ["order day", "يوم الطلب"],
+    "customer_type": ["customer type", "type", "نوع العميل"],
+    "customer_id": ["customer id", "customer code", "كود العميل"],
+}
+
+
+def standardise_master_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Rename recognised master-data headers (Arabic or English) to the template names."""
+    from ..ml.flexible import norm
+    lookup = {norm(s): key for key, names in MASTER_SYNONYMS.items() for s in names}
+    taken, rename = set(df.columns), {}
+    for c in df.columns:
+        key = lookup.get(norm(c))
+        if key and key not in taken and key not in rename.values():
+            rename[c] = key
+    return df.rename(columns=rename)
+
+
 MODEL_OF = {"products": Product, "suppliers": Supplier, "stock": Stock, "customers": Customer}
 
 
@@ -21,9 +55,12 @@ def master_kind(columns) -> str | None:
     cols = {str(c).strip() for c in columns}
     if {"invoice_id", "quantity"} <= cols:
         return None                       # a sales file in the standard template
+    from ..ml.flexible import norm, _SYN
+    if any(norm(c) in _SYN["date"] for c in cols):
+        return None                       # anything with a sale date is a sales file
     for kind, need in MASTER_KINDS.items():
         if need <= cols:
-            return kind
+            return kind.strip()
     return None
 
 
@@ -45,7 +82,12 @@ def import_master(db: Session, store_id: int, kind: str, df: pd.DataFrame) -> in
         if key in df:
             df[key] = df[key].astype(str).str.strip()
     if kind == "products":
-        for c, default in (("case_size", 1), ("lead_time_days", 7), ("wholesale_price_egp", 0), ("retail_price_egp", 0)):
+        df["category"] = df.get("category", pd.Series("Uncategorised", index=df.index)).fillna("Uncategorised")
+        for c in ("supplier_id", "status"):
+            if c not in df:
+                df[c] = "" if c == "supplier_id" else "Active"
+        for c, default in (("case_size", 1), ("lead_time_days", 7), ("wholesale_price_egp", 0), ("retail_price_egp", 0),
+                           ("unit_cost_egp", 0)):
             df[c] = pd.to_numeric(df.get(c, default), errors="coerce").fillna(default)
         df["case_size"] = df.case_size.clip(lower=1).astype(int)
         df["lead_time_days"] = df.lead_time_days.astype(int)
@@ -59,6 +101,25 @@ def import_master(db: Session, store_id: int, kind: str, df: pd.DataFrame) -> in
     for i in range(0, len(recs), 5000):
         db.execute(insert(model), recs[i:i + 5000])
     db.commit()
+    return len(recs)
+
+
+def add_new_products(db: Session, store_id: int, new: pd.DataFrame) -> int:
+    """Products first seen in a sales file: added with defaults so the user can complete them later."""
+    if new is None or new.empty:
+        return 0
+    existing = set(db.scalars(select(Product.product_id).where(Product.store_id == store_id)).all())
+    recs = []
+    for r in new.to_dict("records"):
+        if r["product_id"] in existing:
+            continue
+        price = float(r.get("retail_price_egp") or 0)
+        recs.append({"store_id": store_id, "product_id": str(r["product_id"])[:40], "description": str(r["description"])[:200],
+                     "category": str(r.get("category") or "Uncategorised")[:80], "supplier_id": "", "case_size": 1,
+                     "lead_time_days": 7, "unit_cost_egp": float(r.get("unit_cost_egp") or 0),
+                     "wholesale_price_egp": price, "retail_price_egp": price, "status": "Active"})
+    if recs:
+        db.execute(insert(Product), recs)
     return len(recs)
 
 

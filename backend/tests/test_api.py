@@ -88,8 +88,38 @@ def test_upload_messy_pos_file_and_reanalyse(client):
 
 
 def test_bad_upload_is_explained(client):
-    r = client.post("/api/uploads", files={"file": ("notes.csv", b"a,b\n1,2\n")}, headers=login(client))
-    assert r.status_code == 422 and "Unknown file layout" in r.json()["detail"]
+    r = client.post("/api/uploads", files={"file": ("report.pdf", b"%PDF-1.7 ...")}, headers=login(client))
+    assert r.status_code == 422 and "Excel or CSV" in r.json()["detail"]
+    r = client.post("/api/uploads", files={"file": ("empty.csv", b"")}, headers=login(client))
+    assert r.status_code == 422
+
+
+def test_any_layout_new_store_match_columns_once(client):
+    """A new shop with its own export: products come from the sales file, unclear columns are matched once."""
+    h = signup(client, "layout@example.com", store="Layout Store")
+    products = "كود,اسم المنتج,التصنيف,سعر البيع\nA1,Pen,Stationery,5\n".encode("cp1256")
+    r = client.post("/api/uploads", files={"file": ("اصناف.csv", products)}, headers=h)
+    assert r.status_code == 201 and r.json()["kind"] == "products" and r.json()["lines"] == 1, r.text
+    weird = b"A,B,C,D\n2025-11-01,Pen,3,5\n2025-11-02,Cup,4,20\n"
+    r = client.post("/api/uploads", files={"file": ("export.csv", weird)}, headers=h)
+    assert r.status_code == 201, r.text
+    up = r.json()
+    assert up["status"] == "needs_mapping" and up["report"]["columns"] == ["A", "B", "C", "D"]
+    assert {"role": "date", "en": "Date", "ar": "التاريخ", "required": True} in up["report"]["roles"]
+    mapping = '{"date": "A", "product_name": "B", "quantity": "C", "unit_price": "D"}'
+    r = client.post("/api/uploads", files={"file": ("export.csv", weird)}, data={"mapping": mapping, "replace_id": str(up["id"])}, headers=h)
+    assert r.status_code == 201, r.text
+    done = r.json()
+    assert done["kind"] == "sales" and done["lines"] == 2 and done["net_sales_egp"] == 95
+    assert done["report"]["checks"]["new_products"] == 1                       # Cup added; Pen matched by name
+    listing = client.get("/api/uploads", headers=h).json()["uploads"]
+    assert all(u["status"] != "needs_mapping" for u in listing)
+    saved = client.get("/api/uploads/mappings", headers=h).json()["mappings"]
+    assert len(saved) == 1 and saved[0]["mapping"]["date"] == "A"
+    again = client.post("/api/uploads", files={"file": ("export-dec.csv", weird)}, headers=h).json()
+    assert again["detected_format"] == "saved layout" and again["lines"] == 2
+    assert client.delete(f"/api/uploads/mappings/{saved[0]['id']}", headers=h).status_code == 204
+    assert client.get("/api/uploads/mappings", headers=h).json()["mappings"] == []
 
 
 def test_signup_new_store_has_no_analysis_yet(client):

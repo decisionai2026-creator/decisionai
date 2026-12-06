@@ -44,6 +44,8 @@ def products_plan(sales, products, suppliers, stock, cat_fc: pd.DataFrame, today
     p = (products.merge(stock[["product_id", "stock_on_hand", "on_order_qty"]], on="product_id", how="left")
          .merge(suppliers[["supplier_id", "supplier_name", "order_day"]], on="supplier_id", how="left"))
     p[["stock_on_hand", "on_order_qty"]] = p[["stock_on_hand", "on_order_qty"]].fillna(0)
+    p["supplier_name"] = p.supplier_name.fillna("No supplier set")      # products added from a sales file
+    p["order_day"] = p.order_day.fillna("Sunday")
     p["share"] = (p.product_id.map(pw.sum()).fillna(0) / p.category.map(cw)).fillna(0)
     p["weekly_sd"] = p.product_id.map(pw.std()).fillna(0)
     last_sale = sales.groupby("product_id").invoice_datetime.max()

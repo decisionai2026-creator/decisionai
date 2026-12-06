@@ -160,8 +160,18 @@ export interface UploadRecord {
   id: number; file_name: string; kind: string; detected_format: string; status: string; lines: number;
   net_sales_egp: number; error: string; created_at: string;
   report: { issues_fixed?: number; issues?: Record<string, number>; rows_read?: number; lines_out?: number;
-            checks?: { matches_report_total?: boolean; report_total_egp?: number }; rows_saved?: number };
+            checks?: { matches_report_total?: boolean; report_total_egp?: number; new_products?: number; columns_used?: Record<string, string> };
+            rows_saved?: number } & Partial<MappingRequest>;
 }
+
+/** Sent back when Decisionai is not sure which column is which ("match your columns"). */
+export interface MappingRequest {
+  needs_mapping: true; signature: string; columns: string[]; guesses: Record<string, string>; missing: string[];
+  read_as: string; sample: string[][]; rows_read: number;
+  roles: { role: string; en: string; ar: string; required: boolean }[];
+}
+
+export interface SavedMapping { id: number; file_name: string; mapping: Record<string, string>; created_at: string }
 
 export interface ChatMessage { role: 'user' | 'assistant'; content: string; sources?: string }
 

@@ -45,6 +45,7 @@ export async function demoRequest<T>(method: string, path: string, body?: unknow
       case '/api/settings': return file<T>('settings');
       case '/api/admin/overview': return file<T>('admin');
       case '/api/uploads': return file<T>('uploads');
+      case '/api/uploads/mappings': return { mappings: [] } as T;
       case '/api/assistant/history': return { messages: chat } as T;
       case '/api/inventory/actions': {
         const data = await file<Rows>(`inventory/${q.get('action') || 'urgent'}`);
