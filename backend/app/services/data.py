@@ -36,6 +36,11 @@ MASTER_SYNONYMS = {
 }
 
 
+def num(v):
+    from ..ml.flexible import num as _num
+    return _num(v)
+
+
 def standardise_master_columns(df: pd.DataFrame) -> pd.DataFrame:
     """Rename recognised master-data headers (Arabic or English) to the template names."""
     from ..ml.flexible import norm
@@ -88,12 +93,13 @@ def import_master(db: Session, store_id: int, kind: str, df: pd.DataFrame) -> in
                 df[c] = "" if c == "supplier_id" else "Active"
         for c, default in (("case_size", 1), ("lead_time_days", 7), ("wholesale_price_egp", 0), ("retail_price_egp", 0),
                            ("unit_cost_egp", 0)):
-            df[c] = pd.to_numeric(df.get(c, default), errors="coerce").fillna(default)
+            df[c] = pd.to_numeric(df[c].map(num) if c in df else pd.Series(default, index=df.index), errors="coerce").fillna(default)
         df["case_size"] = df.case_size.clip(lower=1).astype(int)
         df["lead_time_days"] = df.lead_time_days.astype(int)
         df.loc[df.wholesale_price_egp <= 0, "wholesale_price_egp"] = df.retail_price_egp
     if kind == "stock":
-        df["on_order_qty"] = pd.to_numeric(df.get("on_order_qty", 0), errors="coerce").fillna(0)
+        df["on_order_qty"] = pd.to_numeric(df["on_order_qty"] if "on_order_qty" in df else pd.Series(0, index=df.index), errors="coerce").fillna(0)
+        df["stock_on_hand"] = pd.to_numeric(df.stock_on_hand.map(lambda v: num(v)), errors="coerce").fillna(0)
         if "snapshot_date" in df:
             df["snapshot_date"] = pd.to_datetime(df.snapshot_date).dt.date
     db.execute(delete(model).where(model.store_id == store_id))
