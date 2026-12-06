@@ -238,3 +238,63 @@ def login_as(client, email, password):
     r = client.post("/api/auth/login", json={"email": email, "password": password})
     assert r.status_code == 200, r.text
     return {"Authorization": f"Bearer {r.json()['token']}"}
+
+
+def fake_claude(extract: dict | None = None, mapping: dict | None = None):
+    import json as _json
+
+    def call(content, system, **kw):
+        if "read photos and PDFs" in system:
+            return _json.dumps(extract)
+        if "match the columns" in system:
+            return _json.dumps(mapping)
+        return _json.dumps({"en": "November sales were EGP 95.", "ar": "مبيعات نوفمبر 95 جنيه."})
+    return call
+
+
+def _ai_on(monkeypatch, **kw):
+    from app.routers import uploads as up_router
+    from app.services import ai_reader
+    monkeypatch.setattr(ai_reader, "ai_enabled", lambda: True)
+    monkeypatch.setattr(up_router, "ai_enabled", lambda: True)
+    monkeypatch.setattr(ai_reader, "call_claude", fake_claude(**kw))
+
+
+def test_photo_upload_needs_ai_key(client):
+    h = signup(client, "photo.off@example.com", store="Photo Off")
+    r = client.post("/api/uploads", files={"file": ("receipt.jpg", b"\xff\xd8\xff\xe0 fake photo")}, headers=h)
+    assert r.status_code == 422 and "ANTHROPIC_API_KEY" in r.json()["detail"]
+
+
+def test_photo_of_receipt_and_stock_count_read_by_ai(client, monkeypatch):
+    h = signup(client, "photo.on@example.com", store="Photo Store")
+    rows = [{"date": "05/11/2025", "invoice_id": "77", "product_name": "قلم", "quantity": 3, "unit_price": 5},
+            {"date": "05/11/2025", "invoice_id": "77", "product_name": "كوب", "quantity": 4, "unit_price": 20},
+            {"date": "05/11/2025", "invoice_id": "77", "product_name": "Delivery", "quantity": 1, "unit_price": 30}]
+    _ai_on(monkeypatch, extract={"kind": "sales", "rows": rows, "note": "A hand-written receipt"})
+    r = client.post("/api/uploads", files={"file": ("receipt.jpg", b"\xff\xd8\xff\xe0 fake photo")}, headers=h)
+    assert r.status_code == 201, r.text
+    up = r.json()
+    assert up["detected_format"] == "read by AI (photo)" and up["lines"] == 3 and up["net_sales_egp"] == 125
+    assert up["report"]["checks"]["new_products"] == 2 and up["report"]["checks"]["ai_reader_note"] == "A hand-written receipt"
+    assert up["report"]["insights"]["net_sales_egp"] == 95 and up["report"]["ai_note"]["ar"]
+    _ai_on(monkeypatch, extract={"kind": "stock", "rows": [{"description": "قلم", "stock_on_hand": 40},
+                                                           {"description": "Unknown thing", "stock_on_hand": 2}]})
+    r = client.post("/api/uploads", files={"file": ("count.png", b"\x89PNG\r\n\x1a\n fake")}, headers=h)
+    assert r.status_code == 201, r.text
+    assert r.json()["kind"] == "stock" and r.json()["lines"] == 1 and r.json()["report"]["rows_skipped"] == 1
+
+
+def test_unclear_spreadsheet_read_by_ai_without_asking(client, monkeypatch):
+    h = signup(client, "cols.ai@example.com", store="Cols AI")
+    _ai_on(monkeypatch, mapping={"kind": "sales", "confidence": 0.85, "note": "Sales by day",
+                                 "mapping": {"date": "A", "product_name": "B", "quantity": "C", "unit_price": "D"}})
+    weird = b"A,B,C,D\n2025-11-01,Pen,3,5\n2025-11-02,Cup,4,20\n"
+    r = client.post("/api/uploads", files={"file": ("export.csv", weird)}, headers=h)
+    assert r.status_code == 201, r.text
+    assert r.json()["detected_format"] == "columns read by AI" and r.json()["lines"] == 2
+    assert len(client.get("/api/uploads/mappings", headers=h).json()["mappings"]) == 1
+    _ai_on(monkeypatch, mapping={"kind": "sales", "confidence": 0.3, "note": "Not sure",
+                                 "mapping": {"date": "X1"}})
+    r = client.post("/api/uploads", files={"file": ("other.csv", b"X1,X2,X3\n2025-11-01,a,b\n")}, headers=h)
+    assert r.json()["status"] == "needs_mapping" and r.json()["report"]["ai_note"] == "Not sure"

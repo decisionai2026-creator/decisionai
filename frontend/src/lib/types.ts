@@ -160,14 +160,22 @@ export interface UploadRecord {
   id: number; file_name: string; kind: string; detected_format: string; status: string; lines: number;
   net_sales_egp: number; error: string; created_at: string;
   report: { issues_fixed?: number; issues?: Record<string, number>; rows_read?: number; lines_out?: number;
-            checks?: { matches_report_total?: boolean; report_total_egp?: number; new_products?: number; columns_used?: Record<string, string> };
-            rows_saved?: number } & Partial<MappingRequest>;
+            checks?: { matches_report_total?: boolean; report_total_egp?: number; new_products?: number; columns_used?: Record<string, string>;
+                       ai_reader_note?: string };
+            rows_saved?: number; rows_skipped?: number; ai_reader_note?: string;
+            insights?: FileInsights; ai_note?: { en: string; ar: string } } & Partial<MappingRequest>;
+}
+
+export interface FileInsights {
+  first_day: string; last_day: string; days_with_sales: number; invoices: number; lines: number; units: number;
+  net_sales_egp: number; returns_egp: number; best_day: { date: string; sales_egp: number };
+  top_products: { name: string; units: number; sales_egp: number }[]; main_payment: string;
 }
 
 /** Sent back when Decisionai is not sure which column is which ("match your columns"). */
 export interface MappingRequest {
   needs_mapping: true; signature: string; columns: string[]; guesses: Record<string, string>; missing: string[];
-  read_as: string; sample: string[][]; rows_read: number;
+  read_as: string; sample: string[][]; rows_read: number; ai_note?: string;
   roles: { role: string; en: string; ar: string; required: boolean }[];
 }
 

@@ -218,3 +218,11 @@ td .sub { display: block; font-size: 12px; color: var(--text-muted); margin-top:
 .plan-card .features { list-style: none; padding: 0; margin: 4px 0 8px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-secondary); flex: 1; }
 .pay-methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 14px; }
 @media (max-width: 800px) { .pay-methods { grid-template-columns: 1fr; } }
+
+/* Upload: progress steps inside the drop area, and the optional templates section */
+.upload-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; text-align: start; }
+.upload-steps li { color: var(--text-secondary); }
+.upload-steps li.now { color: var(--text-primary); font-weight: 600; }
+.upload-steps li.done { color: var(--status-good, var(--text-secondary)); }
+details.card > summary { cursor: pointer; }
+details > summary { cursor: pointer; margin-block: 8px; }

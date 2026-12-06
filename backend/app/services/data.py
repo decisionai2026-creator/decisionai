@@ -79,8 +79,9 @@ def _records(df: pd.DataFrame, model, store_id: int) -> list[dict]:
     return recs
 
 
-def import_master(db: Session, store_id: int, kind: str, df: pd.DataFrame) -> int:
-    """Replace the store's products / suppliers / stock / customers with the uploaded table."""
+def import_master(db: Session, store_id: int, kind: str, df: pd.DataFrame, replace_all: bool = True) -> int:
+    """Replace the store's products / suppliers / stock / customers with the uploaded table.
+    replace_all=False only replaces the rows in the table (a photo of part of a price list or stock count)."""
     model = MODEL_OF[kind]
     df = df.copy()
     for key in ("product_id", "supplier_id", "customer_id"):
@@ -102,8 +103,14 @@ def import_master(db: Session, store_id: int, kind: str, df: pd.DataFrame) -> in
         df["stock_on_hand"] = pd.to_numeric(df.stock_on_hand.map(lambda v: num(v)), errors="coerce").fillna(0)
         if "snapshot_date" in df:
             df["snapshot_date"] = pd.to_datetime(df.snapshot_date).dt.date
-    db.execute(delete(model).where(model.store_id == store_id))
-    recs = _records(df.drop_duplicates(subset=[c.key for c in model.__table__.primary_key.columns if c.key != "store_id"]), model, store_id)
+    keys = [c.key for c in model.__table__.primary_key.columns if c.key != "store_id"]
+    if replace_all:
+        db.execute(delete(model).where(model.store_id == store_id))
+    else:
+        ids = list(df[keys[0]].astype(str).unique())
+        for i in range(0, len(ids), 1000):
+            db.execute(delete(model).where(model.store_id == store_id, getattr(model, keys[0]).in_(ids[i:i + 1000])))
+    recs = _records(df.drop_duplicates(subset=keys), model, store_id)
     for i in range(0, len(recs), 5000):
         db.execute(insert(model), recs[i:i + 5000])
     db.commit()

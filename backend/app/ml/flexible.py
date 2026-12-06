@@ -582,7 +582,7 @@ def prepare(content: bytes, file_name: str) -> tuple[pd.DataFrame, str, str]:
 
 
 def clean_any(content: bytes, file_name: str, products: pd.DataFrame, mapping: dict | None = None,
-              saved: dict | None = None) -> tuple[pd.DataFrame, FileReport, pd.DataFrame, str]:
+              saved: dict | None = None, mapping_label: str = "your column match") -> tuple[pd.DataFrame, FileReport, pd.DataFrame, str]:
     """Clean a sales file of any layout. Returns (lines, report, new products, header signature).
 
     Order: the user's column match (if given) > the three known layouts > a layout saved for this store >
@@ -611,7 +611,7 @@ def clean_any(content: bytes, file_name: str, products: pd.DataFrame, mapping: d
         bad = [c for c in mapping.values() if c not in df.columns]
         if bad:
             raise CleaningError(f"These columns are not in the file: {', '.join(map(str, bad))}.")
-        roles, label = {r: c for r, c in mapping.items() if r in ROLES and c}, "your column match"
+        roles, label = {r: c for r, c in mapping.items() if r in ROLES and c}, mapping_label
     elif saved and sig in saved:
         roles, label = {r: c for r, c in saved[sig].items() if c in df.columns}, "saved layout"
     else:

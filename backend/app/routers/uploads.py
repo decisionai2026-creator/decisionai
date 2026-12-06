@@ -2,6 +2,7 @@
 After an upload the AI pipeline runs in the background and the dashboard updates when it finishes."""
 from __future__ import annotations
 
+import hashlib
 import json
 
 import pandas as pd
@@ -15,7 +16,9 @@ from ..config import settings
 from ..db import get_db
 from ..deps import require_roles
 from ..ml.cleaning import CleaningError
-from ..ml.flexible import MappingNeeded, clean_any, prepare
+from ..ml.flexible import MappingNeeded, clean_any, clean_generic, norm, prepare
+from ..services.ai_reader import (MASTER_FIELDS, ai_enabled, ai_extract, ai_map_columns, ai_note, document_type,
+                                  extracted_sales_frame, file_insights, pdf_tables)
 from ..models import ColumnMapping, ModelRun, SalesLine, Upload, User
 from ..services.data import (add_new_products, import_master, import_sales, master_kind, products_frame,
                              standardise_master_columns)
@@ -75,11 +78,69 @@ def _parse_mapping(mapping: str | None) -> dict | None:
     return {str(k): str(v) for k, v in m.items() if v}
 
 
+def _remember_layout(db: Session, store_id: int, sig: str, name: str, roles: dict) -> None:
+    old = db.scalar(select(ColumnMapping).where(ColumnMapping.store_id == store_id, ColumnMapping.signature == sig))
+    if old is None:
+        db.add(ColumnMapping(store_id=store_id, signature=sig, file_name=name, mapping=roles))
+    else:
+        old.mapping, old.file_name = roles, name
+
+
+def _save_sales(db: Session, user: User, up: Upload, clean, rep, new) -> None:
+    added = add_new_products(db, user.store_id, new)
+    products = products_frame(db, user.store_id)
+    if added:
+        rep.checks["new_products"] = added
+    n = import_sales(db, user.store_id, up.id, clean, products)
+    report = rep.as_dict()
+    report["insights"] = file_insights(clean)
+    note = ai_note({**report["insights"], "fixed": report["issues"], "new_products": added})
+    if note:
+        report["ai_note"] = note
+    up.kind, up.detected_format, up.lines = "sales", rep.detected_format[:40], n
+    up.net_sales_egp, up.report, up.status = rep.net_sales_egp, report, "processing"
+
+
+def _save_master(db: Session, user: User, up: Upload, kind: str, df: pd.DataFrame, how: str, replace_all: bool = True,
+                 extra: dict | None = None) -> None:
+    n = import_master(db, user.store_id, kind, df, replace_all=replace_all)
+    up.kind, up.detected_format, up.lines, up.status = kind, how[:40], n, "saved"
+    up.report = {"rows_saved": n, **(extra or {})}
+
+
+def _photo_master(db: Session, store_id: int, kind: str, rows: list[dict]) -> tuple[pd.DataFrame, int]:
+    """Products or stock read from a photo: give every row a product code (matched by name, or a new one)."""
+    df = pd.DataFrame(rows).replace({"": None})
+    known = products_frame(db, store_id)
+    by_name = {norm(d): p for p, d in zip(known.product_id, known.description)}
+    if "product_id" not in df:
+        df["product_id"] = None
+    skipped = 0
+    ids = []
+    for pid, desc in zip(df.product_id, df.get("description", pd.Series(None, index=df.index))):
+        if pid not in (None, "") and str(pid) != "nan":
+            ids.append(str(pid).strip())
+        elif desc and norm(desc) in by_name:
+            ids.append(by_name[norm(desc)])
+        elif kind == "products" and desc:
+            ids.append("N-" + hashlib.sha1(norm(desc).encode()).hexdigest()[:8].upper())
+        else:
+            ids.append(None)
+            skipped += 1
+    df["product_id"] = ids
+    df = df[df.product_id.notna()]
+    if kind == "products" and "description" in df:
+        df["description"] = df.description.fillna(df.product_id)
+    return df, skipped
+
+
 @router.post("", status_code=201)
 async def upload(background: BackgroundTasks, file: UploadFile = File(...), mapping: str | None = Form(None),
                  replace_id: int | None = Form(None), user: User = Depends(UPLOADERS), db: Session = Depends(get_db)):
-    """Upload any sales or master-data file. If the layout is unclear the upload comes back with status
-    'needs_mapping' and the columns to match; send the same file again with `mapping` (JSON {role: column})."""
+    """Upload anything: Excel, CSV, a PDF report or a photo of a receipt, a sales notebook or a stock count.
+    Known layouts and recognisable columns are read by rules; unclear columns, photos and scanned PDFs are read by the
+    AI (when ANTHROPIC_API_KEY is set). Without the AI, an unclear spreadsheet comes back as 'needs_mapping' with the
+    columns to match; send the same file again with `mapping` (JSON {role: column})."""
     content = await file.read()
     if len(content) > settings.max_upload_mb * 1024 * 1024:
         raise HTTPException(413, f"The file is larger than {settings.max_upload_mb} MB.")
@@ -92,32 +153,47 @@ async def upload(background: BackgroundTasks, file: UploadFile = File(...), mapp
     up = Upload(store_id=user.store_id, user_id=user.id, file_name=name)
     db.add(up)
     db.commit()
-    peek = None if roles else _peek(content, name)
-    kind = master_kind(peek.columns) if peek is not None else None
     try:
-        if kind:
-            n = import_master(db, user.store_id, kind, peek)
-            up.kind, up.detected_format, up.lines, up.status = kind, f"{kind} list", n, "saved"
-            up.report = {"rows_saved": n}
+        doc = document_type(content)
+        read_name = name
+        if doc == "pdf":                            # a PDF exported from a system usually has real text tables
+            grid = pdf_tables(content)
+            if grid is not None:
+                content, read_name, doc = grid.to_csv(index=False, header=False).encode(), name + ".csv", None
+        products = products_frame(db, user.store_id)
+        if doc:                                     # photo or scanned PDF: OCR + understanding by the AI
+            ext = ai_extract(content, doc, name)
+            how = "read by AI (" + ("PDF" if doc == "pdf" else "photo") + ")"
+            if ext["kind"] == "sales":
+                df, r, undated = extracted_sales_frame(ext["rows"])
+                clean, rep, new = clean_generic(df, products.set_index("product_id"), name, r, label=how)
+                if undated:
+                    rep.issues["No date on the document: upload date used"] += undated
+                rep.checks["ai_reader_note"] = ext.get("note", "")
+                _save_sales(db, user, up, clean, rep, new)
+            else:
+                df, skipped = _photo_master(db, user.store_id, ext["kind"], ext["rows"])
+                if df.empty:
+                    raise CleaningError("The AI reader found no product codes or names it could use.")
+                _save_master(db, user, up, ext["kind"], df, how, replace_all=False,
+                             extra={"ai_reader_note": ext.get("note", ""), "rows_skipped": skipped})
         else:
-            products = products_frame(db, user.store_id)
-            saved = {m.signature: m.mapping for m in db.scalars(
-                select(ColumnMapping).where(ColumnMapping.store_id == user.store_id)).all()}
-            clean, rep, new, sig = clean_any(content, name, products.set_index("product_id"), mapping=roles, saved=saved)
-            added = add_new_products(db, user.store_id, new)
-            if added:
-                products = products_frame(db, user.store_id)
-                rep.checks["new_products"] = added
-            n = import_sales(db, user.store_id, up.id, clean, products)
-            if roles:                               # remember this layout for next time
-                old_map = db.scalar(select(ColumnMapping).where(ColumnMapping.store_id == user.store_id,
-                                                                ColumnMapping.signature == sig))
-                if old_map is None:
-                    db.add(ColumnMapping(store_id=user.store_id, signature=sig, file_name=name, mapping=roles))
-                else:
-                    old_map.mapping, old_map.file_name = roles, name
-            up.kind, up.detected_format, up.lines = "sales", rep.detected_format[:40], n
-            up.net_sales_egp, up.report, up.status = rep.net_sales_egp, rep.as_dict(), "processing"
+            peek = None if roles else _peek(content, read_name)
+            kind = master_kind(peek.columns) if peek is not None else None
+            if kind:
+                _save_master(db, user, up, kind, peek, f"{kind} list")
+            else:
+                saved = {m.signature: m.mapping for m in db.scalars(
+                    select(ColumnMapping).where(ColumnMapping.store_id == user.store_id)).all()}
+                try:
+                    clean, rep, new, sig = clean_any(content, read_name, products.set_index("product_id"), mapping=roles, saved=saved)
+                    if roles:
+                        _remember_layout(db, user.store_id, sig, name, roles)
+                    _save_sales(db, user, up, clean, rep, new)
+                except MappingNeeded as e:
+                    if roles or not ai_enabled():
+                        raise
+                    _ai_columns(db, user, up, content, read_name, name, products, e)
         db.commit()
     except MappingNeeded as e:
         db.rollback()
@@ -135,6 +211,36 @@ async def upload(background: BackgroundTasks, file: UploadFile = File(...), mapp
     if has_sales and (up.kind == "sales" or up.kind in ("products", "stock", "suppliers")):
         background.add_task(_background_run, user.store_id, up.id if up.kind == "sales" else None)
     return upload_out(up)
+
+
+def _ai_columns(db: Session, user: User, up: Upload, content: bytes, read_name: str, name: str, products, need: MappingNeeded):
+    """The rules were unsure: let the AI match the columns. If the AI is unsure too, ask the user with its guesses filled in."""
+    p = need.payload
+    ai = ai_map_columns(p["columns"], p["sample"])
+    if ai["kind"] == "sales" and ai["confidence"] >= 0.6:
+        try:
+            clean, rep, new, sig = clean_any(content, read_name, products.set_index("product_id"), mapping=ai["mapping"],
+                                             mapping_label="columns read by AI")
+        except MappingNeeded:
+            pass
+        else:
+            rep.checks["ai_reader_note"] = ai["note"]
+            _remember_layout(db, user.store_id, sig, name, ai["mapping"])
+            _save_sales(db, user, up, clean, rep, new)
+            return
+    elif ai["kind"] in MASTER_FIELDS and ai["confidence"] >= 0.6:
+        df, _, _ = prepare(content, read_name)
+        df = df.rename(columns={col: field for field, col in ai["mapping"].items()})
+        need_cols = {"products": {"product_id", "description"}, "stock": {"product_id", "stock_on_hand"},
+                     "suppliers": {"supplier_id", "supplier_name"}, "customers": {"customer_id", "customer_type"}}[ai["kind"]]
+        if need_cols <= set(df.columns):
+            _save_master(db, user, up, ai["kind"], df.astype(object).where(df.notna(), None), f"{ai['kind']} list (read by AI)",
+                         extra={"ai_reader_note": ai["note"]})
+            return
+    p["guesses"] = {**p["guesses"], **{k: v for k, v in ai["mapping"].items() if k in p["guesses"] or k in
+                                       [r["role"] for r in p["roles"]]}}
+    p["ai_note"] = ai["note"]
+    raise MappingNeeded(p)
 
 
 @router.get("")
