@@ -23,7 +23,8 @@ def test_text_helpers():
     assert norm("  Lineitem_SKU ") == "lineitem sku"
     assert norm("الإجمالي") == norm("الاجمالى".replace("ى", "ي")) == "الاجمالي"
     assert num("1,250.50 ج.م") == 1250.5 and num("١٢٫٥") == 12.5 and num("(30)") == -30 and num("12,5") == 12.5
-    assert num("EGP 2.500,75") == 2500.75 and pd.isna(num("")) and pd.isna(num("abc"))
+    assert num("EGP 2.500,75") == 2500.75 and pd.isna(num("")) and pd.isna(num("abc")) and pd.isna(num("X1"))
+    assert num("45 جنيه") == 45 and num("L.E 30") == 30 and num("$12") == 12
     d, note = parse_dates(pd.Series(["11/25/2025", "12/01/2025"]))
     assert note == "month/day/year" and d.iloc[0] == pd.Timestamp("2025-11-25")
     d, _ = parse_dates(pd.Series(["05/11/2025", "2025-11-06", "45974", "7 نوفمبر 2025", "8-Nov-2025 14:30"]))

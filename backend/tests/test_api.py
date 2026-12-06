@@ -89,7 +89,7 @@ def test_upload_messy_pos_file_and_reanalyse(client):
 
 def test_bad_upload_is_explained(client):
     r = client.post("/api/uploads", files={"file": ("report.pdf", b"%PDF-1.7 ...")}, headers=login(client))
-    assert r.status_code == 422 and "Excel or CSV" in r.json()["detail"]
+    assert r.status_code == 422 and "ANTHROPIC_API_KEY" in r.json()["detail"]      # a scanned PDF needs the AI
     r = client.post("/api/uploads", files={"file": ("empty.csv", b"")}, headers=login(client))
     assert r.status_code == 422
 

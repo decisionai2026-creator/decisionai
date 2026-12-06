@@ -141,6 +141,9 @@ def num(v) -> float:
     if t == "" or t.lower() in ("nan", "none", "null", "-", "—"):
         return np.nan
     neg = t.startswith("-") or t.endswith("-") or (t.startswith("(") and t.endswith(")"))
+    t = re.sub(r"(?i)ج\.?\s?م\.?|جنيه(ا|ات)?|egp|l\.?e\.?|usd|[£$]", "", t)
+    if re.search(r"[A-Za-z\u0621-\u064a]", t):          # still has letters: not a number ("X1", "Size 2")
+        return np.nan
     t = re.sub(r"[^\d.,]", "", t).strip(".,")
     if "," in t and "." in t:
         t = t.replace(",", "") if t.rfind(".") > t.rfind(",") else t.replace(".", "").replace(",", ".")
