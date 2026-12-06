@@ -129,7 +129,7 @@ def _prophet_or_ridge(y_train: pd.DataFrame, horizon, feats: pd.DataFrame, cat_o
 def _regressor(params):
     try:
         from xgboost import XGBRegressor
-        return XGBRegressor(**{"subsample": 0.8, "colsample_bytree": 0.8, **params}, random_state=SEED), "XGBoost"
+        return XGBRegressor(**{"subsample": 0.8, "colsample_bytree": 0.8, **params}, random_state=SEED, n_jobs=2), "XGBoost"
     except ImportError:          # pragma: no cover
         from sklearn.ensemble import HistGradientBoostingRegressor
         return (HistGradientBoostingRegressor(max_depth=params.get("max_depth", 3), learning_rate=params.get("learning_rate", 0.05),
