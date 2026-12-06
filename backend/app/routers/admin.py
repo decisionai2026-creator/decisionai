@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+import datetime as dt
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -29,7 +29,7 @@ class UserIn(BaseModel):
 
 
 class CalendarDateIn(BaseModel):
-    date: date | None = None          # None = remove the admin date
+    date: dt.date | None = None       # None = remove the admin date
     note: str = ""
 
 
