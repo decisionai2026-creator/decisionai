@@ -17,16 +17,19 @@ def test_document_type():
     assert ai.document_type(b"PK\x03\x04") is None and ai.document_type(b"date,qty\n") is None
 
 
-def test_text_pdf_tables_are_read_without_ai():
+@pytest.mark.parametrize("ruled", [True, False])
+def test_text_pdf_tables_are_read_without_ai(ruled):
     pytest.importorskip("reportlab")
+    pytest.importorskip("pdfplumber")
     from reportlab.lib.pagesizes import A4
-    from reportlab.platypus import SimpleDocTemplate, Table
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
     b = io.BytesIO()
-    SimpleDocTemplate(b, pagesize=A4).build([Table([["Date", "Item", "Qty", "Price"], ["2025-11-01", "Pen", "2", "5"],
-                                                    ["2025-11-02", "Cup", "1", "20"]])])
+    table = Table([["Date", "Item", "Qty", "Price"], ["2025-11-01", "Pen", "2", "5"], ["2025-11-02", "Cup", "1", "20"]])
+    if ruled:
+        table.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, "black")]))
+    SimpleDocTemplate(b, pagesize=A4).build([table])
     grid = ai.pdf_tables(b.getvalue())
-    if grid is None:
-        pytest.skip("pdfplumber not installed")
+    assert grid is not None
     clean, rep, _, _ = clean_any(grid.to_csv(index=False, header=False).encode(), "report.pdf.csv",
                                  pd.DataFrame(columns=["description"]).rename_axis("product_id"))
     assert len(clean) == 2 and clean.line_total_egp.sum() == 30

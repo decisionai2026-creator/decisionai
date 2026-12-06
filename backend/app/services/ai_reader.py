@@ -96,6 +96,9 @@ def _shrink_image(content: bytes, media: str) -> tuple[bytes, str]:
 
 
 # ------------------------------------------------------------------------------------------ PDFs with text tables
+TEXT_TABLES = {"vertical_strategy": "text", "horizontal_strategy": "text"}
+
+
 def pdf_tables(content: bytes) -> pd.DataFrame | None:
     """Tables from a PDF that has real text (exported from a system). None for scans or PDFs without tables."""
     try:
@@ -106,7 +109,8 @@ def pdf_tables(content: bytes) -> pd.DataFrame | None:
     try:
         with pdfplumber.open(io.BytesIO(content)) as pdf:
             for page in pdf.pages[:200]:
-                for table in page.extract_tables():
+                tables = page.extract_tables() or page.extract_tables(TEXT_TABLES)   # ruled tables, else aligned text
+                for table in tables:
                     for r in table:
                         if r and any(c not in (None, "") for c in r):
                             rows.append([None if c is None else str(c).replace("\n", " ").strip() for c in r])
