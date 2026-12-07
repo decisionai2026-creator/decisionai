@@ -13,6 +13,7 @@ import { InventoryPage } from './pages/Inventory';
 import { OverviewPage } from './pages/Overview';
 import { SalesPage } from './pages/Sales';
 import { ReportsPage } from './pages/Reports';
+import { WelcomePage } from './pages/Welcome';
 import { SettingsPage } from './pages/Settings';
 import { UploadPage } from './pages/Upload';
 import { can, useAuth } from './lib/auth';
@@ -26,7 +27,7 @@ const PAGES: Record<string, ComponentType> = {
   '/profile': ProfilePage, '/notifications': NotificationsPage, '/billing': BillingPage,
 };
 const PUBLIC: Record<string, ComponentType> = {
-  '/login': LoginPage, '/signup': SignupPage, '/forgot-password': ForgotPasswordPage, '/reset-password': ResetPasswordPage,
+  '/welcome': WelcomePage, '/login': LoginPage, '/signup': SignupPage, '/forgot-password': ForgotPasswordPage, '/reset-password': ResetPasswordPage,
 };
 
 export function App() {
@@ -44,7 +45,7 @@ export function App() {
   const isAuthPage = path in PUBLIC;
   useEffect(() => {
     if (!ready) return;
-    if (!user && !isAuthPage) navigate('/login');
+    if (!user && !isAuthPage) navigate('/welcome');
     else if (user && path === '/reset-password') return;   // a reset link opened while logged in still works
     else if (user && (isAuthPage || !PAGES[path] || (path === '/admin' && !can.admin(user)) || (path === '/billing' && !can.billing(user))))
       navigate('/overview');
@@ -52,7 +53,7 @@ export function App() {
 
   if (!ready) return <LoadingState />;
   if (!user || path === '/reset-password') {
-    const Public = PUBLIC[path] ?? LoginPage;
+    const Public = PUBLIC[path] ?? WelcomePage;
     return <Public />;
   }
   const Page = PAGES[path] ?? OverviewPage;

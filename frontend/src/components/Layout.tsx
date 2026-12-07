@@ -87,6 +87,19 @@ export function Layout({ children, badge }: { children: ReactNode; badge?: numbe
         </div>
       </nav>
       <main className="main" id="main">{children}</main>
+      <nav className="bottom-nav" aria-label={t('Quick menu')}>
+        {([['overview', '/overview', 'Home'], ['reports', '/reports', 'Reports'], ['upload', '/upload', 'Upload'], ['assistant', '/assistant', 'Ask']] as const).map(([key, to, label]) => (
+          <Link key={key} to={to} className="bottom-item" ariaCurrent={path.startsWith(to)}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[key]}</svg>
+            <span>{t(label)}</span>
+            {key === 'overview' && unread ? <i className="dot" aria-label={t('{n} unread', { n: unread })} /> : null}
+          </Link>
+        ))}
+        <button type="button" className="bottom-item" onClick={() => setOpen(true)} aria-expanded={open}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          <span>{t('More')}</span>
+        </button>
+      </nav>
       <Guide open={guide} onClose={() => setGuide(false)} />
     </div>
   );

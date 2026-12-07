@@ -1,6 +1,6 @@
 // Building blocks. Each one matches a component in the Figma file (see figma/code-connect.md).
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../lib/i18n';
 
 /** Figma: Button — Type (Primary | Secondary) × Size (Default | Small) */
@@ -128,7 +128,21 @@ export function BarList({ rows, format }: { rows: { label: ReactNode; sub?: Reac
   );
 }
 
-export function Toast({ message, onClose }: { message: string | null; onClose: () => void }) {
+/** A message that slides in at the corner and closes by itself after a few seconds (or when tapped). */
+export function Toast({ message, onClose, tone = 'info' }: { message: string | null; onClose: () => void; tone?: 'good' | 'info' | 'critical' }) {
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    if (!message) return;
+    const id = setTimeout(() => close.current(), 5000);
+    return () => clearTimeout(id);
+  }, [message]);
   if (!message) return null;
-  return <div className="toast" role="status" onClick={onClose}>{message}</div>;
+  return (
+    <div key={message} className={`toast toast-${tone}`} role="status" onClick={onClose}>
+      <span className="toast-icon" aria-hidden="true">{tone === 'good' ? '✓' : tone === 'critical' ? '!' : 'i'}</span>
+      <span>{message}</span>
+      <span className="toast-timer" aria-hidden="true" />
+    </div>
+  );
 }

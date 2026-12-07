@@ -28,6 +28,10 @@ async function shot(p, route, name, full = false) {
   for (const theme of ['light', 'dark']) {
     const p = await session(browser, { theme });
     await p.screenshot({ path: `${out}/login_${theme}.png` });
+    await p.goto(`${base}/#/welcome`); await wait(p, 3600);
+    await p.screenshot({ path: `${out}/welcome_${theme}.png` }); console.log('saved welcome', theme);
+    if (theme === 'light') { await p.screenshot({ path: `${out}/welcome_full.png`, fullPage: true }); }
+    await p.goto(`${base}/#/login`); await wait(p);
     await shot(p, '/signup', `signup_${theme}`);
     await shot(p, '/forgot-password', `forgot_${theme}`);
     await p.fill('#email', 'owner@decisionai.app'); await p.click('button[type=submit]'); await wait(p, 800);
@@ -90,8 +94,17 @@ async function shot(p, route, name, full = false) {
   await xa.click('.guide-actions .btn-primary >> nth=-1'); await wait(xa, 1500);
   await xa.screenshot({ path: `${out}/guide_step_ar.png` }); console.log('saved guide_step_ar');
   await xa.context().close();
+  const wa = await session(browser, { lang: 'ar' });
+  await wa.goto(`${base}/#/welcome`); await wait(wa, 3600);
+  await wa.screenshot({ path: `${out}/welcome_ar.png` }); console.log('saved welcome_ar');
+  await wa.context().close();
+  const wm = await session(browser, { viewport: { width: 390, height: 844 } });
+  await wm.goto(`${base}/#/welcome`); await wait(wm, 3600);
+  await wm.screenshot({ path: `${out}/mobile_welcome.png` }); console.log('saved mobile_welcome');
+  await wm.context().close();
   const m = await session(browser, { viewport: { width: 390, height: 844 } });
   await login(m);
   await shot(m, '/overview', 'mobile_overview', true);
+  await shot(m, '/reports', 'mobile_reports');
   await browser.close();
 })();

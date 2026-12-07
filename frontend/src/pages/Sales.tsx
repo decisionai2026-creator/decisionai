@@ -4,6 +4,7 @@ import { useWidth } from '../components/LineChart';
 import { BarList, Card, KpiCard, PageHeader } from '../components/ui';
 import { day, egp, monthLabel, num, pct } from '../lib/format';
 import { useI18n } from '../lib/i18n';
+import { Count } from '../components/motion';
 import type { SalesSummary } from '../lib/types';
 import { useApi } from '../lib/useApi';
 
@@ -46,11 +47,11 @@ export function SalesPage() {
     <>
       <PageHeader title={t('Sales')} subtitle={t('Data up to {date} · plan for the next 13 weeks', { date: day(data.data_up_to, lang, { year: true }) })} />
       <div className="grid grid-4">
-        <KpiCard label={t('Sales growth, {period}', { period: data.period_label })} value={pct(data.sales_growth_pct, true)}
+        <KpiCard label={t('Sales growth, {period}', { period: data.period_label })} value={<Count value={data.sales_growth_pct} format={(v) => pct(v, true)} />}
           note={t('Units {v} on last year', { v: pct(data.units_growth_pct, true) })} />
-        <KpiCard label={t('Last 12 months')} value={egp(data.revenue_12m_egp, lang)} note={`${num(data.invoices_12m)} ${t('Orders')}`} />
-        <KpiCard label={t('Gross margin')} value={pct(data.gross_margin_pct)} note={t('Last 12 months')} />
-        <KpiCard label={t('Customers')} value={num(data.customers_12m)} note={`${pct(data.registered_sales_share_pct)} · ${t('Sales')}`} />
+        <KpiCard label={t('Last 12 months')} value={<Count value={data.revenue_12m_egp} format={(v) => egp(v, lang)} />} note={`${num(data.invoices_12m)} ${t('Orders')}`} />
+        <KpiCard label={t('Gross margin')} value={<Count value={data.gross_margin_pct} format={(v) => pct(v)} />} note={t('Last 12 months')} />
+        <KpiCard label={t('Customers')} value={<Count value={data.customers_12m} format={(v) => num(v)} />} note={`${pct(data.registered_sales_share_pct)} · ${t('Sales')}`} />
       </div>
       <Card title={t('Last 12 months')}><MonthlyBars rows={data.monthly_sales.slice(-12)} /></Card>
       <div className="split-even">

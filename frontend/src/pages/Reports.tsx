@@ -7,6 +7,7 @@ import { BarList, Button, Card, KpiCard, PageHeader, Tabs, Toast } from '../comp
 import { api } from '../lib/api';
 import { day, egp, monthLabel, num, pct } from '../lib/format';
 import { type Lang, useI18n } from '../lib/i18n';
+import { Count } from '../components/motion';
 import type { Report, ReportPeriod } from '../lib/types';
 import { useApi } from '../lib/useApi';
 
@@ -121,11 +122,11 @@ export function ReportsPage() {
       {r.partial && <p className="muted small">{t('This {period} is not over yet. Comparisons use the same number of days ({n}).', { period: w, n: r.days_covered })}</p>}
 
       <div className="grid grid-4">
-        <KpiCard label={t('Sales')} value={egp(tt.sales_egp, lang)} note={vsPrev(ch?.sales_egp)} />
-        <KpiCard label={t('Gross profit')} value={egp(tt.gross_profit_egp, lang)}
+        <KpiCard label={t('Sales')} value={<Count value={tt.sales_egp} format={(v) => egp(v, lang)} />} note={vsPrev(ch?.sales_egp)} />
+        <KpiCard label={t('Gross profit')} value={<Count value={tt.gross_profit_egp} format={(v) => egp(v, lang)} />}
           note={`${t('Margin')} ${pct(tt.gross_margin_pct)}`} />
-        <KpiCard label={t('Orders')} value={num(tt.orders)} note={`${t('Average order')} ${egp(tt.avg_order_egp, lang)}`} />
-        <KpiCard label={t('Customers')} value={num(tt.customers)} note={t('{n} new', { n: num(tt.new_customers) })} />
+        <KpiCard label={t('Orders')} value={<Count value={tt.orders} format={(v) => num(v)} />} note={`${t('Average order')} ${egp(tt.avg_order_egp, lang)}`} />
+        <KpiCard label={t('Customers')} value={<Count value={tt.customers} format={(v) => num(v)} />} note={t('{n} new', { n: num(tt.new_customers) })} />
       </div>
 
       <div className="split-even">

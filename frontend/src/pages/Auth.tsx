@@ -14,7 +14,7 @@ export function Brand({ signup }: { signup?: boolean }) {
     : ['13-week demand forecasts, Ramadan and Eid included', 'Restock quantities by supplier and order day', 'Customer groups and who to contact this week'];
   return (
     <aside className="auth-brand">
-      <div className="brand"><Logo size={40} /><b style={{ fontSize: 22 }}>Decisionai</b></div>
+      <Link to="/welcome" className="brand" ><Logo size={40} /><b style={{ fontSize: 22 }}>Decisionai</b></Link>
       <div className="headline">{t('Know what to restock, discount and promote.')}</div>
       <p className="lead">{t('AI decision support for retail and e-commerce SMEs in Egypt.')}</p>
       <ul>{points.map((p) => <li key={p}>✓&nbsp;&nbsp;{t(p)}</li>)}</ul>
@@ -23,9 +23,10 @@ export function Brand({ signup }: { signup?: boolean }) {
 }
 
 export function LangSwitch() {
-  const { lang, setLang } = useI18n();
+  const { lang, setLang, t } = useI18n();
   return (
-    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Link to="/welcome" className="muted small">{lang === 'ar' ? '→ ' : '← '}{t('Home')}</Link>
       <Button size="small" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}>{lang === 'en' ? 'العربية' : 'English'}</Button>
     </div>
   );

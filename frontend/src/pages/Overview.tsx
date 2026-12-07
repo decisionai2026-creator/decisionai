@@ -5,6 +5,7 @@ import { ActionCard, Alert, Card, KpiCard, PageHeader, type ActionTone } from '.
 import { useAuth } from '../lib/auth';
 import { day, egp, num, pct, title } from '../lib/format';
 import { useI18n } from '../lib/i18n';
+import { Count } from '../components/motion';
 import { Link } from '../lib/router';
 import type { ActionName, ActionSlug, Overview } from '../lib/types';
 import { useApi } from '../lib/useApi';
@@ -34,7 +35,7 @@ export function OverviewPage() {
   const by = Object.fromEntries(data.actions.map((a) => [a.action, a])) as Record<ActionName, Overview['actions'][number] | undefined>;
   const card = (name: ActionName, title: string, note: string) => {
     const a = by[name];
-    return <ActionCard key={name} tone={ACTION_META[name].tone} title={t(title)} count={num(a?.products ?? 0)} note={note}
+    return <ActionCard key={name} tone={ACTION_META[name].tone} title={t(title)} count={<Count value={a?.products ?? 0} format={(v) => num(v)} />} note={note}
       href={`#/inventory?action=${ACTION_META[name].slug}`} />;
   };
   const rising = Object.entries(data.rising_categories).slice(0, 3).map(([c, v]) => `${c} (${pct(v, true, 0)})`).join(', ');
@@ -52,12 +53,12 @@ export function OverviewPage() {
         </Alert>
       )}
       <div className="grid grid-4">
-        <KpiCard label={t('Sales growth, {period}', { period: k.period_label })} value={pct(k.sales_growth_pct, true)}
+        <KpiCard label={t('Sales growth, {period}', { period: k.period_label })} value={<Count value={k.sales_growth_pct} format={(v) => pct(v, true)} />}
           note={t('Units {v} on last year', { v: pct(k.units_growth_pct, true) })} />
-        <KpiCard label={t('Gross margin')} value={pct(k.gross_margin_pct)} note={t('Last 12 months')} />
-        <KpiCard label={t('Stock value at cost')} value={egp(k.stock_value_egp, lang)}
+        <KpiCard label={t('Gross margin')} value={<Count value={k.gross_margin_pct} format={(v) => pct(v)} />} note={t('Last 12 months')} />
+        <KpiCard label={t('Stock value at cost')} value={<Count value={k.stock_value_egp} format={(v) => egp(v, lang)} />}
           note={t('{v}% unsold for 90 days', { v: num(k.dead_stock_share_pct, 1) })} />
-        <KpiCard label={t('Purchase plan this week')} value={egp(k.purchase_plan_egp, lang)}
+        <KpiCard label={t('Purchase plan this week')} value={<Count value={k.purchase_plan_egp} format={(v) => egp(v, lang)} />}
           note={t('{p} products · {s} suppliers', { p: num(k.products_to_order), s: num(k.suppliers_to_order) })} />
       </div>
       <div className="grid grid-4">
