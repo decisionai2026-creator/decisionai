@@ -18,6 +18,9 @@
   --accent-default: #2a78d6;
   --accent-text: #1f63b5;
   --accent-soft: #e3eefb;
+  --brand-gold: #f0a33a;
+  --brand-gold-text: #8a5300;
+  --brand-gold-soft: #fdf1dc;
   --status-critical: #d03b3b;
   --status-critical-text: #b3261e;
   --status-critical-soft: #fdecea;
@@ -73,6 +76,9 @@
   --accent-default: #4b93e8;
   --accent-text: #7fb2f0;
   --accent-soft: #17304f;
+  --brand-gold: #f5b85a;
+  --brand-gold-text: #f7c36e;
+  --brand-gold-soft: #3a2c12;
   --status-critical: #e5534b;
   --status-critical-text: #ff8a80;
   --status-critical-soft: #3a1d1f;

@@ -81,7 +81,7 @@ export function LineChart({ history, forecast, events = [], height = 250 }: Prop
           </g>
         )}
         {history.length > 1 && <path className="draw-line" pathLength={1} d={line(history)} fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeLinejoin="round" />}
-        {join.length > 1 && <path className="fade-late" d={line(join)} fill="none" stroke="var(--accent-default)" strokeWidth="2.5" strokeDasharray="6 4" strokeLinejoin="round" />}
+        {join.length > 1 && <path className="fade-late" d={line(join)} fill="none" stroke="var(--brand-gold)" strokeWidth="2.5" strokeDasharray="6 4" strokeLinejoin="round" />}
         {months.map((m) => <text key={m.x} x={m.x} y={H - 8} fontSize="11" fill="var(--text-muted)">{m.label}</text>)}
         {forecast.length > 0 && (
           <title>{`${t('Forecast')}: ${day(forecast[0].week_end, lang)} – ${day(forecast[forecast.length - 1].week_end, lang)}`}</title>
@@ -89,7 +89,7 @@ export function LineChart({ history, forecast, events = [], height = 250 }: Prop
       </svg>
       <div className="legend">
         <span><svg width="22" height="4" aria-hidden="true"><line x1="0" y1="2" x2="22" y2="2" stroke="var(--text-secondary)" strokeWidth="2" /></svg>{t('Actual')}</span>
-        <span><svg width="22" height="4" aria-hidden="true"><line x1="0" y1="2" x2="22" y2="2" stroke="var(--accent-default)" strokeWidth="2.5" strokeDasharray="6 4" /></svg>{t('Forecast')}</span>
+        <span><svg width="22" height="4" aria-hidden="true"><line x1="0" y1="2" x2="22" y2="2" stroke="var(--brand-gold)" strokeWidth="2.5" strokeDasharray="6 4" /></svg>{t('Forecast')}</span>
       </div>
     </div>
   );

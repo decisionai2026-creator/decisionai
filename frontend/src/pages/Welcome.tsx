@@ -82,7 +82,7 @@ export function WelcomePage() {
           <span className="wl-badge">{t('AI for Egyptian shops and online sellers')}</span>
           <h1>
             <span className="wl-line1">{t('Know what to buy,')}</span>
-            <span className="wl-line2">{t('what to sell, and when.')}</span>
+            <span className="wl-line2"><span className="wl-mark">{t('what to sell, and when.')}</span></span>
           </h1>
           <p className="wl-lead">{t('Decisionai turns your sales into a clear plan every week: what to restock, what to discount and who to call. In Arabic or English, with no technical skills.')}</p>
           <div className="wl-cta">
@@ -125,6 +125,7 @@ export function WelcomePage() {
         <div className="wl-plans">
           {PLANS.map(([name, price], i) => (
             <Reveal key={name} delay={i * 90} className={`wl-plan${name === 'Pro' ? ' best' : ''}`}>
+              {name === 'Pro' && <span className="wl-popular">{t('Most popular')}</span>}
               <b>{t(name)}</b>
               <span className="wl-price">{price ? egp(price, lang, false) : t('Free')}</span>
               <small>{price ? t('per month') : t('No card or payment needed')}</small>

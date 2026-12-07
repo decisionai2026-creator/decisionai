@@ -45,7 +45,7 @@ function Bars({ r }: { r: Report }) {
           return (
             <g key={b.key}>
               <rect className="grow-bar" style={{ animationDelay: `${i * 25}ms` }} x={x} y={H - B - h} width={w} height={Math.max(h, b.future ? 0 : 1)} rx="3"
-                fill={b.future ? 'var(--border-default)' : 'var(--accent-default)'}>
+                fill={b.future ? 'var(--border-default)' : i === best && b.sales_egp > 0 ? 'var(--brand-gold)' : 'var(--accent-default)'}>
                 <title>{`${when}: ${b.future ? '–' : egp(b.sales_egp, lang, false)}`}</title>
               </rect>
               <text x={x + w / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--text-muted)">{tick(b, i)}</text>
@@ -130,7 +130,7 @@ export function ReportsPage() {
       </div>
 
       <div className="split-even">
-        <Card title={t('In short')}>
+        <Card title={<span className="gold-title">{t('In short')}</span>}>
           <ul className="features">{r.highlights.map((h, i) => { const s = highlight(h); return s ? <li key={i}>{s}</li> : null; })}</ul>
         </Card>
         <Card title={t('Compared with')}>

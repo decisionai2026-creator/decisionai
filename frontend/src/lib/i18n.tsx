@@ -250,6 +250,7 @@ const AR: Record<string, string> = {
   'Basic': 'الأساسية',
   'Pro': 'الاحترافية',
   'Business': 'الأعمال',
+  'Most popular': 'الأكثر اختيارًا',
   'Decisionai never asks for card numbers or passwords.': 'Decisionai مش هيطلب منك أبدًا رقم كارت أو كلمة مرور.',
   'English': 'English',
   'Enter the email you use for Decisionai. We will send you a link to choose a new password.': 'اكتب البريد اللي بتستخدمه في Decisionai، وهنبعتلك رابط تختار بيه كلمة مرور جديدة.',
