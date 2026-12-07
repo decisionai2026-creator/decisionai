@@ -2,7 +2,13 @@
 
 The first-login guide speaks each step with the device's own voice. For a warmer, local voice, the team can record the lines below.
 
-**How to add your recordings**
+**Three ways to get a human-sounding voice**
+
+1. **Free, nothing to set up:** open Decisionai in **Microsoft Edge**. Edge has natural Microsoft voices built in, including Egyptian Arabic (Salma and Shakir), and the guide picks them automatically.
+2. **Natural recorded voice for every browser:** record the guide once with Microsoft's Egyptian neural voice. Create a free Azure Speech resource (free tier: 0.5 million characters a month; the whole guide is about 1,800), add its key and region as the GitHub secrets `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`, then run **Actions → Guide voice → Run workflow** and choose the voices. The MP3 files are added to the project automatically.
+3. **Your own voices:** record the lines below yourselves, as described next.
+
+**How to add your own recordings**
 
 1. Record each line as an MP3 file (a phone voice recorder is fine). Speak slowly and clearly, in a quiet room.
 2. Name the files by step number (`1.mp3`, `2.mp3`, …) and put them in `frontend/public/guide/ar/` (Arabic) or `frontend/public/guide/en/` (English).

@@ -1,0 +1,40 @@
+# Records the voice guide with natural Microsoft voices and commits the MP3 files.
+# Needs two repository secrets: AZURE_SPEECH_KEY and AZURE_SPEECH_REGION. Run it from Actions > Guide voice > Run workflow.
+name: Guide voice
+on:
+  workflow_dispatch:
+    inputs:
+      arabic_voice:
+        description: Egyptian Arabic voice
+        type: choice
+        options: [ar-EG-SalmaNeural, ar-EG-ShakirNeural]
+        default: ar-EG-SalmaNeural
+      english_voice:
+        description: English voice
+        type: choice
+        options: [en-US-AvaMultilingualNeural, en-US-AndrewMultilingualNeural, en-US-JennyNeural, en-GB-SoniaNeural, en-GB-RyanNeural]
+        default: en-US-AvaMultilingualNeural
+permissions:
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Record the guide
+        working-directory: frontend
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          GUIDE_VOICE_AR: ${{ inputs.arabic_voice }}
+          GUIDE_VOICE_EN: ${{ inputs.english_voice }}
+        run: python scripts/make_guide_voice.py
+      - name: Commit the recordings
+        run: |
+          git config user.name "Decisionai"
+          git config user.email "decisionai2026-creator@users.noreply.github.com"
+          git add frontend/public/guide
+          git diff --cached --quiet || git commit -m "Guide voice: ${{ inputs.arabic_voice }} and ${{ inputs.english_voice }}"
+          git push

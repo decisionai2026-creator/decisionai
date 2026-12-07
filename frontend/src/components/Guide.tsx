@@ -61,16 +61,24 @@ export function guideSeen(user: { id: number; preferences?: { guide_done?: boole
   try { return localStorage.getItem(`${LOCAL_KEY}.${user.id}`) === '1' || localStorage.getItem('decisionai.guide_off') === '1'; } catch { return false; }
 }
 
-/** Picks the best device voice for the language (Egyptian Arabic first). */
+/** Picks the most natural device voice: Egyptian Arabic and "Natural"/"Online"/neural voices first.
+ *  Microsoft Edge offers Microsoft Salma and Shakir (Arabic, Egypt) and natural English voices for free. */
 function pickVoice(lang: Lang): SpeechSynthesisVoice | null {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices();
-  const want = lang === 'ar' ? ['ar-EG', 'ar-SA', 'ar'] : ['en-GB', 'en-US', 'en'];
-  for (const w of want) {
-    const v = voices.find((x) => x.lang.replace('_', '-').toLowerCase().startsWith(w.toLowerCase()));
-    if (v) return v;
-  }
-  return null;
+  const natural = (v: SpeechSynthesisVoice) => /natural|online|neural|premium|enhanced|wavenet/i.test(v.name);
+  const score = (v: SpeechSynthesisVoice) => {
+    const l = v.lang.replace('_', '-').toLowerCase();
+    if (lang === 'ar' ? !l.startsWith('ar') : !l.startsWith('en')) return -1;
+    let n = natural(v) ? 100 : 0;
+    if (lang === 'ar') n += l === 'ar-eg' ? 50 : l === 'ar-sa' ? 10 : 5;
+    else n += l === 'en-us' || l === 'en-gb' ? 20 : 5;
+    if (/google/i.test(v.name)) n += 30;            // Chrome's Google voices sound better than the old system ones
+    if (/salma|shakir|ava|andrew|emma|jenny|sonia|samantha/i.test(v.name)) n += 15;
+    return n;
+  };
+  const best = voices.map((v) => [score(v), v] as const).filter(([n]) => n >= 0).sort((a, b) => b[0] - a[0])[0];
+  return best ? best[1] : null;
 }
 
 export function Guide({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -114,7 +122,8 @@ export function Guide({ open, onClose }: { open: boolean; onClose: () => void })
     const v = pickVoice(L);
     if (v) u.voice = v;
     u.lang = v?.lang ?? (L === 'ar' ? 'ar-EG' : 'en-GB');
-    u.rate = L === 'ar' ? 0.9 : 0.95;
+    u.rate = L === 'ar' ? 0.92 : 0.97;
+    u.pitch = 1;
     setNoVoice(!v);
     window.speechSynthesis.speak(u);
   }, [L, recorded, stop, voiceOn]);
