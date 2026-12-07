@@ -29,7 +29,7 @@ export const GUIDE_STEPS: Step[] = [
   { target: 'inventory', icon: '📦',
     title: { en: '3. What to order and what to discount', ar: '٣. تطلب إيه وتعمل خصم على إيه' },
     text: { en: "Every week we tell you what to order and how much, and what to put on discount, so you don't run out and don't keep stock that doesn't sell.",
-            ar: 'كل أسبوع هنقولك تطلب إيه وكام، وتعمل خصم على إيه، عشان البضاعة متخلصش منك، ومتفضلش عندك بضاعة مش بتتباع.' } },
+            ar: 'كل أسبوع هنقولك تطلب إيه وكام، وتعمل خصم على إيه، عشان البضاعة ما تخلصش منك، وما تفضلش عندك بضاعة مش بتتباع.' } },
   { target: 'forecasts', icon: '📈',
     title: { en: '4. Expected sales', ar: '٤. المبيعات المتوقعة' },
     text: { en: 'Here you see the sales we expect in the coming weeks, including seasons like Ramadan, Eid and back to school.',
