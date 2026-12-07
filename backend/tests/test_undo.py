@@ -1,10 +1,25 @@
 """Undoing an upload: what it added goes, what it replaced comes back, and the user must confirm."""
+import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 from app import db as dbmod
+from app.db import init_db
 from app.models import Product, SalesLine, User
 
-from test_api import signup
+
+@pytest.fixture(scope="module")
+def client():
+    init_db()
+    from app.main import app
+    with TestClient(app) as c:
+        yield c
+
+
+def signup(client, email, name="Omar Nabil", store="Omar Store"):
+    r = client.post("/api/auth/signup", json={"name": name, "store_name": store, "email": email, "password": "FirstPass123"})
+    assert r.status_code == 201, r.text
+    return {"Authorization": f"Bearer {r.json()['token']}"}
 
 SALES_A = b"Invoice,Date,Product,Quantity,Unit price\nINV-1,2025-11-01,Pen,3,5\nINV-2,2025-11-02,Cup,4,20\nINV-3,2025-11-03,Pen,1,5\n"
 SALES_B = b"Invoice,Date,Product,Quantity,Unit price\nINV-1,2025-11-01,Pen,30,5\nINV-4,2025-11-05,Plate,2,50\n"
