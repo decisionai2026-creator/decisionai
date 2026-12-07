@@ -57,7 +57,7 @@ def synth(text: str, lang: str, voice: str, key: str, region: str, rate: str) ->
 
 
 # How names should be said (only in the recording; the screen keeps the normal spelling)
-SAY_AS = {"en": [(re.compile(r"\bDecisionai\b"), "Decision A. I.")], "ar": [(re.compile(r"\bDecisionai\b"), "Decision A. I.")]}
+SAY_AS = {"en": [(re.compile(r"\bDecisionai\b"), "Decision AI")], "ar": [(re.compile(r"\bDecisionai\b"), "Decision AI")]}
 
 
 def spoken(text: str, lang: str) -> str:
