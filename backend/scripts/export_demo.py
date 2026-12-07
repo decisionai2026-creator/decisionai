@@ -28,6 +28,7 @@ from app.ml.pipeline import run_pipeline  # noqa: E402
 from app.ml.segmentation import ORDER, PLAYBOOK  # noqa: E402
 from app.services.answers import _rule_answer  # noqa: E402
 from app.services.kpis import compute_kpis  # noqa: E402
+from app.services.reports import build_report  # noqa: E402
 from app.services.notify import run_messages  # noqa: E402
 from app.routers.billing import ANNUAL_PAID_MONTHS, PLANS  # noqa: E402
 
@@ -114,6 +115,19 @@ def main() -> None:
     save("sales", {"data_up_to": today, **{x: kpis.get(x) for x in (
         "period_label", "sales_ytd_egp", "sales_growth_pct", "units_growth_pct", "revenue_12m_egp", "gross_margin_pct",
         "monthly_sales", "sales_by_category", "sales_by_channel", "registered_sales_share_pct", "customers_12m", "invoices_12m")}})
+
+    # Reports: recent weeks, months and years (the demo can page through these)
+    keep = {"week": 12, "month": 24, "year": 5}
+    for period, n in keep.items():
+        latest = build_report(s, products, period)
+        starts = [p["start"] for p in latest["periods"][:n]]
+        for st in starts:
+            r = build_report(s, products, period, st)
+            r["periods"] = latest["periods"][:n]
+            if r["previous_start"] not in starts:
+                r["previous_start"] = None
+            save(f"reports/{period}/{st}", r)
+        save(f"reports/{period}/latest", build_report(s, products, period) | {"periods": latest["periods"][:n]})
 
     # Forecasts: one file per series
     backtest = {b["level"]: b for b in fc.backtest}

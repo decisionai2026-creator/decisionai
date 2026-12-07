@@ -252,3 +252,16 @@ details > summary { cursor: pointer; margin-block: 8px; }
 @media (prefers-reduced-motion: reduce) { .guide-spot { transition: none; } }
 .guide-credit { margin: 8px 0 0; font-size: 11px; color: var(--text-muted); }
 .pay-online hr { border: 0; border-top: 1px solid var(--border-default); margin: 14px 0 10px; }
+
+/* Reports */
+.report-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.report-bar select.input { width: auto; min-width: 200px; }
+.print-only { display: none; }
+@media print {
+  .sidebar, .topbar, .no-print, .toast, .tabs, .guide-overlay { display: none !important; }
+  .shell { display: block; }
+  .main { padding: 0; max-width: none; }
+  .print-only { display: block; }
+  .card { break-inside: avoid; box-shadow: none; }
+  body { background: #fff; }
+}

@@ -1,4 +1,5 @@
 """API tests on a temporary SQLite database holding the full demo store."""
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -228,6 +229,27 @@ def test_billing_annual_plan_paid_by_instapay(client):
     assert b["plan"] == "Pro" and b["paid_until"] is not None
     titles = [n["title"] for n in client.get("/api/notifications", headers=owner).json()["items"]]
     assert any(t.startswith("Payment received: Pro plan") for t in titles)
+
+
+def test_weekly_monthly_and_annual_reports(client):
+    h = login(client)
+    week = client.get("/api/reports?period=week", headers=h).json()
+    assert week["period"] == "week" and not week["partial"] and len(week["breakdown"]) == 7
+    assert date.fromisoformat(week["start"]).weekday() == 5                        # Saturday to Friday, like the forecasts
+    assert week["totals"]["sales_egp"] > 0 and week["change_pct"] is not None and week["last_year"] is not None
+    assert week["next_start"] is not None and week["periods"][0]["start"] > week["start"]   # the running week is listed too
+    month = client.get("/api/reports?period=month&start=2025-03-15", headers=h).json()
+    assert month["start"] == "2025-03-01" and month["end"] == "2025-03-31" and len(month["breakdown"]) == 31
+    assert sum(b["sales_egp"] for b in month["breakdown"]) == pytest.approx(month["totals"]["sales_egp"], abs=1)
+    assert month["top_products"] and month["by_category"] and month["highlights"]
+    year = client.get("/api/reports?period=year", headers=h).json()
+    assert len(year["breakdown"]) == 12 and year["last_year"] is None and year["previous"] is not None
+    assert client.get("/api/reports?period=day", headers=h).status_code == 422
+    x = client.get("/api/reports/export?period=month&start=2025-03-01", headers=h)
+    assert x.status_code == 200 and x.content[:2] == b"PK"
+    assert "monthly_report_2025-03-01" in x.headers["content-disposition"]
+    empty = signup(client, "reports.new@example.com", store="Empty Store")
+    assert client.get("/api/reports?period=week", headers=empty).status_code == 409
 
 
 def _paymob_on(monkeypatch):

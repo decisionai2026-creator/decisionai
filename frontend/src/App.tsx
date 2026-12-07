@@ -12,6 +12,7 @@ import { ForecastsPage } from './pages/Forecasts';
 import { InventoryPage } from './pages/Inventory';
 import { OverviewPage } from './pages/Overview';
 import { SalesPage } from './pages/Sales';
+import { ReportsPage } from './pages/Reports';
 import { SettingsPage } from './pages/Settings';
 import { UploadPage } from './pages/Upload';
 import { can, useAuth } from './lib/auth';
@@ -20,7 +21,7 @@ import { navigate, useRoute } from './lib/router';
 import { useTheme } from './lib/theme';
 
 const PAGES: Record<string, ComponentType> = {
-  '/overview': OverviewPage, '/sales': SalesPage, '/forecasts': ForecastsPage, '/inventory': InventoryPage,
+  '/overview': OverviewPage, '/sales': SalesPage, '/reports': ReportsPage, '/forecasts': ForecastsPage, '/inventory': InventoryPage,
   '/customers': CustomersPage, '/assistant': AssistantPage, '/upload': UploadPage, '/settings': SettingsPage, '/admin': AdminPage,
   '/profile': ProfilePage, '/notifications': NotificationsPage, '/billing': BillingPage,
 };

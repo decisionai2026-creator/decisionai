@@ -210,3 +210,23 @@ export interface SettingsData {
   channels_available: Channels;
   phone: string;
 }
+
+export type ReportPeriod = 'week' | 'month' | 'year';
+export interface ReportTotals {
+  sales_egp: number; orders: number; units: number; avg_order_egp: number | null; gross_profit_egp: number;
+  gross_margin_pct: number | null; customers: number; new_customers: number; returns_egp: number;
+}
+export interface Report {
+  period: ReportPeriod; empty: boolean; data_up_to: string; start: string; end: string; label: string; partial: boolean;
+  days_covered: number; previous_start: string | null; next_start: string | null; totals: ReportTotals;
+  previous: ReportTotals | null; last_year: ReportTotals | null;
+  change_pct: Record<'sales_egp' | 'orders' | 'units' | 'avg_order_egp' | 'gross_profit_egp' | 'customers', number | null> | null;
+  last_year_change_pct: Record<'sales_egp' | 'orders' | 'gross_profit_egp', number | null> | null;
+  breakdown: { date: string; key: string; sales_egp: number; future: boolean }[];
+  top_products: { product_id: string; description: string; sales_egp: number; units: number }[];
+  by_category: { category: string; sales_egp: number; change_pct: number | null }[];
+  by_channel: { channel: string; sales_egp: number }[];
+  by_payment: { method: string; sales_egp: number }[];
+  highlights: { key: string; values: Record<string, string | number> }[];
+  periods: { start: string; end: string; en: string }[];
+}
