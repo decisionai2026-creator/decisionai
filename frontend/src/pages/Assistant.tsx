@@ -54,7 +54,7 @@ export function AssistantPage() {
             {m.sources && <span className="src">{t('Source: {s}', { s: m.sources })}</span>}
           </div>
         ))}
-        {busy && <div className="msg msg-ai muted">{t('Thinking…')}</div>}
+        {busy && <div className="msg msg-ai muted" aria-label={t('Thinking…')}><span className="typing" aria-hidden="true"><i /><i /><i /></span></div>}
         <div ref={end} />
       </div>
       <form className="composer" onSubmit={submit}>

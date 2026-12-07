@@ -80,8 +80,8 @@ export function LineChart({ history, forecast, events = [], height = 250 }: Prop
             <text x={today + 5} y={H - B - 6} fontSize="11" fill="var(--text-muted)">{t('Today')}</text>
           </g>
         )}
-        {history.length > 1 && <path d={line(history)} fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeLinejoin="round" />}
-        {join.length > 1 && <path d={line(join)} fill="none" stroke="var(--accent-default)" strokeWidth="2.5" strokeDasharray="6 4" strokeLinejoin="round" />}
+        {history.length > 1 && <path className="draw-line" pathLength={1} d={line(history)} fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeLinejoin="round" />}
+        {join.length > 1 && <path className="fade-late" d={line(join)} fill="none" stroke="var(--accent-default)" strokeWidth="2.5" strokeDasharray="6 4" strokeLinejoin="round" />}
         {months.map((m) => <text key={m.x} x={m.x} y={H - 8} fontSize="11" fill="var(--text-muted)">{m.label}</text>)}
         {forecast.length > 0 && (
           <title>{`${t('Forecast')}: ${day(forecast[0].week_end, lang)} – ${day(forecast[forecast.length - 1].week_end, lang)}`}</title>

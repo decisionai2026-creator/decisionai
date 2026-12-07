@@ -22,7 +22,7 @@ function MonthlyBars({ rows }: { rows: { month: string; sales_egp: number }[] })
           const x = L + i * bw + 4;
           return (
             <g key={r.month}>
-              <rect x={x} y={H - B - h} width={bw - 8} height={h} rx="4" fill="var(--accent-default)">
+              <rect className="grow-bar" style={{ animationDelay: `${i * 45}ms` }} x={x} y={H - B - h} width={bw - 8} height={h} rx="4" fill="var(--accent-default)">
                 <title>{`${monthLabel(r.month, lang)}: ${egp(r.sales_egp, lang, false)}`}</title>
               </rect>
               <text x={x + (bw - 8) / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--text-muted)">{monthLabel(r.month, lang)}</text>

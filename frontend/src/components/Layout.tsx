@@ -86,7 +86,7 @@ export function Layout({ children, badge }: { children: ReactNode; badge?: numbe
           <button type="button" onClick={logout}>{t('Log out')}</button>
         </div>
       </nav>
-      <main className="main" id="main">{children}</main>
+      <main className="main" id="main" key={path}>{children}</main>
       <nav className="bottom-nav" aria-label={t('Quick menu')}>
         {([['overview', '/overview', 'Home'], ['reports', '/reports', 'Reports'], ['upload', '/upload', 'Upload'], ['assistant', '/assistant', 'Ask']] as const).map(([key, to, label]) => (
           <Link key={key} to={to} className="bottom-item" ariaCurrent={path.startsWith(to)}>

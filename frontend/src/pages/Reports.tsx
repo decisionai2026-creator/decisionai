@@ -44,7 +44,7 @@ function Bars({ r }: { r: Report }) {
           const when = r.period === 'year' ? `${monthLabel(b.key, lang)} ${b.key.slice(0, 4)}` : day(b.date, lang, { weekday: true });
           return (
             <g key={b.key}>
-              <rect x={x} y={H - B - h} width={w} height={Math.max(h, b.future ? 0 : 1)} rx="3"
+              <rect className="grow-bar" style={{ animationDelay: `${i * 25}ms` }} x={x} y={H - B - h} width={w} height={Math.max(h, b.future ? 0 : 1)} rx="3"
                 fill={b.future ? 'var(--border-default)' : 'var(--accent-default)'}>
                 <title>{`${when}: ${b.future ? '–' : egp(b.sales_egp, lang, false)}`}</title>
               </rect>
