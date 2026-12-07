@@ -319,3 +319,10 @@ def test_season_calendar_admin_can_confirm_dates(client):
     assert client.put("/api/admin/calendar/nope/2026", json={"date": "2026-01-01"}, headers=admin).status_code == 404
     assert client.post("/api/admin/calendar/sync", headers=admin).json()["status"] == "off"   # no feed in the tests
     assert len(keys) > 10
+
+
+def test_voice_guide_is_remembered(client):
+    h = signup(client, "guide@example.com", store="Guide Store")
+    assert not client.get("/api/auth/me", headers=h).json()["preferences"].get("guide_done")
+    assert client.put("/api/profile", json={"guide_done": True}, headers=h).status_code == 200
+    assert client.get("/api/auth/me", headers=h).json()["preferences"]["guide_done"] is True

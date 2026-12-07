@@ -92,6 +92,7 @@ const AR: Record<string, string> = {
   'Choose the same file again to continue.': 'اختر نفس الملف مرة أخرى للمتابعة.', 'Choose file': 'اختر ملفاً',
   'Read the file with these columns': 'اقرأ الملف بهذه الأعمدة', 'Templates are optional: your own exports work too.': 'القوالب اختيارية: ملفاتك المصدّرة من نظامك تعمل أيضاً.',
   'Saved file layouts': 'أشكال الملفات المحفوظة', 'Forget': 'احذف',
+  'Guide': 'الشرح',
   'Season calendar': 'تقويم المواسم', 'Sync now': 'مزامنة الآن', 'Source': 'المصدر', 'Correct': 'تصحيح', 'Reset': 'رجوع للتلقائي',
   'Set by admin': 'حدده المسؤول', 'Online calendar': 'التقويم الإلكتروني', 'Announced': 'معلن رسمياً', 'Expected': 'متوقع',
   'Dates are calculated for every year (Hijri calendar for Ramadan and Eid), then confirmed by the online Egypt holiday calendar. An admin can correct any date.': 'التواريخ تُحسب لكل سنة (التقويم الهجري لرمضان والعيد)، ثم تتأكد من تقويم العطلات المصري على الإنترنت. ويقدر المسؤول يصحح أي تاريخ.',

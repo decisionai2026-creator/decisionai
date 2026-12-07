@@ -10,6 +10,7 @@ async function session(browser, { theme = 'light', lang = 'en', viewport = { wid
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1.5 });
   await ctx.addInitScript(([t, l]) => {
     localStorage.setItem('decisionai.theme', t); localStorage.setItem('decisionai.lang', l);
+    localStorage.setItem('decisionai.guide_off', '1');   // the first-login guide would cover the screens
   }, [theme, lang]);
   const p = await ctx.newPage();
   await p.goto(`${base}/#/login`); await wait(p);

@@ -226,3 +226,27 @@ td .sub { display: block; font-size: 12px; color: var(--text-muted); margin-top:
 .upload-steps li.done { color: var(--status-good, var(--text-secondary)); }
 details.card > summary { cursor: pointer; }
 details > summary { cursor: pointer; margin-block: 8px; }
+
+/* First-time voice guide */
+.guide { position: fixed; inset: 0; z-index: 200; }
+.guide-dim { position: absolute; inset: 0; background: rgba(8, 15, 28, .6); }
+.guide-spot { position: fixed; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(8, 15, 28, .6), 0 0 0 3px var(--accent-default);
+  transition: all .25s ease; pointer-events: none; }
+.guide-card { position: fixed; inset-inline: 16px; bottom: 16px; margin-inline: auto; max-width: 460px; background: var(--bg-surface);
+  color: var(--text-primary); border-radius: 16px; padding: 20px 20px 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, .3); outline: none; }
+@media (min-width: 901px) { .guide-card:not(.beside) { top: 50%; bottom: auto; transform: translateY(-50%); } }
+.guide-card.beside { inset-inline: auto; bottom: auto; width: 400px; margin: 0; }
+.guide-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.guide-head h2 { margin: 0; font-size: 20px; }
+.guide-icon { font-size: 30px; line-height: 1; }
+.guide-text { font-size: 17px; line-height: 1.6; margin: 0 0 14px; }
+.guide-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.guide-dots { display: flex; gap: 6px; margin-bottom: 12px; }
+.guide-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--border-default); }
+.guide-dots span.done { background: var(--accent-soft); }
+.guide-dots span.on { background: var(--accent-default); width: 22px; border-radius: 4px; }
+.guide-skip { background: none; border: 0; color: var(--text-muted); font-size: 13px; margin-top: 10px; cursor: pointer; padding: 4px 0; }
+.store-panel .guide-btn { display: flex; align-items: center; gap: 8px; color: var(--nav-title); font-size: 13px; }
+.store-panel .guide-btn span { margin: 0; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor;
+  font-size: 12px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .guide-spot { transition: none; } }

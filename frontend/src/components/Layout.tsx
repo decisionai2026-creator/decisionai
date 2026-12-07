@@ -1,5 +1,5 @@
 // Figma: Sidebar (with Nav Item instances) + the page area.
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { DEMO } from '../lib/api';
 import { can, useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
@@ -7,6 +7,7 @@ import { Link, useRoute } from '../lib/router';
 import { Button } from './ui';
 import { Avatar } from './Avatar';
 import { useUnread } from '../lib/unread';
+import { Guide, guideSeen } from './Guide';
 
 const ICONS: Record<string, ReactNode> = {
   overview: <path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z" />,
@@ -36,6 +37,9 @@ export function Layout({ children, badge }: { children: ReactNode; badge?: numbe
   const { path } = useRoute();
   const [open, setOpen] = useState(false);
   const { unread } = useUnread();
+  const [guide, setGuide] = useState(false);
+  useEffect(() => { if (user && !guideSeen(user)) setGuide(true); }, [user]);   // first login: start the voice guide
+  const openGuide = () => { setOpen(false); setGuide(true); };
   const items = [
     ['overview', '/overview', 'Overview'], ['sales', '/sales', 'Sales'], ['forecasts', '/forecasts', 'Forecasts'],
     ['inventory', '/inventory', 'Inventory actions'], ['customers', '/customers', 'Customers'], ['assistant', '/assistant', 'AI assistant'],
@@ -46,7 +50,10 @@ export function Layout({ children, badge }: { children: ReactNode; badge?: numbe
     <div className="shell">
       <div className="topbar">
         <span className="brand"><Logo size={28} /><b>Decisionai</b></span>
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}>{open ? t('Close') : '☰'}</button>
+        <span style={{ display: 'flex', gap: 8 }}>
+          <button type="button" onClick={openGuide} aria-label={t('Guide')}>?</button>
+          <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}>{open ? t('Close') : '☰'}</button>
+        </span>
       </div>
       <nav className={`sidebar${open ? ' open' : ''}`} aria-label="Main">
         <div className="brand">
@@ -55,7 +62,7 @@ export function Layout({ children, badge }: { children: ReactNode; badge?: numbe
         </div>
         <div className="nav">
           {items.map(([key, to, label]) => (
-            <Link key={key} to={to} className="nav-item" ariaCurrent={path.startsWith(to)} onClick={() => setOpen(false)}>
+            <Link key={key} to={to} className="nav-item" ariaCurrent={path.startsWith(to)} onClick={() => setOpen(false)} guide={key}>
               <span className="label">
                 <svg className="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
                   strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[key]}</svg>
@@ -72,10 +79,14 @@ export function Layout({ children, badge }: { children: ReactNode; badge?: numbe
             <Avatar name={user?.name ?? ''} src={user?.avatar} size={30} />
             <span><b>{user?.name}</b><small>{t(user?.role ?? '')} · {t('Profile')}</small></span>
           </Link>
+          <button type="button" className="guide-btn" onClick={openGuide} data-guide="guide">
+            <span aria-hidden="true">?</span> {t('Guide')}
+          </button>
           <button type="button" onClick={logout}>{t('Log out')}</button>
         </div>
       </nav>
       <main className="main" id="main">{children}</main>
+      <Guide open={guide} onClose={() => setGuide(false)} />
     </div>
   );
 }

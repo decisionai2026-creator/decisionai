@@ -22,6 +22,7 @@ class ProfileIn(BaseModel):
     name: str | None = Field(default=None, min_length=2, max_length=120)
     phone: str | None = Field(default=None, max_length=40)
     avatar: str | None = None        # data URL of a small image, or "" to remove it
+    guide_done: bool | None = None   # the first-time voice guide was finished or skipped
 
 
 class PasswordIn(BaseModel):
@@ -59,6 +60,8 @@ def update_profile(body: ProfileIn, user: User = Depends(current_user), db: Sess
             if len(base64.b64decode(m.group(2))) > MAX_AVATAR_BYTES:
                 raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "The photo is too large. Use an image under 300 KB.")
         prefs["avatar"] = body.avatar
+    if body.guide_done is not None:
+        prefs["guide_done"] = body.guide_done
     user.preferences = prefs
     db.commit()
     return profile_out(user, db)

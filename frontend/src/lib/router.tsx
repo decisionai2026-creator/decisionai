@@ -26,11 +26,11 @@ export function RouterProvider({ children }: { children: ReactNode }) {
 
 export const useRoute = () => useContext(RouterContext);
 
-export function Link({ to, className, children, onClick, ariaCurrent }: {
-  to: string; className?: string; children: ReactNode; onClick?: () => void; ariaCurrent?: boolean;
+export function Link({ to, className, children, onClick, ariaCurrent, guide }: {
+  to: string; className?: string; children: ReactNode; onClick?: () => void; ariaCurrent?: boolean; guide?: string;
 }) {
   return (
-    <a href={`#${to}`} className={className} onClick={onClick} aria-current={ariaCurrent ? 'page' : undefined}>
+    <a href={`#${to}`} className={className} onClick={onClick} aria-current={ariaCurrent ? 'page' : undefined} data-guide={guide}>
       {children}
     </a>
   );

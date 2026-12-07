@@ -11,7 +11,7 @@ export interface User {
   store_name: string | null;
   plan?: string | null;
   avatar?: string;
-  preferences: { language?: 'en' | 'ar'; theme?: 'light' | 'dark'; phone?: string };
+  preferences: { language?: 'en' | 'ar'; theme?: 'light' | 'dark'; phone?: string; guide_done?: boolean };
 }
 
 export interface Profile extends User { phone: string; last_active: string | null; member_since: string | null }
