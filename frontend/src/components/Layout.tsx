@@ -92,7 +92,6 @@ export function Layout({ children, badge }: { children: ReactNode; badge?: numbe
           <Link key={key} to={to} className="bottom-item" ariaCurrent={path.startsWith(to)}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[key]}</svg>
             <span>{t(label)}</span>
-            {key === 'overview' && unread ? <i className="dot" aria-label={t('{n} unread', { n: unread })} /> : null}
           </Link>
         ))}
         <button type="button" className="bottom-item" onClick={() => setOpen(true)} aria-expanded={open}>
