@@ -118,7 +118,7 @@ export function Guide({ open, onClose }: { open: boolean; onClose: () => void })
       return;
     }
     if (!('speechSynthesis' in window)) { setNoVoice(true); return; }
-    const u = new SpeechSynthesisUtterance(s.text[L]);
+    const u = new SpeechSynthesisUtterance(s.text[L].replace(/Decisionai/g, 'Decision A I'));   // said as "Decision A.I."
     const v = pickVoice(L);
     if (v) u.voice = v;
     u.lang = v?.lang ?? (L === 'ar' ? 'ar-EG' : 'en-GB');

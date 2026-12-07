@@ -56,6 +56,16 @@ def synth(text: str, lang: str, voice: str, key: str, region: str, rate: str) ->
         return r.read()
 
 
+# How names should be said (only in the recording; the screen keeps the normal spelling)
+SAY_AS = {"en": [(re.compile(r"\bDecisionai\b"), "Decision A. I.")], "ar": [(re.compile(r"\bDecisionai\b"), "Decision A. I.")]}
+
+
+def spoken(text: str, lang: str) -> str:
+    for pattern, said in SAY_AS.get(lang, []):
+        text = pattern.sub(said, text)
+    return text
+
+
 def eleven(text: str, voice_id: str, key: str) -> bytes:
     body = json.dumps({"text": text, "model_id": os.getenv("ELEVENLABS_MODEL", "eleven_multilingual_v2"),
                        "voice_settings": {"stability": float(os.getenv("ELEVENLABS_STABILITY", "0.4")), "similarity_boost": 0.8,
@@ -83,7 +93,7 @@ def main_elevenlabs() -> None:
         (OUT / lang).mkdir(parents=True, exist_ok=True)
         for n, line in enumerate(lines(), 1):
             try:
-                audio = eleven(line[lang], voice, key)
+                audio = eleven(spoken(line[lang], lang), voice, key)
             except urllib.error.HTTPError as e:
                 sys.exit(f"ElevenLabs refused step {n} ({lang}, voice {voice}): {e.code} {e.read()[:300]!r}")
             (OUT / lang / f"{n}.mp3").write_bytes(audio)
@@ -109,7 +119,7 @@ def main() -> None:
         (OUT / lang).mkdir(parents=True, exist_ok=True)
         for n, line in enumerate(lines(), 1):
             try:
-                audio = synth(line[lang], locale, voice, key, region, rate)
+                audio = synth(spoken(line[lang], lang), locale, voice, key, region, rate)
             except urllib.error.HTTPError as e:
                 sys.exit(f"Azure refused step {n} ({lang}, {voice}): {e.code} {e.read()[:200]!r}")
             (OUT / lang / f"{n}.mp3").write_bytes(audio)
