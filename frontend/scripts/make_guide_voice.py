@@ -58,7 +58,8 @@ def synth(text: str, lang: str, voice: str, key: str, region: str, rate: str) ->
 
 def eleven(text: str, voice_id: str, key: str) -> bytes:
     body = json.dumps({"text": text, "model_id": os.getenv("ELEVENLABS_MODEL", "eleven_multilingual_v2"),
-                       "voice_settings": {"stability": 0.5, "similarity_boost": 0.75, "style": 0.15, "use_speaker_boost": True}})
+                       "voice_settings": {"stability": float(os.getenv("ELEVENLABS_STABILITY", "0.4")), "similarity_boost": 0.8,
+                                          "style": float(os.getenv("ELEVENLABS_STYLE", "0.35")), "use_speaker_boost": True}})
     req = urllib.request.Request(
         f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128",
         data=body.encode("utf-8"), method="POST",
@@ -72,11 +73,13 @@ def main_elevenlabs() -> None:
     voices = {"ar": os.getenv("GUIDE_VOICE_AR", ""), "en": os.getenv("GUIDE_VOICE_EN", "")}
     if not key:
         sys.exit("Set ELEVENLABS_API_KEY (ElevenLabs > Developers > API keys).")
-    manifest: dict = {"ar": [], "en": []}
+    old = json.loads((OUT / "manifest.json").read_text(encoding="utf-8")) if (OUT / "manifest.json").exists() else {}
+    manifest: dict = {"ar": old.get("ar", []), "en": old.get("en", []), "voices": old.get("voices", {})}
     for lang, voice in voices.items():
         if not voice:
-            print(f"No {lang} voice id given: {lang} keeps the device voice.")
+            print(f"No {lang} voice id given: the {lang} recordings stay as they are.")
             continue
+        manifest[lang] = []
         (OUT / lang).mkdir(parents=True, exist_ok=True)
         for n, line in enumerate(lines(), 1):
             try:
@@ -86,7 +89,7 @@ def main_elevenlabs() -> None:
             (OUT / lang / f"{n}.mp3").write_bytes(audio)
             manifest[lang].append(n)
             print(f"{lang} {n}: {len(audio) // 1024} KB")
-    manifest["voices"] = voices
+    manifest["voices"].update({k: v for k, v in voices.items() if v})
     manifest["credit"] = "Voice: ElevenLabs"
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     print("Done:", OUT)

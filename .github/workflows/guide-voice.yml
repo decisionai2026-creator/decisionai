@@ -12,9 +12,9 @@ on:
         options: [elevenlabs, azure]
         default: elevenlabs
       arabic_voice:
-        description: "Egyptian Arabic voice (ElevenLabs: voice id from the Voice Library; Azure: ar-EG-SalmaNeural or ar-EG-ShakirNeural)"
+        description: "Egyptian Arabic voice (ElevenLabs: voice id; Azure: ar-EG-SalmaNeural or ar-EG-ShakirNeural). Leave empty to keep the Arabic recordings."
         type: string
-        required: true
+        required: false
       english_voice:
         description: "English voice (ElevenLabs: voice id; Azure: e.g. en-US-AvaMultilingualNeural). Leave empty to keep the device voice."
         type: string
