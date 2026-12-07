@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, status
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -13,7 +16,10 @@ from ..config import settings
 from ..db import get_db
 from ..deps import current_user, require_roles
 from ..models import Invoice, Store, User
+from ..services import paymob
 from ..services.notify import deliver, notify_user
+
+log = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/billing", tags=["billing"])
 
@@ -65,6 +71,7 @@ def get_billing(user: User = Depends(current_user), db: Session = Depends(get_db
         "invoices": [invoice_out(i) for i in invoices],
         "payment_methods": {"instapay": settings.payment_instapay, "bank_transfer": settings.payment_bank, "wallet": settings.payment_wallet},
         "can_manage": user.role in ("owner", "admin"), "can_confirm": user.role == "admin",
+        "online_payment": {"enabled": paymob.enabled(), "test_mode": paymob.enabled() and paymob.test_mode()},
     }
 
 
@@ -115,9 +122,16 @@ def confirm_payment(invoice_id: int, user: User = Depends(require_roles("admin")
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Invoice not found.")
     if inv.status != "awaiting_confirmation":
         raise HTTPException(status.HTTP_409_CONFLICT, "Only a reported payment can be confirmed.")
+    _mark_paid(db, inv, confirmed_by=user.id)
+    db.commit()
+    return invoice_out(inv)
+
+
+def _mark_paid(db: Session, inv: Invoice, confirmed_by: int | None = None) -> None:
+    """Start the paid period, switch the store's plan and tell the owner. The caller commits."""
     start = max(date.today(), (_paid_until(db, inv.store_id) or date.today()) + timedelta(days=1))
     inv.period_start, inv.period_end = start, start + timedelta(days=30 * inv.months - 1 + (5 if inv.months == 12 else 0))
-    inv.status, inv.paid_at, inv.confirmed_by = "paid", datetime.utcnow(), user.id
+    inv.status, inv.paid_at, inv.confirmed_by = "paid", datetime.utcnow(), confirmed_by
     store = db.get(Store, inv.store_id)
     store.plan = inv.plan
     owner = db.get(User, inv.created_by) if inv.created_by else None
@@ -127,5 +141,79 @@ def confirm_payment(invoice_id: int, user: User = Depends(require_roles("admin")
         deliver(db, owner, f"Decisionai: {title}", f"Thank you. Invoice {inv.number} for EGP {inv.amount_egp:,.0f} is paid.\n"
                 f"Your {inv.plan} plan runs from {inv.period_start:%-d %b %Y} to {inv.period_end:%-d %b %Y}.", kind="billing",
                 channels={"email": True})
+
+
+# ---------- Online payment through Paymob (card, mobile wallet, Fawry/Aman kiosk) ----------
+
+@router.post("/invoices/{invoice_id}/checkout")
+def start_checkout(invoice_id: int, user: User = Depends(require_roles("owner", "admin")), db: Session = Depends(get_db)):
+    """Create a Paymob payment for an open invoice and return the address of Paymob's payment page."""
+    inv = db.get(Invoice, invoice_id)
+    if inv is None or inv.store_id != user.store_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Invoice not found.")
+    if inv.status != "awaiting_payment":
+        raise HTTPException(status.HTTP_409_CONFLICT, "This invoice is not waiting for payment.")
+    first, _, last = (user.name or "").strip().partition(" ")
+    try:
+        result = paymob.create_checkout(amount_egp=inv.amount_egp, reference=inv.number,
+                                        item=f"Decisionai {inv.plan} plan ({inv.billing_cycle})", first_name=first,
+                                        last_name=last, email=user.email, phone="")
+    except paymob.PaymobError as e:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(e)) from e
+    inv.payment_method, inv.payment_reference = "paymob", f"intent:{result['intention_id']}"[:80]
     db.commit()
-    return invoice_out(inv)
+    return {"checkout_url": result["checkout_url"], "test_mode": paymob.test_mode()}
+
+
+def _settle(db: Session, fields: dict, reference: str | None) -> str:
+    """Apply a verified Paymob result. Returns success | failed | pending | unknown."""
+    inv = db.scalar(select(Invoice).where(Invoice.number == reference)) if reference else None
+    if inv is None:
+        log.warning("paymob result for unknown invoice %r", reference)
+        return "unknown"
+    if inv.status == "paid":
+        return "success"
+    ok = paymob._text(fields.get("success")) == "true"
+    if paymob._text(fields.get("pending")) == "true":
+        return "pending"
+    if not ok:
+        return "failed"
+    if int(fields.get("amount_cents") or 0) != int(round(inv.amount_egp * 100)):
+        log.warning("paymob amount mismatch on %s: %s", inv.number, fields.get("amount_cents"))
+        return "failed"
+    if inv.status in ("awaiting_payment", "awaiting_confirmation"):
+        inv.payment_method, inv.payment_reference = "paymob", f"txn:{fields.get('id')}"[:80]
+        _mark_paid(db, inv)
+        db.commit()
+    return "success"
+
+
+@router.post("/paymob/callback")
+async def paymob_callback(request: Request, db: Session = Depends(get_db)):
+    """Paymob's server-to-server Transaction Processed callback. Signed; no login."""
+    try:
+        payload = await request.json()
+    except ValueError:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Expected JSON.")
+    if payload.get("type") != "TRANSACTION" or not isinstance(payload.get("obj"), dict):
+        return {"received": True}
+    obj = payload["obj"]
+    fields = paymob.processed_fields(obj)
+    if not paymob.valid(fields, request.query_params.get("hmac") or payload.get("hmac") or ""):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Bad signature.")
+    order = obj.get("order") if isinstance(obj.get("order"), dict) else {}
+    reference = order.get("merchant_order_id") or obj.get("special_reference")
+    return {"received": True, "result": _settle(db, fields, reference)}
+
+
+@router.get("/paymob/return")
+def paymob_return(request: Request, db: Session = Depends(get_db)):
+    """Where Paymob sends the customer's browser after paying. Signed; no login. Ends on the Billing page."""
+    q = dict(request.query_params)
+    if paymob.valid(q, q.get("hmac", "")):
+        result = _settle(db, q, q.get("merchant_order_id") or q.get("special_reference"))
+    else:
+        result = "unverified"
+    if result == "unknown":
+        result = "unverified"
+    return RedirectResponse(f"{settings.app_url}/#/billing?payment={result}", status_code=302)

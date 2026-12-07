@@ -251,3 +251,4 @@ details > summary { cursor: pointer; margin-block: 8px; }
   font-size: 12px; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .guide-spot { transition: none; } }
 .guide-credit { margin: 8px 0 0; font-size: 11px; color: var(--text-muted); }
+.pay-online hr { border: 0; border-top: 1px solid var(--border-default); margin: 14px 0 10px; }

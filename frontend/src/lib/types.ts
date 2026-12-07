@@ -40,6 +40,7 @@ export interface Invoice {
 export interface Billing {
   plan: string; paid_until: string | null; plans: PlanInfo[]; invoices: Invoice[];
   payment_methods: { instapay: string; bank_transfer: string; wallet: string }; can_manage: boolean; can_confirm: boolean;
+  online_payment?: { enabled: boolean; test_mode: boolean };
 }
 
 export interface Session { token: string; user: User }

@@ -230,6 +230,98 @@ def test_billing_annual_plan_paid_by_instapay(client):
     assert any(t.startswith("Payment received: Pro plan") for t in titles)
 
 
+def _paymob_on(monkeypatch):
+    """Turn Paymob on with test keys and fake its intention endpoint (no network in tests)."""
+    import dataclasses
+    from app.services import paymob
+    fake = dataclasses.replace(paymob.settings, paymob_secret_key="egy_sk_test_abc", paymob_public_key="egy_pk_test_xyz",
+                               paymob_hmac_secret="HMACSECRET", paymob_integration_ids=("4567", "4568"))
+    monkeypatch.setattr(paymob, "settings", fake)
+    sent = {}
+
+    class Resp:
+        status_code = 200
+        text = ""
+
+        @staticmethod
+        def json():
+            return {"id": "pi_test_123", "client_secret": "egy_csk_test_999"}
+
+    def post(url, json, headers, timeout):
+        sent.update(url=url, body=json, headers=headers)
+        return Resp()
+    monkeypatch.setattr(paymob.httpx, "post", post)
+    return paymob, sent
+
+
+def _paymob_txn(amount_cents, success=True, txn_id=9001):
+    return {"amount_cents": amount_cents, "created_at": "2026-12-07T12:00:00.000000", "currency": "EGP", "error_occured": False,
+            "has_parent_transaction": False, "id": txn_id, "integration_id": 4567, "is_3d_secure": True, "is_auth": False,
+            "is_capture": False, "is_refunded": False, "is_standalone_payment": True, "is_voided": False, "owner": 302,
+            "pending": False, "success": success, "source_data": {"pan": "2346", "sub_type": "MasterCard", "type": "card"}}
+
+
+def test_billing_paid_online_through_paymob(client, monkeypatch):
+    owner = signup(client, "paymob.owner@example.com", name="Mona Adel", store="Paymob Store")
+    assert client.get("/api/billing", headers=owner).json()["online_payment"] == {"enabled": False, "test_mode": False}
+    inv = client.post("/api/billing/plan", headers=owner, json={"plan": "Basic"}).json()["invoice"]
+    assert client.post(f"/api/billing/invoices/{inv['id']}/checkout", headers=owner).status_code == 503   # not set up yet
+
+    paymob, sent = _paymob_on(monkeypatch)
+    assert client.get("/api/billing", headers=owner).json()["online_payment"] == {"enabled": True, "test_mode": True}
+    r = client.post(f"/api/billing/invoices/{inv['id']}/checkout", headers=owner)
+    assert r.status_code == 200, r.text
+    assert r.json()["checkout_url"] == ("https://accept.paymob.com/unifiedcheckout/?publicKey=egy_pk_test_xyz"
+                                        "&clientSecret=egy_csk_test_999")
+    body = sent["body"]
+    assert sent["headers"]["Authorization"] == "Token egy_sk_test_abc"
+    assert body["amount"] == 49900 and body["currency"] == "EGP" and body["payment_methods"] == [4567, 4568]
+    assert body["special_reference"] == inv["number"] and body["billing_data"]["first_name"] == "Mona"
+    assert body["redirection_url"].endswith("/api/billing/paymob/return")
+
+    # a forged result is ignored
+    txn = _paymob_txn(49900)
+    flat = paymob.processed_fields({**txn, "order": 777})
+    bad = client.get("/api/billing/paymob/return", params={**{k: str(v).lower() if isinstance(v, bool) else v for k, v in flat.items()},
+                                                          "merchant_order_id": inv["number"], "hmac": "0" * 128},
+                     follow_redirects=False)
+    assert bad.status_code == 302 and bad.headers["location"].endswith("/#/billing?payment=unverified")
+    assert client.get("/api/billing", headers=owner).json()["plan"] == "Free"
+
+    # a declined card leaves the invoice open
+    declined = _paymob_txn(49900, success=False, txn_id=9000)
+    payload = {"type": "TRANSACTION", "obj": {**declined, "order": {"id": 776, "merchant_order_id": inv["number"]}}}
+    sig = paymob.signature(paymob.processed_fields(payload["obj"]))
+    assert client.post(f"/api/billing/paymob/callback?hmac={sig}", json=payload).json()["result"] == "failed"
+    assert client.post(f"/api/billing/paymob/callback?hmac={'1' * 128}", json=payload).status_code == 403
+
+    # the signed browser return (flattened keys) marks it paid, even when Paymob cannot reach the server
+    q = {k: ("true" if v is True else "false" if v is False else v) for k, v in flat.items()}
+    q.update(merchant_order_id=inv["number"], hmac=paymob.signature(flat))
+    ok = client.get("/api/billing/paymob/return", params=q, follow_redirects=False)
+    assert ok.headers["location"].endswith("/#/billing?payment=success")
+    b = client.get("/api/billing", headers=owner).json()
+    assert b["plan"] == "Basic" and b["paid_until"] is not None
+    paid = b["invoices"][0]
+    assert paid["status"] == "paid" and paid["payment_method"] == "paymob" and paid["payment_reference"] == "txn:9001"
+
+    # the server callback arriving afterwards changes nothing
+    payload = {"type": "TRANSACTION", "obj": {**txn, "order": {"id": 777, "merchant_order_id": inv["number"]}}}
+    sig = paymob.signature(paymob.processed_fields(payload["obj"]))
+    assert client.post(f"/api/billing/paymob/callback?hmac={sig}", json=payload).json()["result"] == "success"
+    assert client.get("/api/billing", headers=owner).json()["paid_until"] == b["paid_until"]
+
+
+def test_paymob_wrong_amount_is_not_accepted(client, monkeypatch):
+    paymob, _ = _paymob_on(monkeypatch)
+    owner = signup(client, "paymob.amount@example.com", store="Amount Store")
+    inv = client.post("/api/billing/plan", headers=owner, json={"plan": "Pro"}).json()["invoice"]
+    obj = {**_paymob_txn(100), "order": {"id": 778, "merchant_order_id": inv["number"]}}
+    sig = paymob.signature(paymob.processed_fields(obj))
+    r = client.post(f"/api/billing/paymob/callback?hmac={sig}", json={"type": "TRANSACTION", "obj": obj})
+    assert r.json()["result"] == "failed" and client.get("/api/billing", headers=owner).json()["plan"] == "Free"
+
+
 def test_staff_cannot_change_the_plan(client):
     assert client.post("/api/billing/plan", headers=login(client, "staff@decisionai.app"), json={"plan": "Basic"}).status_code == 403
 

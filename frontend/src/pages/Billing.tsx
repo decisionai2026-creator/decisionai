@@ -1,11 +1,13 @@
-// Billing: plans from the Chapter 3 revenue model, invoices, and payment by InstaPay, bank transfer or wallet.
-import { useState } from 'react';
+// Billing: plans from the Chapter 3 revenue model, invoices, online payment through Paymob (card, wallet, Fawry),
+// and manual payment by InstaPay, bank transfer or wallet.
+import { useEffect, useState } from 'react';
 import { ErrorState, LoadingState } from '../components/Layout';
 import { Alert, Button, Card, Input, PageHeader, Pill, Tabs, Toast, type Tone } from '../components/ui';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { day, egp } from '../lib/format';
 import { useI18n } from '../lib/i18n';
+import { useRoute } from '../lib/router';
 import type { Billing, Invoice } from '../lib/types';
 import { useApi } from '../lib/useApi';
 
@@ -16,6 +18,7 @@ const STATUS: Record<Invoice['status'], { label: string; tone: Tone }> = {
   cancelled: { label: 'Cancelled', tone: 'neutral' },
 };
 const METHODS = [['instapay', 'InstaPay'], ['bank_transfer', 'Bank transfer'], ['wallet', 'Mobile wallet']] as const;
+const METHOD_LABEL: Record<string, string> = { ...Object.fromEntries(METHODS), paymob: 'Paid online (Paymob)' };
 
 export function BillingPage() {
   const { t, lang } = useI18n();
@@ -25,6 +28,10 @@ export function BillingPage() {
   const [method, setMethod] = useState<string>('instapay');
   const [reference, setReference] = useState('');
   const [toast, setToast] = useState<string | null>(null);
+  const [paying, setPaying] = useState(false);
+  const { query } = useRoute();
+  const result = query.get('payment');
+  useEffect(() => { if (result === 'success') refresh(); }, [result]); // eslint-disable-line react-hooks/exhaustive-deps
   if (loading && !data) return <LoadingState />;
   if (error) return <ErrorState status={error.status} message={error.message} onRetry={reload} />;
   if (!data) return null;
@@ -48,6 +55,13 @@ export function BillingPage() {
       reload();
     } catch (e) { fail(e); }
   }
+  async function payOnline(inv: Invoice) {
+    setPaying(true);
+    try {
+      const r = await api.post<{ checkout_url: string }>(`/api/billing/invoices/${inv.id}/checkout`);
+      window.location.href = r.checkout_url;      // Paymob's secure page; it sends the customer back to Billing
+    } catch (e) { setPaying(false); fail(e); }
+  }
   async function confirm(inv: Invoice) {
     try {
       await api.post(`/api/billing/invoices/${inv.id}/confirm`);
@@ -68,6 +82,10 @@ export function BillingPage() {
       {data.can_confirm && toConfirm.length > 0 && (
         <Alert tone="warning"><b>{t('{n} payment(s) to confirm.', { n: toConfirm.length })}</b> {t('Check the reference in your InstaPay, bank or wallet account first.')}</Alert>
       )}
+      {result === 'success' && <Alert tone="good"><b>{t('Payment received.')}</b> {t('Thank you. Your plan is active.')}</Alert>}
+      {result === 'pending' && <Alert tone="info"><b>{t('Payment pending.')}</b> {t('Your plan starts as soon as Paymob confirms the payment (for Fawry or Aman, after you pay at the kiosk).')}</Alert>}
+      {result === 'failed' && <Alert tone="warning"><b>{t('The payment did not go through.')}</b> {t('No money was taken. Try again or pay by InstaPay below.')}</Alert>}
+      {result === 'unverified' && <Alert tone="warning">{t('We could not confirm this payment yet. If money was taken, your plan will start once Paymob tells us.')}</Alert>}
       <div className="grid grid-4">
         {data.plans.map((p) => {
           const current = p.name === data.plan;
@@ -90,6 +108,21 @@ export function BillingPage() {
       </div>
       {open && data.can_manage && (
         <Card title={t('Pay invoice {n}', { n: open.number })} right={<span className="strong num">{egp(open.amount_egp, lang, false)}</span>}>
+          {data.online_payment?.enabled && (
+            <div className="pay-online">
+              <div className="two" style={{ alignItems: 'center' }}>
+                <div>
+                  <b>{t('Pay online now')}</b> {data.online_payment.test_mode && <Pill tone="info">{t('Test mode: no real money')}</Pill>}
+                  <div className="muted small">{t('Card (Visa, Mastercard, Meeza), mobile wallet or Fawry/Aman. The plan starts as soon as you pay.')}</div>
+                </div>
+                <div><Button variant="primary" disabled={paying} onClick={() => payOnline(open)}>
+                  {paying ? t('Opening Paymob…') : t('Pay {amount} online', { amount: egp(open.amount_egp, lang, false) })}</Button></div>
+              </div>
+              <p className="muted small">{t('Card details are entered on Paymob’s secure page, never in Decisionai.')}</p>
+              <hr />
+              <p className="strong">{t('Or pay by transfer')}</p>
+            </div>
+          )}
           <p>{t('Send {amount} for the {plan} plan ({months} months), then enter the transfer reference below.', {
             amount: egp(open.amount_egp, lang, false), plan: open.plan, months: open.months })}</p>
           <div className="pay-methods">
@@ -121,7 +154,7 @@ export function BillingPage() {
                   <td>{i.period_start && i.period_end ? `${day(i.period_start, lang)} – ${day(i.period_end, lang, { year: true })}` : '–'}</td>
                   <td className="num">{egp(i.amount_egp, lang, false)}</td>
                   <td><Pill tone={STATUS[i.status].tone}>{t(STATUS[i.status].label)}</Pill>
-                    {i.payment_reference && <div className="muted small">{t(METHODS.find((m) => m[0] === i.payment_method)?.[1] ?? '')} · {i.payment_reference}</div>}</td>
+                    {i.payment_reference && <div className="muted small">{t(METHOD_LABEL[i.payment_method] ?? '')} · {i.payment_reference}</div>}</td>
                   <td>{data.can_confirm && i.status === 'awaiting_confirmation' && <Button size="small" variant="primary" onClick={() => confirm(i)}>{t('Confirm payment')}</Button>}</td>
                 </tr>
               ))}

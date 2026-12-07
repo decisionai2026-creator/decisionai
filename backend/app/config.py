@@ -25,6 +25,14 @@ class Settings:
     run_backtest: bool = os.getenv("RUN_BACKTEST", "1") == "1"
     # Address of the website, used in links inside emails (password reset, alerts)
     app_url: str = os.getenv("APP_URL", "http://localhost:8080").rstrip("/")
+    # Where Paymob sends payment results (the API's public address; the app's address works when /api is proxied)
+    public_api_url: str = (os.getenv("PUBLIC_API_URL") or os.getenv("APP_URL") or "http://localhost:8080").rstrip("/")
+    # Paymob online payments (Egypt). Leave empty to offer only InstaPay, bank transfer and wallet transfers.
+    paymob_base_url: str = (os.getenv("PAYMOB_BASE_URL") or "https://accept.paymob.com").rstrip("/")
+    paymob_secret_key: str = os.getenv("PAYMOB_SECRET_KEY", "")
+    paymob_public_key: str = os.getenv("PAYMOB_PUBLIC_KEY", "")
+    paymob_hmac_secret: str = os.getenv("PAYMOB_HMAC_SECRET", "")
+    paymob_integration_ids: tuple = tuple(i.strip() for i in os.getenv("PAYMOB_INTEGRATION_IDS", "").split(",") if i.strip())
     # Email alerts (any SMTP server, e.g. Gmail with an app password, SendGrid, Mailgun)
     smtp_host: str = os.getenv("SMTP_HOST", "")
     smtp_port: int = int(os.getenv("SMTP_PORT", "587"))
