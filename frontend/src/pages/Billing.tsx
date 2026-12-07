@@ -82,7 +82,7 @@ export function BillingPage() {
       {data.can_confirm && toConfirm.length > 0 && (
         <Alert tone="warning"><b>{t('{n} payment(s) to confirm.', { n: toConfirm.length })}</b> {t('Check the reference in your InstaPay, bank or wallet account first.')}</Alert>
       )}
-      {result === 'success' && <Alert tone="good"><b>{t('Payment received.')}</b> {t('Thank you. Your plan is active.')}</Alert>}
+      {result === 'success' && <Alert tone="info"><b>{t('Payment received.')}</b> {t('Thank you. Your plan is active.')}</Alert>}
       {result === 'pending' && <Alert tone="info"><b>{t('Payment pending.')}</b> {t('Your plan starts as soon as Paymob confirms the payment (for Fawry or Aman, after you pay at the kiosk).')}</Alert>}
       {result === 'failed' && <Alert tone="warning"><b>{t('The payment did not go through.')}</b> {t('No money was taken. Try again or pay by InstaPay below.')}</Alert>}
       {result === 'unverified' && <Alert tone="warning">{t('We could not confirm this payment yet. If money was taken, your plan will start once Paymob tells us.')}</Alert>}
