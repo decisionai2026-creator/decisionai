@@ -74,7 +74,7 @@ export function ReportsPage() {
   if (error) return <><PageHeader title={t('Reports')} actions={tabs} /><ErrorState status={error.status} message={error.message} onRetry={reload} /></>;
   if (!data || data.empty) return null;
   const r = data;
-  const tt = r.totals, ch = r.change_pct, ly = r.last_year_change_pct;
+  const tt = r.totals, ch = r.change_pct;
   const w = WORD[lang][r.period];
   const vsPrev = (v: number | null | undefined) => (ch ? t('{v} vs previous {period}', { v: pct(v, true), period: w }) : t('No earlier data'));
 
@@ -123,7 +123,7 @@ export function ReportsPage() {
       <div className="grid grid-4">
         <KpiCard label={t('Sales')} value={egp(tt.sales_egp, lang)} note={vsPrev(ch?.sales_egp)} />
         <KpiCard label={t('Gross profit')} value={egp(tt.gross_profit_egp, lang)}
-          note={`${t('Margin')} ${pct(tt.gross_margin_pct)} · ${ch ? pct(ch.gross_profit_egp, true) : '–'}`} />
+          note={`${t('Margin')} ${pct(tt.gross_margin_pct)}`} />
         <KpiCard label={t('Orders')} value={num(tt.orders)} note={`${t('Average order')} ${egp(tt.avg_order_egp, lang)}`} />
         <KpiCard label={t('Customers')} value={num(tt.customers)} note={t('{n} new', { n: num(tt.new_customers) })} />
       </div>
@@ -149,7 +149,6 @@ export function ReportsPage() {
               </tbody>
             </table>
           </div>
-          {ly && <p className="muted small">{t('vs last year')}: {pct(ly.sales_egp, true)} {t('Sales')}</p>}
         </Card>
       </div>
 
