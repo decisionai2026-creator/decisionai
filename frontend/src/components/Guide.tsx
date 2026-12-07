@@ -216,7 +216,7 @@ export function Guide({ open, onClose }: { open: boolean; onClose: () => void })
                   : <Button variant="primary" onClick={() => setI(i + 1)}>{t('Next', 'التالي')}</Button>}
               </span>
             </div>
-            {recorded.credit && <p className="guide-credit">{recorded.credit}</p>}
+            {recorded.credit && voiceOn && recorded[L]?.includes(i + 1) && <p className="guide-credit">{recorded.credit}</p>}
             {!last && <button type="button" className="guide-skip" onClick={() => void finish(false)}>{t('Skip the guide', 'تخطّي الشرح')}</button>}
             {last && <button type="button" className="guide-skip" onClick={() => void finish(false)}>{t('Close', 'إغلاق')}</button>}
           </>
