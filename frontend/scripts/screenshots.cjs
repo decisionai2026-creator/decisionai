@@ -34,7 +34,7 @@ async function shot(p, route, name, full = false) {
     await p.screenshot({ path: `${out}/forgot_sent_${theme}.png` });
     await shot(p, '/reset-password?token=demo-token-from-the-email-link', `reset_${theme}`);
     await p.goto(`${base}/#/login`); await wait(p); await login(p);
-    for (const r of ['overview', 'sales', 'forecasts', 'customers', 'upload', 'settings', 'admin', 'notifications', 'profile', 'billing'])
+    for (const r of ['overview', 'sales', 'reports', 'forecasts', 'customers', 'upload', 'settings', 'admin', 'notifications', 'profile', 'billing'])
       await shot(p, `/${r}`, `${r}_${theme}`);
     await shot(p, '/inventory?action=urgent', `inventory_${theme}`);
     await shot(p, '/inventory?action=discount', `inventory_discount_${theme}`);
@@ -53,7 +53,7 @@ async function shot(p, route, name, full = false) {
   }
   const ar = await session(browser, { lang: 'ar' });
   await login(ar);
-  for (const r of ['overview', 'customers', 'inventory', 'notifications', 'billing']) await shot(ar, `/${r}`, `${r}_ar`);
+  for (const r of ['overview', 'reports', 'customers', 'inventory', 'notifications', 'billing']) await shot(ar, `/${r}`, `${r}_ar`);
   await ar.goto(`${base}/#/assistant`); await wait(ar);
   await ar.click('.chat .card'); await wait(ar, 1500);
   await ar.screenshot({ path: `${out}/assistant_ar.png` });
