@@ -8,6 +8,7 @@ import json
 import pandas as pd
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import PlainTextResponse
+from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -23,6 +24,9 @@ from ..models import ColumnMapping, ModelRun, SalesLine, Upload, User
 from ..services.data import (add_new_products, import_master, import_sales, master_kind, products_frame,
                              standardise_master_columns)
 from ..services.runner import run_for_store
+from ..services.undo import UndoError, backup_master, backup_sales
+from ..services.undo import preview as undo_preview
+from ..services.undo import undo as undo_upload
 
 router = APIRouter(prefix="/api/uploads", tags=["uploads"])
 UPLOADERS = require_roles("owner", "manager", "staff", "admin")
@@ -46,8 +50,8 @@ def _background_run(store_id: int, upload_id: int | None) -> None:
     db = dbmod.SessionLocal()
     try:
         run = run_for_store(db, store_id, trigger="upload")
-        if upload_id:
-            up = db.get(Upload, upload_id)
+        up = db.get(Upload, upload_id) if upload_id else None
+        if up is not None and up.status != "undone":     # undone while the analysis was running: keep it undone
             up.status = "analysed" if run.status == "done" else "failed"
             if run.status != "done":
                 up.error = run.error
@@ -87,6 +91,9 @@ def _remember_layout(db: Session, store_id: int, sig: str, name: str, roles: dic
 
 
 def _save_sales(db: Session, user: User, up: Upload, clean, rep, new) -> None:
+    before = set(products_frame(db, user.store_id).product_id.astype(str))
+    new_ids = [] if new is None or new.empty else [str(p)[:40] for p in new.product_id if str(p)[:40] not in before]
+    backup_sales(db, user.store_id, up.id, clean, new_ids)         # so the upload can be undone
     added = add_new_products(db, user.store_id, new)
     products = products_frame(db, user.store_id)
     if added:
@@ -103,6 +110,7 @@ def _save_sales(db: Session, user: User, up: Upload, clean, rep, new) -> None:
 
 def _save_master(db: Session, user: User, up: Upload, kind: str, df: pd.DataFrame, how: str, replace_all: bool = True,
                  extra: dict | None = None) -> None:
+    backup_master(db, user.store_id, up.id, kind, df, replace_all)  # so the upload can be undone
     n = import_master(db, user.store_id, kind, df, replace_all=replace_all)
     up.kind, up.detected_format, up.lines, up.status = kind, how[:40], n, "saved"
     up.report = {"rows_saved": n, **(extra or {})}
@@ -271,6 +279,43 @@ def template(kind: str):
     if kind not in TEMPLATES:
         raise HTTPException(404, "Unknown template.")
     return PlainTextResponse(TEMPLATES[kind], headers={"Content-Disposition": f'attachment; filename="decisionai_{kind}_template.csv"'})
+
+
+def _own_upload(db: Session, user: User, upload_id: int) -> Upload:
+    up = db.get(Upload, upload_id)
+    if up is None or up.store_id != user.store_id:
+        raise HTTPException(404, "Upload not found.")
+    if user.role == "staff" and up.user_id != user.id:
+        raise HTTPException(403, "Staff can only undo their own uploads.")
+    return up
+
+
+@router.get("/{upload_id}/undo")
+def undo_check(upload_id: int, user: User = Depends(UPLOADERS), db: Session = Depends(get_db)):
+    """What undoing this upload would remove and put back (shown before asking the user to confirm)."""
+    return undo_preview(db, _own_upload(db, user, upload_id))
+
+
+class UndoIn(BaseModel):
+    confirm: bool = False
+
+
+@router.post("/{upload_id}/undo")
+def undo(upload_id: int, body: UndoIn, background: BackgroundTasks, user: User = Depends(UPLOADERS),
+         db: Session = Depends(get_db)):
+    """Undo an upload: remove what it added and restore what it replaced. Needs confirm=true."""
+    if not body.confirm:
+        raise HTTPException(400, "Confirm the undo first.")
+    up = _own_upload(db, user, upload_id)
+    kind = up.kind
+    try:
+        result = undo_upload(db, up)
+    except UndoError as e:
+        raise HTTPException(409, str(e)) from e
+    has_sales = db.scalar(select(func.count()).select_from(SalesLine).where(SalesLine.store_id == user.store_id)) > 0
+    if not result.get("deleted_record") and has_sales and kind in ("sales", "products", "stock", "suppliers"):
+        background.add_task(_background_run, user.store_id, None)     # the plan is worked out again without the file
+    return {"undone": True, **result}
 
 
 @router.get("/{upload_id}")

@@ -8,6 +8,7 @@ import type { MappingRequest, SavedMapping, UploadRecord } from '../lib/types';
 import { useApi } from '../lib/useApi';
 
 const STATUS_TONE: Record<string, 'good' | 'info' | 'critical' | 'warning' | 'neutral'> = {
+  undone: 'neutral',
   analysed: 'good', saved: 'good', processing: 'info', failed: 'critical', needs_mapping: 'warning' };
 const ACCEPT = '.csv,.xlsx,.xls,.xlsm,.ods,.txt,.tsv,.pdf,.jpg,.jpeg,.png,.webp,image/*';
 const STEPS = ['Reading your file', 'Understanding the columns', 'Cleaning the data', 'Saving'];
@@ -76,6 +77,68 @@ function MatchColumns({ req, file, busy, onSubmit, onPickFile, onCancel }: {
   );
 }
 
+interface UndoPreview {
+  can_undo: boolean; reason?: string; kind?: string; removes_lines?: number; removes_sales_egp?: number;
+  restores?: number; products_added?: number; only_record?: boolean;
+}
+
+/** Undo an upload, asking twice: first what will change, then a final "are you sure". */
+function UndoDialog({ upload, onClose, onDone }: { upload: UploadRecord; onClose: () => void; onDone: (msg: string) => void }) {
+  const { t, lang } = useI18n();
+  const [info, setInfo] = useState<UndoPreview | null>(null);
+  const [step, setStep] = useState<1 | 2>(1);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    api.get<UndoPreview>(`/api/uploads/${upload.id}/undo`).then(setInfo).catch((e: Error) => setError(t(e.message)));
+  }, [upload.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  async function go() {
+    setBusy(true);
+    try {
+      await api.post(`/api/uploads/${upload.id}/undo`, { confirm: true });
+      onDone(info?.only_record ? t('Removed from the list.') : t('Upload undone. Your plan is being worked out again without it.'));
+    } catch (e) { setError(t((e as Error).message)); setBusy(false); }
+  }
+  const what = (i: UndoPreview) => {
+    if (i.only_record) return t('Nothing from this file was saved, so it will only be removed from the list.');
+    if (i.kind === 'sales') {
+      const parts = [t('{n} sales lines worth {egp} will be removed.', { n: num(i.removes_lines ?? 0), egp: egp(i.removes_sales_egp ?? 0, lang, false) })];
+      if (i.restores) parts.push(t('{n} earlier lines that this file replaced will be put back.', { n: num(i.restores) }));
+      if (i.products_added) parts.push(t('Products this file added ({n}) will be removed if no other sales use them.', { n: num(i.products_added) }));
+      return parts.join(' ');
+    }
+    return t('The {kind} list from this file ({n} rows) will be removed and the list from before it ({m} rows) will be put back.', { kind: t(i.kind ?? ''), n: num(i.removes_lines ?? 0), m: num(i.restores ?? 0) });
+  };
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className={`modal${step === 2 ? ' modal-danger' : ''}`} role="alertdialog" aria-modal="true" aria-labelledby="undo-title" onClick={(e) => e.stopPropagation()}>
+        <span className="modal-step">{t('Step {n} of 2', { n: step })}</span>
+        <h2 id="undo-title">{step === 1 ? t('Undo this upload?') : t('Are you sure?')}</h2>
+        <p className="strong">{upload.file_name}</p>
+        {error && <Alert tone="critical">{error}</Alert>}
+        {!info && !error && <p className="muted">{t('Checking what this file changed…')}</p>}
+        {info && !info.can_undo && <Alert tone="warning">{t(info.reason ?? 'This upload cannot be undone.')}</Alert>}
+        {info?.can_undo && step === 1 && <p>{what(info)}</p>}
+        {info?.can_undo && step === 2 && (
+          <p>{info.only_record ? t('The record will be removed from the list.') : t('This cannot be reversed. If you need this file again later, you will have to upload it again.')}</p>
+        )}
+        <div className="modal-actions">
+          <Button onClick={onClose} autoFocus>{t('Cancel')}</Button>
+          {info?.can_undo && step === 1 && <Button variant="primary" onClick={() => setStep(2)}>{t('Yes, continue')}</Button>}
+          {info?.can_undo && step === 2 && (
+            <Button className="btn-danger" disabled={busy} onClick={() => void go()}>{busy ? t('Undoing…') : t('Undo upload')}</Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function UploadPage() {
   const { t, lang } = useI18n();
   const input = useRef<HTMLInputElement>(null);
@@ -85,6 +148,7 @@ export function UploadPage() {
   const [step, setStep] = useState(0);
   const [error, setError] = useState('');
   const [last, setLast] = useState<UploadRecord | null>(null);
+  const [undoing, setUndoing] = useState<UploadRecord | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const list = useApi<{ uploads: UploadRecord[]; analysis_status: string }>('/api/uploads');
@@ -219,9 +283,9 @@ export function UploadPage() {
       <Card title={t('Recent uploads')}>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>{t('File')}</th><th>{t('Date')}</th><th className="num">{t('Lines')}</th><th>{t('Status')}</th></tr></thead>
+            <thead><tr><th>{t('File')}</th><th>{t('Date')}</th><th className="num">{t('Lines')}</th><th>{t('Status')}</th><th /></tr></thead>
             <tbody>
-              {(list.data?.uploads ?? []).length === 0 && <tr><td colSpan={4} className="muted">{t('Nothing here right now.')}</td></tr>}
+              {(list.data?.uploads ?? []).length === 0 && <tr><td colSpan={5} className="muted">{t('Nothing here right now.')}</td></tr>}
               {(list.data?.uploads ?? []).map((u) => (
                 <tr key={u.id}>
                   <td><div className="strong">{u.file_name}</div><div className="muted small">{u.error || u.detected_format}</div></td>
@@ -231,6 +295,11 @@ export function UploadPage() {
                     {u.status === 'needs_mapping'
                       ? <Button size="small" onClick={() => setLast(u)}>{t('Check the columns')}</Button>
                       : <Pill tone={STATUS_TONE[u.status] ?? 'neutral'}>{t(u.status)}</Pill>}
+                  </td>
+                  <td className="num">
+                    {u.status !== 'undone' && (
+                      <Button size="small" className="btn-undo" onClick={() => setUndoing(u)} aria-label={t('Undo {file}', { file: u.file_name })}>↶ {t('Undo')}</Button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -254,6 +323,10 @@ export function UploadPage() {
           </div>
         ))}
       </details>
+      {undoing && (
+        <UndoDialog upload={undoing} onClose={() => setUndoing(null)}
+          onDone={(msg) => { setUndoing(null); if (last?.id === undoing.id) setLast(null); setToast(msg); list.reload(); }} />
+      )}
       <Toast message={toast} onClose={() => setToast(null)} />
     </>
   );

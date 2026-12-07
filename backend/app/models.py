@@ -136,6 +136,18 @@ class Upload(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 
+class UploadBackup(Base):
+    """What an upload replaced, so the upload can be undone: earlier sales lines with the same invoice numbers and the
+    products the file added, or the product / supplier / stock / customer rows as they were before the file."""
+    __tablename__ = "upload_backups"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    upload_id: Mapped[int] = mapped_column(ForeignKey("uploads.id", ondelete="CASCADE"), index=True)
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    data: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
 class SalesLine(Base):
     __tablename__ = "sales_lines"
     id: Mapped[int] = mapped_column(primary_key=True)
