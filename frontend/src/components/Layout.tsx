@@ -23,11 +23,14 @@ const ICONS: Record<string, ReactNode> = {
   notifications: <path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16l-2-2zM10 21h4" />,
 };
 
+// Logo: the Arabic letter د (Dal, for Decisionai) with a gold growth arrow, on navy.
 export function Logo({ size = 32 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#2A78D6" />
-      <path d="M8 22 L13 15 L18 18 L24 9" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <rect width="32" height="32" rx="8" fill="#13213D" />
+      <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" strokeOpacity="0.18" />
+      <path d="M9 11 C14 11 19 13 19 17.5 C19 21 16 22.5 9 22.5" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+      <path d="M21 15 L25 10 M25 10 V14 M25 10 H21" fill="none" stroke="#F0A33A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
