@@ -1,19 +1,24 @@
-# Records the voice guide with natural Microsoft voices and commits the MP3 files.
-# Needs two repository secrets: AZURE_SPEECH_KEY and AZURE_SPEECH_REGION. Run it from Actions > Guide voice > Run workflow.
+# Records the voice guide with natural AI voices and commits the MP3 files to frontend/public/guide.
+# ElevenLabs: add the secret ELEVENLABS_API_KEY and give the voice ids below.
+# Azure: add the secrets AZURE_SPEECH_KEY and AZURE_SPEECH_REGION.
+# Run it from Actions > Guide voice > Run workflow.
 name: Guide voice
 on:
   workflow_dispatch:
     inputs:
+      provider:
+        description: Voice service
+        type: choice
+        options: [elevenlabs, azure]
+        default: elevenlabs
       arabic_voice:
-        description: Egyptian Arabic voice
-        type: choice
-        options: [ar-EG-SalmaNeural, ar-EG-ShakirNeural]
-        default: ar-EG-SalmaNeural
+        description: "Egyptian Arabic voice (ElevenLabs: voice id from the Voice Library; Azure: ar-EG-SalmaNeural or ar-EG-ShakirNeural)"
+        type: string
+        required: true
       english_voice:
-        description: English voice
-        type: choice
-        options: [en-US-AvaMultilingualNeural, en-US-AndrewMultilingualNeural, en-US-JennyNeural, en-GB-SoniaNeural, en-GB-RyanNeural]
-        default: en-US-AvaMultilingualNeural
+        description: "English voice (ElevenLabs: voice id; Azure: e.g. en-US-AvaMultilingualNeural). Leave empty to keep the device voice."
+        type: string
+        required: false
 permissions:
   contents: write
 jobs:
@@ -26,6 +31,8 @@ jobs:
       - name: Record the guide
         working-directory: frontend
         env:
+          GUIDE_PROVIDER: ${{ inputs.provider }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
           GUIDE_VOICE_AR: ${{ inputs.arabic_voice }}
@@ -36,5 +43,5 @@ jobs:
           git config user.name "Decisionai"
           git config user.email "decisionai2026-creator@users.noreply.github.com"
           git add frontend/public/guide
-          git diff --cached --quiet || git commit -m "Guide voice: ${{ inputs.arabic_voice }} and ${{ inputs.english_voice }}"
+          git diff --cached --quiet || git commit -m "Guide voice recorded with ${{ inputs.provider }}"
           git push

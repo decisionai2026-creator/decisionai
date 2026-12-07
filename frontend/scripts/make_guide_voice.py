@@ -1,10 +1,14 @@
-"""Record the voice guide with natural Microsoft neural voices (Egyptian Arabic and English).
+"""Record the voice guide with natural AI voices (Egyptian Arabic and English): ElevenLabs or Microsoft Azure.
 
 Reads the 9 guide lines from src/components/Guide.tsx, asks Azure AI Speech for each one, and saves
 public/guide/<lang>/<step>.mp3 plus public/guide/manifest.json. The app then plays these files instead
 of the device voice. The whole guide is about 2,700 characters, far inside Azure's free tier.
 
-Usage (from the frontend folder):
+ElevenLabs (free plan: non-commercial use, with a "Voice: ElevenLabs" credit, which the guide shows):
+    GUIDE_PROVIDER=elevenlabs ELEVENLABS_API_KEY=... GUIDE_VOICE_AR=<voice id> GUIDE_VOICE_EN=<voice id> python scripts/make_guide_voice.py
+    Voice ids come from the ElevenLabs Voice Library (search "Egyptian"); model eleven_multilingual_v2.
+
+Azure, usage (from the frontend folder):
     AZURE_SPEECH_KEY=... AZURE_SPEECH_REGION=westeurope python scripts/make_guide_voice.py
 Optional: GUIDE_VOICE_AR (default ar-EG-SalmaNeural; ar-EG-ShakirNeural is the male Egyptian voice),
           GUIDE_VOICE_EN (default en-US-AvaMultilingualNeural), GUIDE_RATE (default -4%).
@@ -52,12 +56,50 @@ def synth(text: str, lang: str, voice: str, key: str, region: str, rate: str) ->
         return r.read()
 
 
+def eleven(text: str, voice_id: str, key: str) -> bytes:
+    body = json.dumps({"text": text, "model_id": os.getenv("ELEVENLABS_MODEL", "eleven_multilingual_v2"),
+                       "voice_settings": {"stability": 0.5, "similarity_boost": 0.75, "style": 0.15, "use_speaker_boost": True}})
+    req = urllib.request.Request(
+        f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128",
+        data=body.encode("utf-8"), method="POST",
+        headers={"xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return r.read()
+
+
+def main_elevenlabs() -> None:
+    key = os.getenv("ELEVENLABS_API_KEY", "")
+    voices = {"ar": os.getenv("GUIDE_VOICE_AR", ""), "en": os.getenv("GUIDE_VOICE_EN", "")}
+    if not key:
+        sys.exit("Set ELEVENLABS_API_KEY (ElevenLabs > Developers > API keys).")
+    manifest: dict = {"ar": [], "en": []}
+    for lang, voice in voices.items():
+        if not voice:
+            print(f"No {lang} voice id given: {lang} keeps the device voice.")
+            continue
+        (OUT / lang).mkdir(parents=True, exist_ok=True)
+        for n, line in enumerate(lines(), 1):
+            try:
+                audio = eleven(line[lang], voice, key)
+            except urllib.error.HTTPError as e:
+                sys.exit(f"ElevenLabs refused step {n} ({lang}, voice {voice}): {e.code} {e.read()[:300]!r}")
+            (OUT / lang / f"{n}.mp3").write_bytes(audio)
+            manifest[lang].append(n)
+            print(f"{lang} {n}: {len(audio) // 1024} KB")
+    manifest["voices"] = voices
+    manifest["credit"] = "Voice: ElevenLabs"
+    (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+    print("Done:", OUT)
+
+
 def main() -> None:
+    if os.getenv("GUIDE_PROVIDER", "azure").lower() == "elevenlabs":
+        return main_elevenlabs()
     key, region = os.getenv("AZURE_SPEECH_KEY", ""), os.getenv("AZURE_SPEECH_REGION", "")
     if not key or not region:
         sys.exit("Set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION (from the Speech resource in the Azure portal).")
-    voices = {"ar": (os.getenv("GUIDE_VOICE_AR", "ar-EG-SalmaNeural"), "ar-EG"),
-              "en": (os.getenv("GUIDE_VOICE_EN", "en-US-AvaMultilingualNeural"), "en-US")}
+    voices = {"ar": (os.getenv("GUIDE_VOICE_AR") or "ar-EG-SalmaNeural", "ar-EG"),
+              "en": (os.getenv("GUIDE_VOICE_EN") or "en-US-AvaMultilingualNeural", "en-US")}
     rate = os.getenv("GUIDE_RATE", "-4%")
     manifest: dict[str, list[int]] = {"ar": [], "en": []}
     for lang, (voice, locale) in voices.items():

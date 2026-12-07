@@ -90,7 +90,7 @@ export function Guide({ open, onClose }: { open: boolean; onClose: () => void })
   const [voiceOn, setVoiceOn] = useState(true);
   const [noVoice, setNoVoice] = useState(false);
   const [rect, setRect] = useState<DOMRect | null>(null);
-  const [recorded, setRecorded] = useState<Record<string, number[]>>({});
+  const [recorded, setRecorded] = useState<{ ar?: number[]; en?: number[]; credit?: string }>({});
   const audio = useRef<HTMLAudioElement | null>(null);
   const card = useRef<HTMLDivElement>(null);
   const step = GUIDE_STEPS[i];
@@ -216,6 +216,7 @@ export function Guide({ open, onClose }: { open: boolean; onClose: () => void })
                   : <Button variant="primary" onClick={() => setI(i + 1)}>{t('Next', 'التالي')}</Button>}
               </span>
             </div>
+            {recorded.credit && <p className="guide-credit">{recorded.credit}</p>}
             {!last && <button type="button" className="guide-skip" onClick={() => void finish(false)}>{t('Skip the guide', 'تخطّي الشرح')}</button>}
             {last && <button type="button" className="guide-skip" onClick={() => void finish(false)}>{t('Close', 'إغلاق')}</button>}
           </>
