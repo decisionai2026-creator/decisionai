@@ -58,6 +58,38 @@ async function shot(p, route, name, full = false) {
   await ar.click('.chat .card'); await wait(ar, 1500);
   await ar.screenshot({ path: `${out}/assistant_ar.png` });
   await ar.context().close();
+  // Extra screens for the chapters: online payment, the voice guide, the weekly and annual reports
+  const x = await session(browser);
+  await x.context().route('**/demo/billing.json', async (route) => {
+    const res = await route.fetch(); const b = await res.json();
+    b.online_payment = { enabled: true, test_mode: true };
+    b.invoices.unshift({ id: 2, number: 'DA-2026-00031', plan: 'Business', billing_cycle: 'monthly', months: 1, amount_egp: 1999,
+      status: 'awaiting_payment', payment_method: '', payment_reference: '', period_start: null, period_end: null,
+      created_at: '2026-12-07T10:00:00', paid_at: null });
+    await route.fulfill({ response: res, json: b });
+  });
+  await login(x);
+  await shot(x, '/billing', 'billing_online', true);
+  await shot(x, '/reports', 'reports_month_full', true);
+  await x.goto(`${base}/#/reports`); await wait(x, 1500);
+  await x.click('.tabs .tab >> nth=0'); await wait(x, 1500);
+  await x.screenshot({ path: `${out}/reports_week.png` }); console.log('saved reports_week');
+  await x.click('.tabs .tab >> nth=2'); await wait(x, 1500);
+  await x.screenshot({ path: `${out}/reports_year.png` }); console.log('saved reports_year');
+  await x.goto(`${base}/#/overview`); await wait(x, 1500);
+  await x.click('[data-guide="guide"]'); await wait(x, 800);
+  await x.screenshot({ path: `${out}/guide_start.png` }); console.log('saved guide_start');
+  await x.click('.guide-actions .btn-primary'); await wait(x, 1200);
+  await x.click('.guide-actions .btn-primary >> nth=-1'); await wait(x, 1500);
+  await x.screenshot({ path: `${out}/guide_step.png` }); console.log('saved guide_step');
+  await x.context().close();
+  const xa = await session(browser, { lang: 'ar' });
+  await login(xa);
+  await xa.click('[data-guide="guide"]'); await wait(xa, 800);
+  await xa.click('.guide-actions .btn-primary'); await wait(xa, 1200);
+  await xa.click('.guide-actions .btn-primary >> nth=-1'); await wait(xa, 1500);
+  await xa.screenshot({ path: `${out}/guide_step_ar.png` }); console.log('saved guide_step_ar');
+  await xa.context().close();
   const m = await session(browser, { viewport: { width: 390, height: 844 } });
   await login(m);
   await shot(m, '/overview', 'mobile_overview', true);
