@@ -545,3 +545,12 @@ a.btn-wa, a.btn { text-decoration: none; display: inline-flex; align-items: cent
 a.owed { color: var(--brand-gold-text); text-decoration: none; font-weight: 600; }
 a.owed.late { color: var(--status-critical-text); }
 a.owed:hover { text-decoration: underline; }
+
+/* ---------- money leaks */
+.leak-title { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.leak-icon { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; }
+.leak-icon.lost { background: var(--status-critical-soft, #fde8e8); color: var(--status-critical-text); }
+.leak-icon.risk { background: var(--brand-gold-soft); color: var(--brand-gold-text); }
+.leak-amount { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.leak-fix { background: var(--bg-page); border-inline-start: 3px solid var(--brand-gold); border-radius: 0 8px 8px 0; padding: 10px 12px; margin: 4px 0 12px; }
+[dir='rtl'] .leak-fix { border-radius: 8px 0 0 8px; }

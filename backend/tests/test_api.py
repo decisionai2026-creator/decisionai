@@ -244,6 +244,18 @@ def test_what_if_simulator_data(client):
     assert client.get("/api/whatif/data", headers=h).json()["run_id"] == d["run_id"]      # served from the cache
 
 
+def test_profit_leakage(client):
+    h = login(client)
+    r = client.get("/api/leakage?days=90", headers=h)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    keys = {l["key"] for l in d["leaks"]}
+    assert {"below_cost", "deep_discounts", "stockouts", "stuck_stock"} <= keys
+    assert d["lost_egp"] > 0 and d["at_risk_egp"] > 0 and 0 < d["lost_pct_of_sales"] < 100
+    assert all(l["items"] for l in d["leaks"]) and all(l["link"].startswith("/") for l in d["leaks"])
+    assert client.get("/api/leakage?days=3", headers=h).status_code == 422
+
+
 def test_weekly_monthly_and_annual_reports(client):
     h = login(client)
     week = client.get("/api/reports?period=week", headers=h).json()

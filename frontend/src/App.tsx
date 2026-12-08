@@ -15,6 +15,7 @@ import { SalesPage } from './pages/Sales';
 import { ReportsPage } from './pages/Reports';
 import { WelcomePage } from './pages/Welcome';
 import { WhatIfPage } from './pages/WhatIf';
+import { LeaksPage } from './pages/Leaks';
 import { CreditPage } from './pages/Credit';
 import { SettingsPage } from './pages/Settings';
 import { UploadPage } from './pages/Upload';
@@ -24,7 +25,7 @@ import { navigate, useRoute } from './lib/router';
 import { useTheme } from './lib/theme';
 
 const PAGES: Record<string, ComponentType> = {
-  '/overview': OverviewPage, '/sales': SalesPage, '/reports': ReportsPage, '/whatif': WhatIfPage, '/credit': CreditPage, '/forecasts': ForecastsPage, '/inventory': InventoryPage,
+  '/overview': OverviewPage, '/sales': SalesPage, '/reports': ReportsPage, '/whatif': WhatIfPage, '/leaks': LeaksPage, '/credit': CreditPage, '/forecasts': ForecastsPage, '/inventory': InventoryPage,
   '/customers': CustomersPage, '/assistant': AssistantPage, '/upload': UploadPage, '/settings': SettingsPage, '/admin': AdminPage,
   '/profile': ProfilePage, '/notifications': NotificationsPage, '/billing': BillingPage,
 };

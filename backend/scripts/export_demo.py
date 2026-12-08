@@ -137,6 +137,14 @@ def main() -> None:
              "entry_date": e.entry_date.isoformat(), "due_date": e.due_date.isoformat() if e.due_date else None,
              "note": e.note} for e in mine]})
 
+    # Money leaks for 30, 90 and 365 days
+    from app.services.leakage import detect
+    late = {"overdue_egp": b["owed_to_you"]["overdue_egp"], "people_overdue": b["owed_to_you"]["people_overdue"],
+            "items": [{"name": a["name"], "overdue_egp": a["overdue_egp"], "days_overdue": a["days_overdue"]}
+                      for a in b["accounts"] if a["side"] == "receivable" and a["overdue_egp"] > 0.005]}
+    for d in (30, 90, 365):
+        save(f"leakage/{d}", detect(s, products, recs, late, d))
+
     # What if simulator: every product's plan and each category's price sensitivity
     sens = price_sensitivity(s)
     wi = recs[(recs.fc_13w > 0) | (recs.stock_on_hand > 0)]
