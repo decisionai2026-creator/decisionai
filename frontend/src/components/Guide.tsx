@@ -35,7 +35,7 @@ export const GUIDE_STEPS: Step[] = [
   { id: 'sales', target: 'sales', route: '/sales', icon: '🧾',
     title: { en: 'Your sales', ar: 'مبيعاتك' },
     text: { en: "Here you see what sold, day by day: your best products, your best days, and what came back.",
-            ar: 'هنا بتشوف اتباع إيه يوم بيوم: أكتر المنتجات مبيعاً، وأحسن الأيام، والمرتجعات.' } },
+            ar: 'هنا هتشوف مبيعاتك يوم بيوم: أكتر المنتجات اللي بتتباع، وأحسن أيام البيع، والمرتجعات.' } },
   { id: 'reports', target: 'reports', route: '/reports', icon: '🗂️',
     title: { en: 'Weekly, monthly and yearly reports', ar: 'تقارير الأسبوع والشهر والسنة' },
     text: { en: "Need a summary for the week, the month or the year? It's ready here, and you can download it as Excel.",
