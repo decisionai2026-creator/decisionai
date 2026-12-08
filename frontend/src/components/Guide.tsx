@@ -55,7 +55,7 @@ export const GUIDE_STEPS: Step[] = [
   { id: 'leaks', target: 'leaks', route: '/leaks', icon: '💧',
     title: { en: 'Where money slips away', ar: 'فين فلوسك بتضيع' },
     text: { en: "This page finds money you are losing: selling below cost, big discounts, returns, and stock that does not sell.",
-            ar: 'الصفحة دي بتلاقي الفلوس اللي بتضيع منك: بيع بأقل من التكلفة، وخصومات كبيرة، ومرتجعات، وبضاعة مش بتتباع.' } },
+            ar: 'الصفحة دي بتلاقي الفلوس اللي بتضيع منك: بَيْع بأقل من التكلفة، وخصومات كبيرة، ومرتجعات، وبضاعة مش بِتِتْباع.' } },
   { id: 'customers', target: 'customers', route: '/customers', icon: '👥',
     title: { en: 'Your customers', ar: 'عملاءك' },
     text: { en: "Meet your customers! We sort them into groups, so you know who your best customers are, and who deserves a call back.",
