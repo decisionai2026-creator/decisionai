@@ -13,6 +13,7 @@ const ICONS: Record<string, ReactNode> = {
   overview: <path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z" />,
   sales: <path d="M3 3v18h18M7 15l4-4 3 3 5-6" />,
   reports: <path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" />,
+  whatif: <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4" />,
   forecasts: <path d="M3 17l5-5 4 3 8-8M15 7h5v5" />,
   inventory: <path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8" />,
   customers: <path d="M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M17.5 11.5a2.5 2.5 0 1 0 0-5M17 14.5c2.4.2 4 1.8 4.5 4.5" />,
@@ -45,7 +46,7 @@ export function Layout({ children, badge }: { children: ReactNode; badge?: numbe
   useEffect(() => { if (user && !guideSeen(user)) setGuide(true); }, [user]);   // first login: start the voice guide
   const openGuide = () => { setOpen(false); setGuide(true); };
   const items = [
-    ['overview', '/overview', 'Overview'], ['sales', '/sales', 'Sales'], ['reports', '/reports', 'Reports'], ['forecasts', '/forecasts', 'Forecasts'],
+    ['overview', '/overview', 'Overview'], ['sales', '/sales', 'Sales'], ['reports', '/reports', 'Reports'], ['whatif', '/whatif', 'What if'], ['forecasts', '/forecasts', 'Forecasts'],
     ['inventory', '/inventory', 'Inventory actions'], ['customers', '/customers', 'Customers'], ['assistant', '/assistant', 'AI assistant'],
     ['upload', '/upload', 'Upload data'], ['notifications', '/notifications', 'Notifications'], ['settings', '/settings', 'Settings'],
     ...(can.admin(user) ? [['admin', '/admin', 'Admin']] : []),

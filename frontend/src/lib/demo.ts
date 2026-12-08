@@ -39,6 +39,7 @@ export async function demoRequest<T>(method: string, path: string, body?: unknow
       case '/api/billing': return file<T>('billing');
       case '/api/overview': return file<T>('overview');
       case '/api/sales': return file<T>('sales');
+      case '/api/whatif/data': return file<T>('whatif');
       case '/api/reports': return file<T>(`reports/${q.get('period') || 'month'}/${q.get('start') || 'latest'}`);
       case '/api/forecasts': return file<T>(`forecasts/${q.get('series') || 'Store total'}`);
       case '/api/inventory/purchase-plan': return file<T>('purchase-plan');

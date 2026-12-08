@@ -29,6 +29,8 @@ from app.ml.segmentation import ORDER, PLAYBOOK  # noqa: E402
 from app.services.answers import _rule_answer  # noqa: E402
 from app.services.kpis import compute_kpis  # noqa: E402
 from app.services.reports import build_report  # noqa: E402
+from app.ml.whatif import DEFAULT_E, price_sensitivity  # noqa: E402
+from app.routers.whatif import COLS as WHATIF_COLS  # noqa: E402
 from app.services.notify import run_messages  # noqa: E402
 from app.routers.billing import ANNUAL_PAID_MONTHS, PLANS  # noqa: E402
 
@@ -115,6 +117,16 @@ def main() -> None:
     save("sales", {"data_up_to": today, **{x: kpis.get(x) for x in (
         "period_label", "sales_ytd_egp", "sales_growth_pct", "units_growth_pct", "revenue_12m_egp", "gross_margin_pct",
         "monthly_sales", "sales_by_category", "sales_by_channel", "registered_sales_share_pct", "customers_12m", "invoices_12m")}})
+
+    # What if simulator: every product's plan and each category's price sensitivity
+    sens = price_sensitivity(s)
+    wi = recs[(recs.fc_13w > 0) | (recs.stock_on_hand > 0)]
+    save("whatif", {"run_id": 1, "today": today, "cols": WHATIF_COLS,
+                    "products": [[r.product_id, r.description, r.category, r.abc, round(r.fc_4w, 2), round(r.fc_13w, 2),
+                                  round(r.wholesale_price_egp, 2), round(r.unit_cost_egp, 2), round(r.stock_on_hand, 1),
+                                  round(r.on_order_qty, 1), int(r.case_size or 1)] for r in wi.itertuples()],
+                    "categories": [{"name": c, **sens.get(c, {"elasticity": DEFAULT_E, "source": "typical", "observations": 0})}
+                                   for c in sorted(wi.category.unique())]})
 
     # Reports: recent weeks, months and years (the demo can page through these)
     keep = {"week": 12, "month": 24, "year": 5}

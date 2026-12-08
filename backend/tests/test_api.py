@@ -231,6 +231,19 @@ def test_billing_annual_plan_paid_by_instapay(client):
     assert any(t.startswith("Payment received: Pro plan") for t in titles)
 
 
+def test_what_if_simulator_data(client):
+    h = login(client)
+    d = client.get("/api/whatif/data", headers=h).json()
+    assert d["cols"][:3] == ["product_id", "description", "category"] and len(d["products"]) > 100
+    cats = {c["name"]: c for c in d["categories"]}
+    assert cats and all(-3.0 <= c["elasticity"] <= -0.3 for c in cats.values())
+    assert any(c["source"] == "your sales" for c in cats.values())
+    i = {c: k for k, c in enumerate(d["cols"])}
+    row = d["products"][0]
+    assert row[i["price_egp"]] >= 0 and row[i["case_size"]] >= 1 and row[i["fc_13w"]] >= row[i["fc_4w"]] - 1e-6
+    assert client.get("/api/whatif/data", headers=h).json()["run_id"] == d["run_id"]      # served from the cache
+
+
 def test_weekly_monthly_and_annual_reports(client):
     h = login(client)
     week = client.get("/api/reports?period=week", headers=h).json()
