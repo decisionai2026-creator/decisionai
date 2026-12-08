@@ -8,6 +8,7 @@ import { api, DEMO } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
 import { navigate } from '../lib/router';
+import { pickVoice } from '../lib/voice';
 import { Button } from './ui';
 
 type Lang = 'en' | 'ar';
@@ -99,24 +100,6 @@ export function guideSeen(user: { id: number; email?: string; preferences?: { gu
 
 /** Picks the most natural device voice: Egyptian Arabic and "Natural"/"Online"/neural voices first.
  *  Microsoft Edge offers Microsoft Salma and Shakir (Arabic, Egypt) and natural English voices for free. */
-function pickVoice(lang: Lang): SpeechSynthesisVoice | null {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
-  const voices = window.speechSynthesis.getVoices();
-  const natural = (v: SpeechSynthesisVoice) => /natural|online|neural|premium|enhanced|wavenet/i.test(v.name);
-  const score = (v: SpeechSynthesisVoice) => {
-    const l = v.lang.replace('_', '-').toLowerCase();
-    if (lang === 'ar' ? !l.startsWith('ar') : !l.startsWith('en')) return -1;
-    let n = natural(v) ? 100 : 0;
-    if (lang === 'ar') n += l === 'ar-eg' ? 50 : l === 'ar-sa' ? 10 : 5;
-    else n += l === 'en-us' || l === 'en-gb' ? 20 : 5;
-    if (/google/i.test(v.name)) n += 30;            // Chrome's Google voices sound better than the old system ones
-    if (/salma|shakir|ava|andrew|emma|jenny|sonia|samantha/i.test(v.name)) n += 15;
-    return n;
-  };
-  const best = voices.map((v) => [score(v), v] as const).filter(([n]) => n >= 0).sort((a, b) => b[0] - a[0])[0];
-  return best ? best[1] : null;
-}
-
 interface Spot { top: number; left: number; width: number; height: number }
 const CARD_W = 400, GAP = 18, PAD = 6;
 

@@ -633,3 +633,28 @@ a.owed:hover { text-decoration: underline; }
 .hs-bar .lvl-risk { background: var(--status-critical); }
 .hs-foot { margin: 16px 0 0; }
 @media (max-width: 900px) { .hs-body { grid-template-columns: 1fr; } .hs-parts { grid-template-columns: 1fr; } }
+
+/* Voice questions in the AI assistant */
+.composer { align-items: center; }
+.mic { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border-default); background: var(--bg-surface);
+  color: var(--text-primary); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
+  transition: background .2s ease, color .2s ease, transform .15s ease; }
+.mic:hover { transform: scale(1.06); }
+.mic:disabled { opacity: .5; cursor: default; transform: none; }
+.mic.on { background: var(--status-critical); border-color: var(--status-critical); color: #fff; }
+.mic.on::before, .mic.on::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--status-critical);
+  animation: mic-ring 1.4s ease-out infinite; pointer-events: none; }
+.mic.on::after { animation-delay: .7s; }
+@keyframes mic-ring { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
+.voice-lang { flex: none; min-width: 40px; height: 32px; padding: 0 8px; border-radius: 16px; border: 1px solid var(--border-default);
+  background: var(--bg-surface); color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.voice-lang:hover { color: var(--text-primary); border-color: var(--accent-default); }
+.composer.is-listening .input { border-color: var(--status-critical); }
+.voice-error { margin: 0; font-size: 13px; color: var(--status-critical-text); }
+.msg-listen { display: inline-flex; align-items: center; justify-content: center; margin-top: 8px; margin-inline-start: -4px; min-width: 32px; height: 28px;
+  border: 0; border-radius: 14px; background: transparent; cursor: pointer; font-size: 15px; color: var(--accent-default); }
+.msg-listen:hover, .msg-listen.on { background: var(--accent-soft); }
+.msg-listen .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.msg-listen .eq i { width: 3px; height: 4px; border-radius: 2px; background: var(--accent-default); animation: g-bar .9s ease-in-out infinite; }
+.msg-listen .eq i:nth-child(2) { animation-delay: .15s; } .msg-listen .eq i:nth-child(3) { animation-delay: .3s; } .msg-listen .eq i:nth-child(4) { animation-delay: .45s; }
+@media (prefers-reduced-motion: reduce) { .mic.on::before, .mic.on::after, .msg-listen .eq i { animation: none; } }
