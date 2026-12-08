@@ -67,7 +67,7 @@ export function HealthScoreCard() {
   const weakest = data.parts.find((p) => p.key === data.weakest);
   const strongest = data.parts.find((p) => p.key === data.strongest);
   return (
-    <Card className="hs-card" title={t('Business health score')} right={<span className="muted small">{t('Updated after every upload')}</span>}>
+    <div data-guide="health"><Card className="hs-card" title={t('Business health score')} right={<span className="muted small">{t('Updated after every upload')}</span>}>
       <div className="hs-body">
         <div className="hs-main">
           <div className="hs-gauge">
@@ -97,6 +97,6 @@ export function HealthScoreCard() {
         </ul>
       </div>
       <p className="muted small hs-foot">{t('Sales trend, margin and stock count 20 points each; money leaks and returning customers 15; getting paid on time 10. Parts without data are left out.')}</p>
-    </Card>
+    </Card></div>
   );
 }

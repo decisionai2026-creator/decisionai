@@ -58,7 +58,7 @@ export function Layout({ children, badge }: { children: ReactNode; badge?: numbe
       <div className="topbar">
         <span className="brand"><Logo size={28} /><b>Decisionai</b></span>
         <span style={{ display: 'flex', gap: 8 }}>
-          <button type="button" onClick={openGuide} aria-label={t('Guide')}>?</button>
+          <button type="button" onClick={openGuide} aria-label={t('Guide')} data-guide="guide">?</button>
           <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}>{open ? t('Close') : '☰'}</button>
         </span>
       </div>
@@ -95,7 +95,7 @@ export function Layout({ children, badge }: { children: ReactNode; badge?: numbe
       <main className="main" id="main" key={path}>{children}</main>
       <nav className="bottom-nav" aria-label={t('Quick menu')}>
         {([['overview', '/overview', 'Home'], ['reports', '/reports', 'Reports'], ['upload', '/upload', 'Upload'], ['assistant', '/assistant', 'Ask']] as const).map(([key, to, label]) => (
-          <Link key={key} to={to} className="bottom-item" ariaCurrent={path.startsWith(to)}>
+          <Link key={key} to={to} className="bottom-item" ariaCurrent={path.startsWith(to)} guide={key}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[key]}</svg>
             <span>{t(label)}</span>
           </Link>

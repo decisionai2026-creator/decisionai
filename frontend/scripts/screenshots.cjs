@@ -85,15 +85,20 @@ async function shot(p, route, name, full = false) {
   await x.screenshot({ path: `${out}/credit_payable.png` }); console.log('saved credit_payable');
   await shot(x, '/inventory?tab=plan', 'inventory_plan');
   await x.goto(`${base}/#/overview`); await wait(x, 1500);
-  await x.click('[data-guide="guide"]'); await wait(x, 800);
+  await x.click('.store-panel .guide-btn'); await wait(x, 800);
   await x.screenshot({ path: `${out}/guide_start.png` }); console.log('saved guide_start');
   await x.click('.guide-actions .btn-primary'); await wait(x, 1200);
   await x.click('.guide-actions .btn-primary >> nth=-1'); await wait(x, 1500);
   await x.screenshot({ path: `${out}/guide_step.png` }); console.log('saved guide_step');
+  for (let k = 0; k < 2; k++) { await x.click('.guide-actions .btn-primary >> nth=-1'); await wait(x, 1200); }
+  await wait(x, 1200);
+  await x.screenshot({ path: `${out}/guide_health.png` }); console.log('saved guide_health');
+  for (let k = 0; k < 2; k++) { await x.click('.guide-actions .btn-primary >> nth=-1'); await wait(x, 1200); }
+  await x.screenshot({ path: `${out}/guide_reports.png` }); console.log('saved guide_reports');
   await x.context().close();
   const xa = await session(browser, { lang: 'ar' });
   await login(xa);
-  await xa.click('[data-guide="guide"]'); await wait(xa, 800);
+  await xa.click('.store-panel .guide-btn'); await wait(xa, 800);
   await xa.click('.guide-actions .btn-primary'); await wait(xa, 1200);
   await xa.click('.guide-actions .btn-primary >> nth=-1'); await wait(xa, 1500);
   await xa.screenshot({ path: `${out}/guide_step_ar.png` }); console.log('saved guide_step_ar');

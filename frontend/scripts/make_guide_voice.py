@@ -1,7 +1,8 @@
 """Record the voice guide with natural AI voices (Egyptian Arabic and English): ElevenLabs or Microsoft Azure.
 
-Reads the 9 guide lines from src/components/Guide.tsx, asks Azure AI Speech for each one, and saves
-public/guide/<lang>/<step>.mp3 plus public/guide/manifest.json. The app then plays these files instead
+Reads the guide lines from src/components/Guide.tsx, asks the voice service for each one, and saves
+public/guide/<lang>/<step id>.mp3 plus public/guide/manifest.json. Steps that already have a recording are kept
+(so only new steps use up ElevenLabs characters); set GUIDE_REDO=1 to record every step again. The app then plays these files instead
 of the device voice. The whole guide is about 2,700 characters, far inside Azure's free tier.
 
 ElevenLabs (free plan: non-commercial use, with a "Voice: ElevenLabs" credit, which the guide shows):
@@ -29,11 +30,12 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "components" / "Guide.tsx"
 OUT = ROOT / "public" / "guide"
 Q = r"(\"[^\"]*\"|'[^']*')"
-STEP = re.compile(r"text: \{ en: " + Q + r",\s*ar: " + Q + r" \}")
+STEP = re.compile(r"\{ id: '([a-z_]+)'.*?text: \{ en: " + Q + r",\s*ar: " + Q + r" \}", re.S)
+REDO = os.getenv("GUIDE_REDO", "") == "1"
 
 
 def lines() -> list[dict]:
-    found = [{"en": en[1:-1], "ar": ar[1:-1]} for en, ar in STEP.findall(SRC.read_text(encoding="utf-8"))]
+    found = [{"id": sid, "en": en[1:-1], "ar": ar[1:-1]} for sid, en, ar in STEP.findall(SRC.read_text(encoding="utf-8"))]
     if not found:
         sys.exit("No guide lines found in Guide.tsx")
     return found
@@ -89,9 +91,14 @@ def main_elevenlabs() -> None:
         if not voice:
             print(f"No {lang} voice id given: the {lang} recordings stay as they are.")
             continue
+        have = set() if REDO else {str(x) for x in manifest[lang]}
         manifest[lang] = []
         (OUT / lang).mkdir(parents=True, exist_ok=True)
-        for n, line in enumerate(lines(), 1):
+        for line in lines():
+            n = line["id"]
+            if n in have and (OUT / lang / f"{n}.mp3").exists():
+                manifest[lang].append(n)
+                continue
             try:
                 audio = eleven(spoken(line[lang], lang), voice, key)
             except urllib.error.HTTPError as e:
@@ -114,10 +121,11 @@ def main() -> None:
     voices = {"ar": (os.getenv("GUIDE_VOICE_AR") or "ar-EG-SalmaNeural", "ar-EG"),
               "en": (os.getenv("GUIDE_VOICE_EN") or "en-US-AvaMultilingualNeural", "en-US")}
     rate = os.getenv("GUIDE_RATE", "-4%")
-    manifest: dict[str, list[int]] = {"ar": [], "en": []}
+    manifest: dict[str, list[str]] = {"ar": [], "en": []}
     for lang, (voice, locale) in voices.items():
         (OUT / lang).mkdir(parents=True, exist_ok=True)
-        for n, line in enumerate(lines(), 1):
+        for line in lines():
+            n = line["id"]
             try:
                 audio = synth(spoken(line[lang], lang), locale, voice, key, region, rate)
             except urllib.error.HTTPError as e:
