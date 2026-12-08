@@ -118,6 +118,24 @@ def main() -> None:
         "period_label", "sales_ytd_egp", "sales_growth_pct", "units_growth_pct", "revenue_12m_egp", "gross_margin_pct",
         "monthly_sales", "sales_by_category", "sales_by_channel", "registered_sales_share_pct", "customers_12m", "invoices_12m")}})
 
+    # Credit book (sample customers)
+    from types import SimpleNamespace as NS
+    from app.services.credit import book, demo_entries
+    accs, ents, eid = [], [], 0
+    for i, (acc, lines) in enumerate(demo_entries(date.today()), start=1):
+        accs.append(NS(id=i, **acc))
+        for e in lines:
+            eid += 1
+            ents.append(NS(id=eid, account_id=i, **e))
+    b = book(accs, ents, date.today())
+    save("credit", b)
+    for a in accs:
+        mine = sorted([e for e in ents if e.account_id == a.id], key=lambda e: (e.entry_date, e.id), reverse=True)
+        row = next(r for r in b["accounts"] if r["id"] == a.id)
+        save(f"credit/account/{a.id}", {**row, "entries": [{"id": e.id, "kind": e.kind, "amount_egp": e.amount_egp,
+             "entry_date": e.entry_date.isoformat(), "due_date": e.due_date.isoformat() if e.due_date else None,
+             "note": e.note} for e in mine]})
+
     # What if simulator: every product's plan and each category's price sensitivity
     sens = price_sensitivity(s)
     wi = recs[(recs.fc_13w > 0) | (recs.stock_on_hand > 0)]

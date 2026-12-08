@@ -52,6 +52,16 @@ def seed_demo(db: Session, zip_path: str | Path = DEFAULT_ZIP, password: str | N
         "customer_id": s.customer_id.fillna(""), "payment_method": s.payment_method, "channel": s.channel,
         "governorate": s.governorate.fillna("")})
     import_sales(db, store.id, None, clean, products)
+    from datetime import date
+    from ..models import CreditAccount, CreditEntry
+    from .credit import demo_entries
+    for acc, lines in demo_entries(date.today()):
+        a = CreditAccount(store_id=store.id, **acc)
+        db.add(a)
+        db.flush()
+        for e in lines:
+            db.add(CreditEntry(account_id=a.id, store_id=store.id, **e))
+    db.commit()
     if run:
         run_for_store(db, store.id, trigger="seed", run_backtest=run_backtest)
     return store

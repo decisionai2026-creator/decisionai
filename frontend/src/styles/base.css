@@ -517,3 +517,23 @@ tbody tr:hover { background: var(--accent-soft); }
 .wi-bar.scenario i { background: var(--brand-gold); }
 .wi-bar span { position: relative; z-index: 1; display: block; padding: 5px 10px; font-size: 13px; font-weight: 600; }
 @media (max-width: 900px) { .wi-controls { grid-template-columns: 1fr; } }
+
+/* ---------- credit book */
+.credit-tools { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.credit-tools .input { width: 220px; }
+.credit-row { cursor: pointer; }
+.credit-row.selected { background: var(--brand-gold-soft); }
+.credit-actions { white-space: nowrap; }
+.credit-actions .btn { margin-inline-start: 6px; }
+.btn-wa { background: #1fa855; border-color: #1fa855; color: #fff; }
+.btn-wa:hover { filter: brightness(1.06); }
+a.btn-wa, a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+.credit-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.credit-sum span { background: var(--bg-page); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; color: var(--text-muted); font-size: 13px; }
+.credit-sum b { color: var(--text-primary); font-size: 20px; font-variant-numeric: tabular-nums; }
+.field > span { font-size: 13px; font-weight: 600; }
+.modal .field { margin-bottom: 4px; }
+.modal textarea.input { min-height: 120px; resize: vertical; font: inherit; line-height: 1.6; }
+.error-text { color: var(--status-critical-text); font-size: 13px; margin: 0; }
+.empty { text-align: center; padding: 28px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+@media (max-width: 800px) { .credit-actions { white-space: normal; } .credit-actions .btn { margin: 2px; } .credit-tools .input { width: 100%; } }

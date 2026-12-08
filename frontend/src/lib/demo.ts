@@ -31,6 +31,8 @@ export async function demoRequest<T>(method: string, path: string, body?: unknow
   const [route, qs] = path.split('?');
   const q = new URLSearchParams(qs ?? '');
   if (method === 'GET') {
+    const credit = route.match(/^\/api\/credit\/accounts\/(\d+)$/);
+    if (credit) return file<T>(`credit/account/${credit[1]}`);
     switch (route) {
       case '/api/auth/me': return file<T>('me');
       case '/api/profile': return file<T>('me');
@@ -40,6 +42,7 @@ export async function demoRequest<T>(method: string, path: string, body?: unknow
       case '/api/overview': return file<T>('overview');
       case '/api/sales': return file<T>('sales');
       case '/api/whatif/data': return file<T>('whatif');
+      case '/api/credit': return file<T>('credit');
       case '/api/reports': return file<T>(`reports/${q.get('period') || 'month'}/${q.get('start') || 'latest'}`);
       case '/api/forecasts': return file<T>(`forecasts/${q.get('series') || 'Store total'}`);
       case '/api/inventory/purchase-plan': return file<T>('purchase-plan');
