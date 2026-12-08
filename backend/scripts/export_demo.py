@@ -144,6 +144,8 @@ def main() -> None:
                       for a in b["accounts"] if a["side"] == "receivable" and a["overdue_egp"] > 0.005]}
     for d in (30, 90, 365):
         save(f"leakage/{d}", detect(s, products, recs, late, d))
+    from app.services.health import score as health_score
+    save("health-score", health_score(s, recs, detect(s, products, recs, {**late, "items": []}, 90), b))
 
     # What if simulator: every product's plan and each category's price sensitivity
     sens = price_sensitivity(s)

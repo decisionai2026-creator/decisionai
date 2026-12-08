@@ -6,6 +6,7 @@ import { useAuth } from '../lib/auth';
 import { day, egp, num, pct, title } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { Count } from '../components/motion';
+import { HealthScoreCard } from '../components/HealthScore';
 import { Link } from '../lib/router';
 import type { ActionName, ActionSlug, Overview } from '../lib/types';
 import { useApi } from '../lib/useApi';
@@ -52,6 +53,7 @@ export function OverviewPage() {
           {rising && t('{cats} are forecast to rise.', { cats: rising })} {t('Orders with long lead times must go out this week.')}
         </Alert>
       )}
+      <HealthScoreCard />
       <div className="grid grid-4">
         <KpiCard label={t('Sales growth, {period}', { period: k.period_label })} value={<Count value={k.sales_growth_pct} format={(v) => pct(v, true)} />}
           note={t('Units {v} on last year', { v: pct(k.units_growth_pct, true) })} />
