@@ -63,7 +63,7 @@ export const GUIDE_STEPS: Step[] = [
   { id: 'credit', target: 'credit', route: '/credit', icon: '📒',
     title: { en: 'Credit book', ar: 'دفتر ليك وعليك' },
     text: { en: "Write down who owes you and who you owe. We remind you when a payment is due, and you can send a polite WhatsApp reminder.",
-            ar: 'سجّل مين عليه فلوس ليك، وإنت عليك فلوس لمين. وهنفكّرك بميعاد الدفع، وتقدر تبعت تذكير واتساب بأدب.' } },
+            ar: 'سجّل مين عليه فلوس ليك، وإنت عليك فلوس لمين. وهنفكّرك بميعاد الدفع، وتقدر تبعت تذكير واتساب.' } },
   { id: 'assistant', target: 'assistant', route: '/assistant', icon: '💬',
     title: { en: 'Ask anything', ar: 'اسأل أي سؤال' },
     text: { en: "Got a question? Just ask, in Arabic or English. Try this one: what sold best this month?",
