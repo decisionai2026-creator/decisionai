@@ -85,11 +85,11 @@ def detect(sales: pd.DataFrame, products: pd.DataFrame | None, recs: pd.DataFram
                       "count": int(late_payments.get("people_overdue", 0)), "products": 0, "link": "/credit",
                       "items": late_payments.get("items", [])[:5]})
 
-    leaks = [l for l in leaks if l["amount_egp"] > 0.5]
-    leaks.sort(key=lambda l: -l["amount_egp"])
+    leaks = [lk for lk in leaks if lk["amount_egp"] > 0.5]
+    leaks.sort(key=lambda lk: -lk["amount_egp"])
     sales_egp = float(sale.line_total_egp.sum())
-    lost = sum(l["amount_egp"] for l in leaks if l["kind"] == "lost")
-    risk = sum(l["amount_egp"] for l in leaks if l["kind"] == "risk")
+    lost = sum(lk["amount_egp"] for lk in leaks if lk["kind"] == "lost")
+    risk = sum(lk["amount_egp"] for lk in leaks if lk["kind"] == "risk")
     return {"days": days, "start": (start + pd.Timedelta(days=1)).date().isoformat(), "end": end.date().isoformat(),
             "sales_egp": round(sales_egp, 2), "lost_egp": round(lost, 2), "at_risk_egp": round(risk, 2),
             "lost_pct_of_sales": round(lost / sales_egp * 100, 2) if sales_egp else 0, "leaks": leaks}

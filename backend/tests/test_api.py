@@ -249,10 +249,10 @@ def test_profit_leakage(client):
     r = client.get("/api/leakage?days=90", headers=h)
     assert r.status_code == 200, r.text
     d = r.json()
-    keys = {l["key"] for l in d["leaks"]}
+    keys = {lk["key"] for lk in d["leaks"]}
     assert {"below_cost", "deep_discounts", "stockouts", "stuck_stock"} <= keys
     assert d["lost_egp"] > 0 and d["at_risk_egp"] > 0 and 0 < d["lost_pct_of_sales"] < 100
-    assert all(l["items"] for l in d["leaks"]) and all(l["link"].startswith("/") for l in d["leaks"])
+    assert all(lk["items"] for lk in d["leaks"]) and all(lk["link"].startswith("/") for lk in d["leaks"])
     assert client.get("/api/leakage?days=3", headers=h).status_code == 422
 
 
