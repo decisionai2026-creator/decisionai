@@ -90,7 +90,7 @@ export function LeaksPage() {
           note={t('Running out, stuck stock and late payments')} />
         <KpiCard label={t('Leaks found')} value={<Count value={data.leaks.length} format={(v) => num(v)} />}
           note={t('Checked: prices, discounts, returns, stock and payments')} />
-        <KpiCard label={t('Biggest leak')} value={top ? t(TITLE[top.key]) : t('None')} note={top ? egp(top.amount_egp, lang) : t('Nothing to fix right now')} />
+        <KpiCard label={t('Biggest leak')} value={<span className="kpi-text">{top ? t(TITLE[top.key]) : t('None')}</span>} note={top ? egp(top.amount_egp, lang) : t('Nothing to fix right now')} />
       </div>
       {data.leaks.length === 0 && <Card title={t('No leaks found')}><p className="muted">{t('Nothing to fix right now. We check again after every upload.')}</p></Card>}
       {data.leaks.map((l, i) => (

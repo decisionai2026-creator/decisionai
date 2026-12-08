@@ -554,3 +554,4 @@ a.owed:hover { text-decoration: underline; }
 .leak-amount { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .leak-fix { background: var(--bg-page); border-inline-start: 3px solid var(--brand-gold); border-radius: 0 8px 8px 0; padding: 10px 12px; margin: 4px 0 12px; }
 [dir='rtl'] .leak-fix { border-radius: 8px 0 0 8px; }
+.kpi-text { font-size: 20px; line-height: 1.25; display: block; }
