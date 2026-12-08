@@ -5,6 +5,7 @@ import { Button, Card, PageHeader, Pill, Tabs, Toast } from '../components/ui';
 import { api } from '../lib/api';
 import { day, egp, num, pct, title } from '../lib/format';
 import { useI18n } from '../lib/i18n';
+import { Link } from '../lib/router';
 import { navigate, useRoute } from '../lib/router';
 import type { ActionSlug, InventoryActions, PlanRow, Recommendation } from '../lib/types';
 import { useApi } from '../lib/useApi';
@@ -97,7 +98,13 @@ export function InventoryPage() {
               <tbody>
                 {plan.data.suppliers.map((s) => (
                   <tr key={s.supplier_id}>
-                    <td className="strong">{s.supplier_name}</td>
+                    <td className="strong">{s.supplier_name}
+                      {(s.owed_egp ?? 0) > 0.005 && (
+                        <div className="small"><Link to="/credit" className={(s.owed_overdue_egp ?? 0) > 0.005 ? 'owed late' : 'owed'}>
+                          {(s.owed_overdue_egp ?? 0) > 0.005
+                            ? t('You still owe {egp} ({late} late)', { egp: egp(s.owed_egp ?? 0, lang), late: egp(s.owed_overdue_egp ?? 0, lang) })
+                            : t('You still owe {egp}', { egp: egp(s.owed_egp ?? 0, lang) })}</Link></div>
+                      )}</td>
                     <td>{day(s.order_date, lang, { weekday: true })}</td>
                     <td>{day(s.expected_delivery, lang)}</td>
                     <td className="num">{num(s.products)}</td>

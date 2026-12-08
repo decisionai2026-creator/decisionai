@@ -53,9 +53,11 @@ def seed_demo(db: Session, zip_path: str | Path = DEFAULT_ZIP, password: str | N
         "governorate": s.governorate.fillna("")})
     import_sales(db, store.id, None, clean, products)
     from datetime import date
-    from ..models import CreditAccount, CreditEntry
+    from ..models import CreditAccount, CreditEntry, Supplier
     from .credit import demo_entries
-    for acc, lines in demo_entries(date.today()):
+    sup = [(x.supplier_id, x.supplier_name) for x in db.scalars(select(Supplier).where(Supplier.store_id == store.id)
+                                                                 .order_by(Supplier.supplier_id).limit(2)).all()]
+    for acc, lines in demo_entries(date.today(), sup):
         a = CreditAccount(store_id=store.id, **acc)
         db.add(a)
         db.flush()

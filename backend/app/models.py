@@ -149,10 +149,13 @@ class UploadBackup(Base):
 
 
 class CreditAccount(Base):
-    """A customer in the credit book (دفتر الآجل): someone who buys now and pays later."""
+    """Someone in the credit book (ليك وعليك): a customer who owes the shop (receivable) or a supplier or person the
+    shop owes (payable)."""
     __tablename__ = "credit_accounts"
     id: Mapped[int] = mapped_column(primary_key=True)
     store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), index=True)
+    side: Mapped[str] = mapped_column(String(10), default="receivable", server_default="receivable")   # receivable | payable
+    supplier_id: Mapped[str] = mapped_column(String(40), default="", server_default="")                 # when it is a supplier
     name: Mapped[str] = mapped_column(String(120))
     phone: Mapped[str] = mapped_column(String(30), default="")
     note: Mapped[str] = mapped_column(String(300), default="")
@@ -162,7 +165,7 @@ class CreditAccount(Base):
 
 
 class CreditEntry(Base):
-    """One line in the credit book: goods taken on credit, or a payment."""
+    """One line in the credit book. kind=credit: goods taken (or bought) on credit; kind=payment: money paid back."""
     __tablename__ = "credit_entries"
     id: Mapped[int] = mapped_column(primary_key=True)
     account_id: Mapped[int] = mapped_column(ForeignKey("credit_accounts.id", ondelete="CASCADE"), index=True)

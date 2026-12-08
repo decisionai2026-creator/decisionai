@@ -1,4 +1,4 @@
-"""Customer credit book (دفتر الآجل): customers who buy now and pay later."""
+"""Credit book (ليك وعليك): customers who owe the shop, and suppliers or people the shop owes."""
 from __future__ import annotations
 
 import datetime as dt
@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import current_user, require_roles
-from ..models import CreditAccount, CreditEntry, Store, User
+from ..models import CreditAccount, CreditEntry, Store, Supplier, User
 from ..services.credit import DEFAULT_DAYS, account_status, reminder, summary
 from .inventory import _xlsx
 
@@ -21,6 +21,8 @@ FIXERS = require_roles("owner", "manager", "admin")
 
 
 class AccountIn(BaseModel):
+    side: str = Field("receivable", pattern="^(receivable|payable)$")
+    supplier_id: str = Field("", max_length=40)
     name: str = Field(min_length=1, max_length=120)
     phone: str = Field("", max_length=30)
     note: str = Field("", max_length=300)
@@ -46,9 +48,28 @@ def _entries(db: Session, a: CreditAccount) -> list[CreditEntry]:
                       .order_by(CreditEntry.entry_date.desc(), CreditEntry.id.desc())).all()
 
 
+def _account_out(a: CreditAccount) -> dict:
+    return {"id": a.id, "side": a.side, "supplier_id": a.supplier_id, "name": a.name, "phone": a.phone, "note": a.note}
+
+
 def _entry_out(e: CreditEntry) -> dict:
     return {"id": e.id, "kind": e.kind, "amount_egp": e.amount_egp, "entry_date": e.entry_date.isoformat(),
             "due_date": e.due_date.isoformat() if e.due_date else None, "note": e.note}
+
+
+def _supplier(db: Session, user: User, supplier_id: str) -> str:
+    if not supplier_id:
+        return ""
+    if db.get(Supplier, {"store_id": user.store_id, "supplier_id": supplier_id}) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Supplier not found.")
+    return supplier_id
+
+
+@router.get("/suppliers")
+def suppliers(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Suppliers to choose from on the You owe side."""
+    rows = db.scalars(select(Supplier).where(Supplier.store_id == user.store_id).order_by(Supplier.supplier_name)).all()
+    return {"suppliers": [{"supplier_id": x.supplier_id, "name": x.supplier_name, "phone": getattr(x, "phone", "") or ""} for x in rows]}
 
 
 @router.get("")
@@ -58,19 +79,20 @@ def get_book(user: User = Depends(current_user), db: Session = Depends(get_db)):
 
 @router.post("/accounts", status_code=201)
 def add_account(body: AccountIn, user: User = Depends(WRITERS), db: Session = Depends(get_db)):
-    a = CreditAccount(store_id=user.store_id, name=body.name.strip(), phone=body.phone.strip(), note=body.note.strip(),
-                      created_by=user.id)
+    a = CreditAccount(store_id=user.store_id, side=body.side, supplier_id=_supplier(db, user, body.supplier_id),
+                      name=body.name.strip(), phone=body.phone.strip(), note=body.note.strip(), created_by=user.id)
     db.add(a)
     db.commit()
-    return {"id": a.id, "name": a.name, "phone": a.phone, "note": a.note}
+    return _account_out(a)
 
 
 @router.patch("/accounts/{account_id}")
 def edit_account(account_id: int, body: AccountIn, user: User = Depends(WRITERS), db: Session = Depends(get_db)):
     a = _account(db, user, account_id)
     a.name, a.phone, a.note = body.name.strip(), body.phone.strip(), body.note.strip()
+    a.supplier_id = _supplier(db, user, body.supplier_id) if a.side == "payable" else ""
     db.commit()
-    return {"id": a.id, "name": a.name, "phone": a.phone, "note": a.note}
+    return _account_out(a)
 
 
 @router.delete("/accounts/{account_id}", status_code=204)
@@ -78,7 +100,7 @@ def remove_account(account_id: int, user: User = Depends(FIXERS), db: Session = 
     """Hide a customer from the book. Only when nothing is owed, so no debt disappears by mistake."""
     a = _account(db, user, account_id)
     if abs(account_status(_entries(db, a), dt.date.today())["balance_egp"]) > 0.005:
-        raise HTTPException(status.HTTP_409_CONFLICT, "This customer still has a balance. Record the payment first.")
+        raise HTTPException(status.HTTP_409_CONFLICT, "There is still a balance. Record the payment first.")
     a.archived = True
     db.commit()
     return Response(status_code=204)
@@ -88,8 +110,7 @@ def remove_account(account_id: int, user: User = Depends(FIXERS), db: Session = 
 def get_account(account_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     a = _account(db, user, account_id)
     entries = _entries(db, a)
-    return {"id": a.id, "name": a.name, "phone": a.phone, "note": a.note,
-            **account_status(entries, dt.date.today()), "entries": [_entry_out(e) for e in entries]}
+    return {**_account_out(a), **account_status(entries, dt.date.today()), "entries": [_entry_out(e) for e in entries]}
 
 
 @router.post("/accounts/{account_id}/entries", status_code=201)
@@ -121,6 +142,8 @@ def remove_entry(entry_id: int, user: User = Depends(FIXERS), db: Session = Depe
 def get_reminder(account_id: int, lang: str = Query("ar", pattern="^(ar|en)$"), user: User = Depends(current_user),
                  db: Session = Depends(get_db)):
     a = _account(db, user, account_id)
+    if a.side != "receivable":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Reminders are for customers who owe you.")
     st = account_status(_entries(db, a), dt.date.today())
     return reminder(a, st, db.get(Store, user.store_id).name, lang)
 
@@ -132,10 +155,11 @@ def export(user: User = Depends(current_user), db: Session = Depends(get_db)):
     names = {a.id: a.name for a in accounts}
     entries = db.scalars(select(CreditEntry).where(CreditEntry.store_id == user.store_id).order_by(CreditEntry.entry_date)).all()
     return _xlsx({
-        "Balances": pd.DataFrame([{"Customer": r["name"], "Phone": r["phone"], "Balance (EGP)": r["balance_egp"],
+        "Balances": pd.DataFrame([{"Side": "Owed to you" if r["side"] == "receivable" else "You owe",
+                                   "Name": r["name"], "Phone": r["phone"], "Balance (EGP)": r["balance_egp"],
                                    "Overdue (EGP)": r["overdue_egp"], "Days overdue": r["days_overdue"],
                                    "Last payment": r["last_payment"]} for r in book["accounts"]]),
-        "All entries": pd.DataFrame([{"Date": e.entry_date, "Customer": names.get(e.account_id, ""),
+        "All entries": pd.DataFrame([{"Date": e.entry_date, "Name": names.get(e.account_id, ""),
                                       "Type": "Credit" if e.kind == "credit" else "Payment", "Amount (EGP)": e.amount_egp,
                                       "Due date": e.due_date, "Note": e.note} for e in entries]),
     }, "decisionai_credit_book.xlsx")

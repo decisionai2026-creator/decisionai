@@ -118,11 +118,12 @@ def main() -> None:
         "period_label", "sales_ytd_egp", "sales_growth_pct", "units_growth_pct", "revenue_12m_egp", "gross_margin_pct",
         "monthly_sales", "sales_by_category", "sales_by_channel", "registered_sales_share_pct", "customers_12m", "invoices_12m")}})
 
-    # Credit book (sample customers)
+    # Credit book (sample customers and what the shop owes)
     from types import SimpleNamespace as NS
     from app.services.credit import book, demo_entries
     accs, ents, eid = [], [], 0
-    for i, (acc, lines) in enumerate(demo_entries(date.today()), start=1):
+    sup_rows = suppliers.sort_values("supplier_id").head(2)
+    for i, (acc, lines) in enumerate(demo_entries(date.today(), list(zip(sup_rows.supplier_id.astype(str), sup_rows.supplier_name))), start=1):
         accs.append(NS(id=i, **acc))
         for e in lines:
             eid += 1
@@ -185,6 +186,15 @@ def main() -> None:
         save(f"inventory/{slug}", {"data_up_to": today, "action": slug, "counts": counts, "total": counts[slug], "page": 1,
                                    "page_size": PAGE, "items": rows, "highlights": highlights})
     plan_rows = plan.sort_values("order_date").to_dict("records")
+    owed = {}
+    for r in b["accounts"]:
+        if r["side"] == "payable" and r["supplier_id"]:
+            o = owed.setdefault(r["supplier_id"], {"balance_egp": 0.0, "overdue_egp": 0.0})
+            o["balance_egp"] += r["balance_egp"]
+            o["overdue_egp"] += r["overdue_egp"]
+    for row in plan_rows:
+        o = owed.get(str(row.get("supplier_id")), {})
+        row["owed_egp"], row["owed_overdue_egp"] = round(o.get("balance_egp", 0), 2), round(o.get("overdue_egp", 0), 2)
     save("purchase-plan", {"data_up_to": today, "total_egp": round(float(plan.order_value_egp.sum()), 2), "suppliers": plan_rows})
 
     # Customers

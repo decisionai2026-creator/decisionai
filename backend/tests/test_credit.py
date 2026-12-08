@@ -75,3 +75,42 @@ def test_whatsapp_numbers():
     assert wa_number("+20 101 234 5678") == "201012345678"
     assert wa_number("0020 1012345678") == "201012345678"
     assert wa_number("") == ""
+
+
+def test_you_owe_side_net_and_week(client):
+    h = signup(client, "credit.payable@example.com", store="Payable Store")
+    today = date.today()
+    cust = client.post("/api/credit/accounts", json={"name": "Om Youssef"}, headers=h).json()["id"]
+    client.post(f"/api/credit/accounts/{cust}/entries", json={"kind": "credit", "amount_egp": 1000,
+                "due_date": (today + timedelta(days=3)).isoformat()}, headers=h)
+    sup = client.post("/api/credit/accounts", json={"name": "El Nour Wholesale", "side": "payable"}, headers=h)
+    assert sup.status_code == 201 and sup.json()["side"] == "payable", sup.text
+    sid = sup.json()["id"]
+    client.post(f"/api/credit/accounts/{sid}/entries", json={"kind": "credit", "amount_egp": 5000,
+                "entry_date": (today - timedelta(days=20)).isoformat(), "due_date": (today - timedelta(days=2)).isoformat()}, headers=h)
+    client.post(f"/api/credit/accounts/{sid}/entries", json={"kind": "payment", "amount_egp": 1500}, headers=h)
+    b = client.get("/api/credit", headers=h).json()
+    assert b["owed_to_you"]["total_egp"] == 1000 and b["you_owe"]["total_egp"] == 3500
+    assert b["you_owe"]["overdue_egp"] == 3500 and b["you_owe"]["paid_this_month_egp"] == 1500
+    assert b["net_egp"] == -2500
+    assert b["next_7_days"] == {"in_egp": 1000, "out_egp": 3500, "gap_egp": -2500}
+    assert {a["side"] for a in b["accounts"]} == {"receivable", "payable"}
+    assert client.get(f"/api/credit/accounts/{sid}/reminder", headers=h).status_code == 409    # no reminders to suppliers
+    assert client.post("/api/credit/accounts", json={"name": "X", "side": "payable", "supplier_id": "NOPE"}, headers=h).status_code == 404
+    assert client.get("/api/credit/suppliers", headers=h).json() == {"suppliers": []}
+
+
+def test_old_database_gets_the_new_columns(tmp_path):
+    """A credit_accounts table made before the You owe side gets its new columns when the app starts."""
+    from sqlalchemy import create_engine, inspect, text
+    from app.db import init_db as init
+    eng = create_engine(f"sqlite:///{tmp_path / 'old.db'}")
+    with eng.begin() as c:
+        c.execute(text("CREATE TABLE credit_accounts (id INTEGER PRIMARY KEY, store_id INTEGER, name VARCHAR(120), phone VARCHAR(30), "
+                       "note VARCHAR(300), archived BOOLEAN, created_by INTEGER, created_at DATETIME)"))
+        c.execute(text("INSERT INTO credit_accounts (id, store_id, name) VALUES (1, 1, 'Old customer')"))
+    init(eng)
+    cols = {c["name"] for c in inspect(eng).get_columns("credit_accounts")}
+    assert {"side", "supplier_id"} <= cols
+    with eng.connect() as c:
+        assert c.execute(text("SELECT side, supplier_id FROM credit_accounts")).one() == ("receivable", "")

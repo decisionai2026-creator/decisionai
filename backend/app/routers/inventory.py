@@ -65,9 +65,28 @@ def actions(action: str = Query("urgent"), q: str = Query(""), page: int = Query
 def purchase_plan(user: User = Depends(current_user), db: Session = Depends(get_db)):
     run = latest_run(db, user.store_id)
     plan = db.scalars(select(PurchasePlanRow).where(PurchasePlanRow.run_id == run.id).order_by(PurchasePlanRow.order_date)).all()
+    owed = _owed_to_suppliers(db, user.store_id)
     return {"data_up_to": str(run.today), "total_egp": round(sum(p.order_value_egp for p in plan), 2),
-            "suppliers": [{c.key: (str(getattr(p, c.key)) if c.key in ("order_date", "expected_delivery") else getattr(p, c.key))
-                           for c in PurchasePlanRow.__table__.columns if c.key not in ("id", "run_id")} for p in plan]}
+            "suppliers": [{**{c.key: (str(getattr(p, c.key)) if c.key in ("order_date", "expected_delivery") else getattr(p, c.key))
+                              for c in PurchasePlanRow.__table__.columns if c.key not in ("id", "run_id")},
+                           "owed_egp": owed.get(p.supplier_id, {}).get("balance_egp", 0),
+                           "owed_overdue_egp": owed.get(p.supplier_id, {}).get("overdue_egp", 0)} for p in plan]}
+
+
+def _owed_to_suppliers(db: Session, store_id: int) -> dict[str, dict]:
+    """What the shop still owes each supplier in the credit book (You owe side)."""
+    from datetime import date
+    from ..models import CreditAccount, CreditEntry
+    from ..services.credit import account_status
+    accs = db.scalars(select(CreditAccount).where(CreditAccount.store_id == store_id, CreditAccount.side == "payable",
+                                                  CreditAccount.supplier_id != "", CreditAccount.archived.is_(False))).all()
+    out: dict[str, dict] = {}
+    for a in accs:
+        st = account_status(db.scalars(select(CreditEntry).where(CreditEntry.account_id == a.id)).all(), date.today())
+        cur = out.setdefault(a.supplier_id, {"balance_egp": 0.0, "overdue_egp": 0.0})
+        cur["balance_egp"] = round(cur["balance_egp"] + st["balance_egp"], 2)
+        cur["overdue_egp"] = round(cur["overdue_egp"] + st["overdue_egp"], 2)
+    return out
 
 
 @router.get("/purchase-plan/export")

@@ -134,6 +134,7 @@ export interface InventoryActions {
 export interface PlanRow {
   supplier_id: string; supplier_name: string; order_day: string; order_date: string; expected_delivery: string;
   products: number; urgent: number; units: number; order_value_egp: number; lead_time_days: number;
+  owed_egp?: number; owed_overdue_egp?: number;
 }
 
 export interface Customers {

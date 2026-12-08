@@ -1,5 +1,5 @@
-// Customer credit book (دفتر الآجل): who bought now and pays later, what they owe, what is overdue, and a
-// ready WhatsApp reminder. Payments pay off the oldest credit first; a credit is due 30 days later unless set.
+// Credit book (ليك وعليك): customers who owe the shop, and suppliers or people the shop owes. Net position, money due
+// in and out over the next 7 days, a WhatsApp reminder for customers. Payments pay off the oldest credit first.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ErrorState, LoadingState } from '../components/Layout';
 import { Count } from '../components/motion';
@@ -10,12 +10,15 @@ import { day, egp, num } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { useApi } from '../lib/useApi';
 
+type Side = 'receivable' | 'payable';
+interface SideTotals { total_egp: number; overdue_egp: number; due_7d_egp: number; people: number; people_overdue: number; credit_this_month_egp: number; collected_this_month_egp?: number; paid_this_month_egp?: number }
 interface AccountRow {
-  id: number; name: string; phone: string; note: string; balance_egp: number; overdue_egp: number; days_overdue: number;
+  id: number; side: Side; supplier_id: string; name: string; phone: string; note: string; due_soon_egp: number; next_due: string | null; balance_egp: number; overdue_egp: number; days_overdue: number;
   last_payment: string | null; last_activity: string | null; total_credit_egp: number; total_paid_egp: number;
 }
 interface Book {
-  today: string; accounts: AccountRow[]; total_owed_egp: number; overdue_egp: number; customers_owing: number;
+  today: string; accounts: AccountRow[]; owed_to_you: SideTotals; you_owe: SideTotals; net_egp: number;
+  next_7_days: { in_egp: number; out_egp: number; gap_egp: number }; total_owed_egp: number; overdue_egp: number; customers_owing: number;
   customers_overdue: number; collected_this_month_egp: number; credit_this_month_egp: number;
 }
 interface Entry { id: number; kind: 'credit' | 'payment'; amount_egp: number; entry_date: string; due_date: string | null; note: string }
@@ -57,7 +60,7 @@ function Dialog({ title, step, danger, onClose, children }: { title: string; ste
 }
 
 type Modal =
-  | { type: 'account'; account?: AccountRow }
+  | { type: 'account'; account?: AccountRow; side: Side }
   | { type: 'entry'; account: AccountRow; kind: 'credit' | 'payment' }
   | { type: 'remind'; account: AccountRow }
   | { type: 'delete-entry'; entry: Entry; step: 1 | 2 }
@@ -73,12 +76,13 @@ export function CreditPage() {
   const [toast, setToast] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [showSettled, setShowSettled] = useState(false);
+  const [side, setSide] = useState<Side>('receivable');
   const canFix = user?.role !== 'staff';
 
   const refresh = () => { reload(); if (openId) detail.reload(); };
   const fail = (e: unknown) => setToast(t((e as Error).message));
-  const rows = useMemo(() => (data?.accounts ?? []).filter((a) => (showSettled || Math.abs(a.balance_egp) > 0.005 || a.last_activity === null)
-    && (a.name + ' ' + a.phone + ' ' + a.note).toLowerCase().includes(q.trim().toLowerCase())), [data, q, showSettled]);
+  const rows = useMemo(() => (data?.accounts ?? []).filter((a) => a.side === side && (showSettled || Math.abs(a.balance_egp) > 0.005 || a.last_activity === null)
+    && (a.name + ' ' + a.phone + ' ' + a.note).toLowerCase().includes(q.trim().toLowerCase())), [data, q, showSettled, side]);
 
   if (loading && !data) return <><PageHeader title={t('Credit book')} /><LoadingState /></>;
   if (error) return <><PageHeader title={t('Credit book')} /><ErrorState status={error.status} message={error.message} onRetry={reload} /></>;
@@ -87,42 +91,56 @@ export function CreditPage() {
 
   return (
     <>
-      <PageHeader title={t('Credit book')} subtitle={t('Customers who buy now and pay later: what each one owes, what is late, and a reminder in one tap.')}
+      <PageHeader title={t('Credit book')} subtitle={t('What customers owe you and what you owe suppliers and others, in one place.')}
         actions={<>
           <Button onClick={() => api.download('/api/credit/export', 'decisionai_credit_book.xlsx').catch(fail)}>{t('Download Excel')}</Button>
-          <Button variant="primary" onClick={() => setModal({ type: 'account' })}>+ {t('Add customer')}</Button>
+          <Button variant="primary" onClick={() => setModal({ type: 'account', side })}>+ {side === 'receivable' ? t('Add customer') : t('Add supplier or person')}</Button>
         </>} />
 
       <div className="grid grid-4">
-        <KpiCard label={t('Total owed to you')} value={<Count value={data.total_owed_egp} format={(v) => egp(v, lang)} />}
-          note={t('{n} customers owe money', { n: num(data.customers_owing) })} />
-        <KpiCard label={t('Late')} value={<Count value={data.overdue_egp} format={(v) => egp(v, lang)} />}
-          note={t('{n} customers are past the due date', { n: num(data.customers_overdue) })} />
-        <KpiCard label={t('Collected this month')} value={<Count value={data.collected_this_month_egp} format={(v) => egp(v, lang)} />}
-          note={t('Payments recorded since the 1st')} />
-        <KpiCard label={t('Given on credit this month')} value={<Count value={data.credit_this_month_egp} format={(v) => egp(v, lang)} />}
-          note={t('New credit since the 1st')} />
+        <KpiCard label={t('Owed to you')} value={<Count value={data.owed_to_you.total_egp} format={(v) => egp(v, lang)} />}
+          note={data.owed_to_you.overdue_egp > 0 ? t('{egp} late', { egp: egp(data.owed_to_you.overdue_egp, lang) }) : t('Nothing late')} />
+        <KpiCard label={t('You owe')} value={<Count value={data.you_owe.total_egp} format={(v) => egp(v, lang)} />}
+          note={data.you_owe.overdue_egp > 0 ? t('{egp} late', { egp: egp(data.you_owe.overdue_egp, lang) }) : t('Nothing late')} />
+        <KpiCard label={t('Net')} value={<Count value={Math.abs(data.net_egp)} format={(v) => egp(v, lang)} />}
+          note={data.net_egp >= 0 ? t('You are owed more than you owe') : t('You owe more than you are owed')} />
+        <KpiCard label={t('Next 7 days')} value={<span className="credit-week"><span className="in">↓ {egp(data.next_7_days.in_egp, lang)}</span><span className="out">↑ {egp(data.next_7_days.out_egp, lang)}</span></span>}
+          note={t('Due to come in · due to pay (including late)')} />
       </div>
 
-      {data.customers_overdue > 0 && (
-        <Alert tone="warning"><b>{t('{n} customers are late.', { n: num(data.customers_overdue) })}</b> {t('Send them a friendly WhatsApp reminder with the Remind button.')}</Alert>
+      {data.next_7_days.gap_egp < 0 && (
+        <Alert tone="warning"><b>{t('You need {egp} more this week.', { egp: egp(-data.next_7_days.gap_egp, lang) })}</b> {t('You must pay more in the next 7 days than customers are due to pay you. Collect late payments first, or agree a later date with a supplier.')}</Alert>
+      )}
+      {side === 'receivable' && data.customers_overdue > 0 && (
+        <Alert tone="info"><b>{t('{n} customers are late.', { n: num(data.customers_overdue) })}</b> {t('Send them a friendly WhatsApp reminder with the Remind button.')}</Alert>
+      )}
+      {side === 'payable' && data.you_owe.people_overdue > 0 && (
+        <Alert tone="critical"><b>{t('You are late paying {n}.', { n: num(data.you_owe.people_overdue) })}</b> {t('Paying suppliers on time keeps good prices and credit terms.')}</Alert>
       )}
 
-      <Card title={t('Customers')} right={
+      <div className="tabs credit-side" role="group" aria-label={t('Side')}>
+        <button type="button" className="tab" aria-pressed={side === 'receivable'} onClick={() => { setSide('receivable'); setOpenId(null); }}>
+          {t('Owed to you (ليك)')} <span className="tab-count">{num(data.owed_to_you.people)}</span></button>
+        <button type="button" className="tab" aria-pressed={side === 'payable'} onClick={() => { setSide('payable'); setOpenId(null); }}>
+          {t('You owe (عليك)')} <span className="tab-count">{num(data.you_owe.people)}</span></button>
+      </div>
+
+      <Card title={side === 'receivable' ? t('Customers') : t('Suppliers and others')} right={
         <span className="credit-tools">
           <input className="input" placeholder={t('Search by name or phone')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('Search by name or phone')} />
           <label className="small"><input type="checkbox" checked={showSettled} onChange={(e) => setShowSettled(e.target.checked)} /> {t('Show paid up')}</label>
         </span>}>
-        {data.accounts.length === 0 ? (
+        {data.accounts.filter((a) => a.side === side).length === 0 ? (
           <div className="empty">
-            <p className="strong">{t('Start your credit book')}</p>
-            <p className="muted">{t('Add a customer who buys on credit, then record what they take and what they pay.')}</p>
-            <Button variant="primary" onClick={() => setModal({ type: 'account' })}>+ {t('Add customer')}</Button>
+            <p className="strong">{side === 'receivable' ? t('Start your credit book') : t('Add what you owe')}</p>
+            <p className="muted">{side === 'receivable' ? t('Add a customer who buys on credit, then record what they take and what they pay.')
+              : t('Add a supplier, a wholesaler, your landlord or anyone you owe, then record what you buy on credit and what you pay.')}</p>
+            <Button variant="primary" onClick={() => setModal({ type: 'account', side })}>+ {side === 'receivable' ? t('Add customer') : t('Add supplier or person')}</Button>
           </div>
         ) : (
           <div className="table-wrap">
             <table>
-              <thead><tr><th>{t('Customer')}</th><th className="num">{t('Owes')}</th><th>{t('Status')}</th><th>{t('Last payment')}</th><th /></tr></thead>
+              <thead><tr><th>{side === 'receivable' ? t('Customer') : t('Name')}</th><th className="num">{side === 'receivable' ? t('Owes') : t('You owe')}</th><th>{t('Status')}</th><th>{t('Last payment')}</th><th /></tr></thead>
               <tbody>
                 {rows.map((a) => (
                   <tr key={a.id} className={`credit-row${a.id === openId ? ' selected' : ''}`} onClick={() => setOpenId(a.id === openId ? null : a.id)}>
@@ -131,12 +149,12 @@ export function CreditPage() {
                     <td className="num strong">{egp(a.balance_egp, lang, false)}</td>
                     <td>{a.overdue_egp > 0.005
                       ? <Pill tone="critical">{t('{egp} late · {d} days', { egp: egp(a.overdue_egp, lang), d: num(a.days_overdue) })}</Pill>
-                      : a.balance_egp > 0.005 ? <Pill tone="info">{t('Not due yet')}</Pill> : <Pill tone="good">{t('Paid up')}</Pill>}</td>
+                      : a.balance_egp > 0.005 ? <Pill tone="info">{a.next_due ? t('Due {d}', { d: day(a.next_due, lang) }) : t('Not due yet')}</Pill> : <Pill tone="good">{t('Paid up')}</Pill>}</td>
                     <td>{a.last_payment ? day(a.last_payment, lang, { year: true }) : '–'}</td>
                     <td className="num credit-actions" onClick={(e) => e.stopPropagation()}>
-                      <Button size="small" onClick={() => setModal({ type: 'entry', account: a, kind: 'credit' })}>+ {t('Credit')}</Button>
-                      <Button size="small" onClick={() => setModal({ type: 'entry', account: a, kind: 'payment' })}>+ {t('Payment')}</Button>
-                      {a.balance_egp > 0.005 && <Button size="small" className="btn-wa" onClick={() => setModal({ type: 'remind', account: a })}>{t('Remind')}</Button>}
+                      <Button size="small" onClick={() => setModal({ type: 'entry', account: a, kind: 'credit' })}>+ {a.side === 'receivable' ? t('Credit') : t('Bought on credit')}</Button>
+                      <Button size="small" onClick={() => setModal({ type: 'entry', account: a, kind: 'payment' })}>+ {a.side === 'receivable' ? t('Payment') : t('I paid')}</Button>
+                      {a.side === 'receivable' && a.balance_egp > 0.005 && <Button size="small" className="btn-wa" onClick={() => setModal({ type: 'remind', account: a })}>{t('Remind')}</Button>}
                     </td>
                   </tr>
                 ))}
@@ -150,14 +168,14 @@ export function CreditPage() {
       {open && (
         <Card title={<span className="gold-title">{open.name}</span>} right={
           <span className="credit-tools">
-            <Button size="small" onClick={() => setModal({ type: 'account', account: open })}>{t('Edit')}</Button>
+            <Button size="small" onClick={() => setModal({ type: 'account', account: open, side: open.side })}>{t('Edit')}</Button>
             {canFix && Math.abs(open.balance_egp) <= 0.005 && <Button size="small" onClick={() => setModal({ type: 'remove-account', account: open, step: 1 })}>{t('Remove')}</Button>}
             <Button size="small" onClick={() => setOpenId(null)}>{t('Close')}</Button>
           </span>}>
           <div className="credit-sum">
-            <span>{t('Took on credit')}<b>{egp(open.total_credit_egp, lang, false)}</b></span>
-            <span>{t('Paid')}<b>{egp(open.total_paid_egp, lang, false)}</b></span>
-            <span>{t('Owes')}<b>{egp(open.balance_egp, lang, false)}</b></span>
+            <span>{open.side === 'receivable' ? t('Took on credit') : t('Bought on credit')}<b>{egp(open.total_credit_egp, lang, false)}</b></span>
+            <span>{open.side === 'receivable' ? t('Paid') : t('You paid')}<b>{egp(open.total_paid_egp, lang, false)}</b></span>
+            <span>{open.side === 'receivable' ? t('Owes') : t('You owe')}<b>{egp(open.balance_egp, lang, false)}</b></span>
           </div>
           {detail.loading && !detail.data ? <LoadingState /> : (
             <div className="table-wrap">
@@ -182,8 +200,8 @@ export function CreditPage() {
         </Card>
       )}
 
-      {modal?.type === 'account' && <AccountDialog account={modal.account} onClose={() => setModal(null)} onSaved={(id, isNew) => {
-        setModal(null); setToast(isNew ? t('Customer added.') : t('Saved')); if (isNew) setOpenId(id); refresh();
+      {modal?.type === 'account' && <AccountDialog account={modal.account} side={modal.side} onClose={() => setModal(null)} onSaved={(id, isNew) => {
+        setModal(null); setToast(isNew ? t('Added.') : t('Saved')); if (isNew) setOpenId(id); refresh();
       }} />}
       {modal?.type === 'entry' && <EntryDialog account={modal.account} kind={modal.kind} onClose={() => setModal(null)} onSaved={(msg) => {
         setModal(null); setToast(msg); setOpenId(modal.account.id); refresh();
@@ -218,24 +236,38 @@ export function CreditPage() {
 
 }
 
-function AccountDialog({ account, onClose, onSaved }: { account?: AccountRow; onClose: () => void; onSaved: (id: number, isNew: boolean) => void }) {
+function AccountDialog({ account, side, onClose, onSaved }: { account?: AccountRow; side: Side; onClose: () => void; onSaved: (id: number, isNew: boolean) => void }) {
   const { t } = useI18n();
+  const sup = useApi<{ suppliers: { supplier_id: string; name: string; phone: string }[] }>(side === 'payable' ? '/api/credit/suppliers' : null);
+  const [supplierId, setSupplierId] = useState(account?.supplier_id ?? '');
   const [name, setName] = useState(account?.name ?? '');
   const [phone, setPhone] = useState(account?.phone ?? '');
   const [note, setNote] = useState(account?.note ?? '');
   const [err, setErr] = useState<string | null>(null);
   const save = async () => {
-    if (!name.trim()) { setErr(t('Enter the customer’s name.')); return; }
+    if (!name.trim()) { setErr(t('Enter a name.')); return; }
     try {
-      const body = { name, phone, note };
+      const body = { side, supplier_id: side === 'payable' ? supplierId : '', name, phone, note };
       const r = account ? await api.patch<{ id: number }>(`/api/credit/accounts/${account.id}`, body) : await api.post<{ id: number }>('/api/credit/accounts', body);
       onSaved(r.id, !account);
     } catch (e) { setErr(t((e as Error).message)); }
   };
   return (
-    <Dialog title={account ? t('Edit customer') : t('Add customer')} onClose={onClose}>
-      <label className="field"><span>{t('Name')}</span><input className="input" value={name} onChange={(e) => { setName(e.target.value); setErr(null); }} autoFocus placeholder={t('Om Youssef')} /></label>
-      <label className="field"><span>{t('WhatsApp number (optional)')}</span><input className="input" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="010 1234 5678" /></label>
+    <Dialog title={account ? t('Edit') : side === 'receivable' ? t('Add customer') : t('Add supplier or person')} onClose={onClose}>
+      {side === 'payable' && (sup.data?.suppliers ?? []).length > 0 && (
+        <label className="field"><span>{t('One of your suppliers (optional)')}</span>
+          <select className="input" value={supplierId} onChange={(e) => {
+            const v = e.target.value; setSupplierId(v);
+            const found = sup.data?.suppliers.find((x) => x.supplier_id === v);
+            if (found) { setName(found.name); if (found.phone && !phone) setPhone(found.phone); }
+          }}>
+            <option value="">{t('Someone else (landlord, a person…)')}</option>
+            {sup.data?.suppliers.map((x) => <option key={x.supplier_id} value={x.supplier_id}>{x.name}</option>)}
+          </select>
+        </label>
+      )}
+      <label className="field"><span>{t('Name')}</span><input className="input" value={name} onChange={(e) => { setName(e.target.value); setErr(null); }} autoFocus placeholder={side === 'receivable' ? t('Om Youssef') : t('El Nour Wholesale')} /></label>
+      <label className="field"><span>{t('Phone or WhatsApp (optional)')}</span><input className="input" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="010 1234 5678" /></label>
       <label className="field"><span>{t('Note (optional)')}</span><input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('Pays at the end of each month')} /></label>
       {err && <p className="error-text">{err}</p>}
       <div className="modal-actions"><Button onClick={onClose}>{t('Cancel')}</Button><Button variant="primary" onClick={() => void save()}>{t('Save')}</Button></div>
@@ -247,7 +279,7 @@ function EntryDialog({ account, kind, onClose, onSaved }: { account: AccountRow;
   const { t, lang } = useI18n();
   const [amount, setAmount] = useState(kind === 'payment' && account.balance_egp > 0 ? String(Math.round(account.balance_egp)) : '');
   const [date, setDate] = useState(todayIso());
-  const [due, setDue] = useState(plusDays(todayIso(), 30));
+  const [due, setDue] = useState(plusDays(todayIso(), account.side === 'payable' ? 14 : 30));
   const [note, setNote] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const save = async () => {
@@ -256,18 +288,20 @@ function EntryDialog({ account, kind, onClose, onSaved }: { account: AccountRow;
     if (kind === 'credit' && due < date) { setErr(t('The due date cannot be before the date.')); return; }
     try {
       await api.post(`/api/credit/accounts/${account.id}/entries`, { kind, amount_egp: n, entry_date: date, due_date: kind === 'credit' ? due : null, note });
-      onSaved(kind === 'credit' ? t('Credit recorded.') : t('Payment recorded.'));
+      onSaved(kind === 'credit' ? t('Saved') : t('Payment recorded.'));
     } catch (e) { setErr(t((e as Error).message)); }
   };
   return (
-    <Dialog title={kind === 'credit' ? t('{name} took goods on credit', { name: account.name }) : t('{name} paid', { name: account.name })} onClose={onClose}>
+    <Dialog title={account.side === 'payable'
+      ? (kind === 'credit' ? t('You bought from {name} on credit', { name: account.name }) : t('You paid {name}', { name: account.name }))
+      : (kind === 'credit' ? t('{name} took goods on credit', { name: account.name }) : t('{name} paid', { name: account.name }))} onClose={onClose}>
       <label className="field"><span>{t('Amount (EGP)')}</span><input className="input" inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value.replace(/[^\d.]/g, '')); setErr(null); }} autoFocus placeholder="500" /></label>
-      {kind === 'payment' && account.balance_egp > 0 && <p className="muted small">{t('They owe {egp}.', { egp: egp(account.balance_egp, lang, false) })}</p>}
+      {kind === 'payment' && account.balance_egp > 0 && <p className="muted small">{account.side === 'payable' ? t('You owe {egp}.', { egp: egp(account.balance_egp, lang, false) }) : t('They owe {egp}.', { egp: egp(account.balance_egp, lang, false) })}</p>}
       <div className="two">
-        <label className="field"><span>{t('Date')}</span><input className="input" type="date" value={date} max={todayIso()} onChange={(e) => { setDate(e.target.value); if (kind === 'credit') setDue(plusDays(e.target.value, 30)); }} /></label>
+        <label className="field"><span>{t('Date')}</span><input className="input" type="date" value={date} max={todayIso()} onChange={(e) => { setDate(e.target.value); if (kind === 'credit') setDue(plusDays(e.target.value, account.side === 'payable' ? 14 : 30)); }} /></label>
         {kind === 'credit' && <label className="field"><span>{t('Pay by')}</span><input className="input" type="date" value={due} min={date} onChange={(e) => setDue(e.target.value)} /></label>}
       </div>
-      <label className="field"><span>{t('Note (optional)')}</span><input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder={kind === 'credit' ? t('What they took') : t('Cash, InstaPay…')} /></label>
+      <label className="field"><span>{t('Note (optional)')}</span><input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder={kind === 'credit' ? (account.side === 'payable' ? t('What you bought') : t('What they took')) : t('Cash, InstaPay…')} /></label>
       {err && <p className="error-text">{err}</p>}
       <div className="modal-actions"><Button onClick={onClose}>{t('Cancel')}</Button><Button variant="primary" onClick={() => void save()}>{t('Save')}</Button></div>
     </Dialog>
