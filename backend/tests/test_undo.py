@@ -100,3 +100,10 @@ def test_undo_rules(client):
     r = client.post(f"/api/uploads/{pending['id']}/undo", json={"confirm": True}, headers=h)
     assert r.status_code == 200 and r.json()["deleted_record"]                                 # nothing saved: just removed
     assert pending["id"] not in [u["id"] for u in client.get("/api/uploads", headers=h).json()["uploads"]]
+
+
+def test_products_list_with_blank_names_and_codes_is_saved(client):
+    h = signup(client, "blank.names@example.com")
+    csv = b"product_id,description,category,retail_price_egp\nFJ0001,Necklace 2.8g,Necklace,1825\nFJ0002,,Ring,\n,Lost row,Ring,10\n"
+    r = client.post("/api/uploads", files={"file": ("products.csv", csv)}, headers=h)
+    assert r.status_code == 201 and r.json()["kind"] == "products" and r.json()["lines"] == 2, r.text

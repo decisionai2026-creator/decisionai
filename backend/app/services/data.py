@@ -88,6 +88,11 @@ def import_master(db: Session, store_id: int, kind: str, df: pd.DataFrame, repla
         if key in df:
             df[key] = df[key].astype(str).str.strip()
     if kind == "products":
+        # a row without a code is skipped; a product without a name is named by its code (never a server error)
+        df = df[df.product_id.notna() & ~df.product_id.isin(["", "nan", "None"])].copy()
+        desc = df["description"] if "description" in df else pd.Series(None, index=df.index, dtype=object)
+        desc = desc.where(desc.notna(), None).map(lambda v: str(v).strip() if v is not None else "")
+        df["description"] = desc.where(~desc.isin(["", "nan", "None"]), df.product_id)
         df["category"] = df.get("category", pd.Series("Uncategorised", index=df.index)).fillna("Uncategorised")
         for c in ("supplier_id", "status"):
             if c not in df:
