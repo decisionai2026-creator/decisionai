@@ -86,6 +86,10 @@ async function shot(p, route, name, full = false) {
   await x.click('.guide-actions .btn-primary'); await wait(x, 1200);
   await x.click('.guide-actions .btn-primary >> nth=-1'); await wait(x, 1500);
   await x.screenshot({ path: `${out}/guide_step.png` }); console.log('saved guide_step');
+  await x.goto(`${base}/#/credit`); await wait(x, 1500);
+  await x.click('.credit-side .tab >> nth=1'); await wait(x, 1500);
+  await x.screenshot({ path: `${out}/credit_payable.png` }); console.log('saved credit_payable');
+  await shot(x, '/inventory?tab=plan', 'inventory_plan');
   await x.context().close();
   const xa = await session(browser, { lang: 'ar' });
   await login(xa);
