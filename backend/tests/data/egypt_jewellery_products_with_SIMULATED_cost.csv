@@ -526,16 +526,16 @@ FJ0524,"Necklace 25.27g gold, 3.02 ct",Necklace,SUP03,21,11247.42,13120.0,active
 FJ0525,"Necklace 4.44g gold, 0.4 ct",Necklace,SUP01,21,2360.19,2936.0,active
 FJ0526,"Ring 1.6g gold, 0.51 ct",Ring,SUP02,21,1153.79,1324.0,active
 FJ0527,"Ring 1.69g gold, 0.18 ct",Ring,SUP03,21,1169.16,1426.0,active
-FJ0528,,Ring,SUP01,21,,,active
-FJ0530,,Ring,SUP03,21,,,active
+FJ0528,Ring FJ0528,Ring,SUP01,21,,,active
+FJ0530,Ring FJ0530,Ring,SUP03,21,,,active
 FJ0529,"Ring 1.61g gold, 0.18 ct",Ring,SUP02,21,1108.09,1332.0,active
-FJ0532,,Ring,SUP02,21,,,active
-FJ0534,,Ring,SUP01,21,,,active
+FJ0532,Ring FJ0532,Ring,SUP02,21,,,active
+FJ0534,Ring FJ0534,Ring,SUP01,21,,,active
 FJ0531,"Ring 1.71g gold, 0.18 ct",Ring,SUP01,21,1130.04,1356.0,active
-FJ0536,,,SUP03,21,,,active
-FJ0538,,,SUP02,21,,,active
+FJ0536,Piece FJ0536,,SUP03,21,,,active
+FJ0538,Piece FJ0538,,SUP02,21,,,active
 FJ0533,"Ring 1.69g gold, 0.18 ct",Ring,SUP03,21,1164.29,1403.0,active
-FJ0540,,,SUP01,21,,,active
+FJ0540,Piece FJ0540,,SUP01,21,,,active
 FJ0535,"Ring 3.97g gold, 0.0 ct",Ring,SUP02,21,4270.78,5050.0,active
 FJ0537,"Wedding ring 4.25g gold, 1.44 ct",Wedding ring,SUP01,21,6407.84,7780.0,active
 FJ0539,"Wedding ring 4.9g gold, 0.68 ct",Wedding ring,SUP03,21,3502.78,4112.0,active
