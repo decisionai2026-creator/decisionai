@@ -85,10 +85,16 @@ export const GUIDE_STEPS: Step[] = [
 const LOCAL_KEY = 'decisionai.guide_done';
 const BASE = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 
-export function guideSeen(user: { id: number; preferences?: { guide_done?: boolean } } | null): boolean {
+/** Whether this account has already finished or skipped the guide. The server remembers it for every real account,
+ *  so a new account always gets the guide on its first login, even in a browser that saw the guide for another
+ *  account (after a database reset a new account can get an old account's id). Only the demo keeps it in the browser. */
+export function guideSeen(user: { id: number; email?: string; preferences?: { guide_done?: boolean } } | null): boolean {
   if (!user) return true;
   if (user.preferences?.guide_done) return true;
-  try { return localStorage.getItem(`${LOCAL_KEY}.${user.id}`) === '1' || localStorage.getItem('decisionai.guide_off') === '1'; } catch { return false; }
+  try {
+    if (localStorage.getItem('decisionai.guide_off') === '1') return true;     // screenshots and tests only
+    return DEMO && localStorage.getItem(`${LOCAL_KEY}.${user.id}`) === '1';
+  } catch { return false; }
 }
 
 /** Picks the most natural device voice: Egyptian Arabic and "Natural"/"Online"/neural voices first.
