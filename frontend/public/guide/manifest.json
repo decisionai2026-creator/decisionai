@@ -14,16 +14,23 @@
   "welcome",
   "upload",
   "overview",
-  "inventory",
+  "health",
+  "sales",
+  "reports",
   "forecasts",
+  "inventory",
+  "whatif",
+  "leaks",
   "customers",
+  "credit",
   "assistant",
   "notifications",
+  "settings",
   "done"
  ],
  "voices": {
   "ar": "ElevenLabs Haytham (Egyptian)",
-  "en": "ElevenLabs Jessica (default voice)"
+  "en": "cgSgspJ2msm6clMCkdW9"
  },
  "credit": "Voice: ElevenLabs"
 }
