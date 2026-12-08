@@ -75,7 +75,7 @@ export const GUIDE_STEPS: Step[] = [
   { id: 'settings', target: 'settings', route: '/settings', icon: '⚙️',
     title: { en: 'Settings', ar: 'الإعدادات' },
     text: { en: "In Settings you change your store details, the language, dark mode, and how alerts reach you.",
-            ar: 'من الإعدادات تغيّر بيانات محلّك، واللغة، والوضع الليلي، وإزاي التنبيهات توصلك.' } },
+            ar: 'من الإعدادات تِغَيَّر بيانات محلّك، واللغة، والوضع الليلي، وإزّاي التنبيهات تِوْصَلَك.' } },
   { id: 'done', target: 'guide', icon: '✅',
     title: { en: "You're ready", ar: 'كده إنت جاهز' },
     text: { en: "And that's it! You can replay this guide any time from the Guide button. Ready? Let's add your first file.",
