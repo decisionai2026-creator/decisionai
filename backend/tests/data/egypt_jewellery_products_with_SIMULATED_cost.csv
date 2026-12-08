@@ -1,0 +1,560 @@
+product_id,description,category,supplier_id,lead_time_days,unit_cost_egp,retail_price_egp,status
+FJ0001,"Necklace 2.83g gold, 0.24 ct",Necklace,SUP02,21,1563.91,1825.0,active
+FJ0002,"Necklace 3.92g gold, 0.47 ct",Necklace,SUP03,21,2593.19,3025.0,active
+FJ0003,"Necklace 3.76g gold, 0.64 ct",Necklace,SUP01,21,2960.48,3672.0,active
+FJ0004,"Bracelet 7.03g gold, 0.64 ct",Bracelet,SUP02,21,3885.27,4705.0,active
+FJ0005,"Ring 10.05g gold, 1.47 ct",Ring,SUP03,21,7029.12,8712.0,active
+FJ0006,"Ring 13.35g gold, 1.88 ct",Ring,SUP01,21,9250.94,11308.0,active
+FJ0007,"Ring 4.6g gold, 0.27 ct",Ring,SUP02,21,1938.66,2416.0,active
+FJ0008,"Necklace 35.81g gold, 6.06 ct",Necklace,SUP03,21,29198.94,33988.0,active
+FJ0009,"Ring 3.73g gold, 0.48 ct",Ring,SUP01,21,2612.3,2996.0,active
+FJ0010,"Ring 6.08g gold, 0.23 ct",Ring,SUP02,21,2383.54,2896.0,active
+FJ0011,"Ring 3.52g gold, 0.4 ct",Ring,SUP03,21,2117.92,2640.0,active
+FJ0012,"Ring 6.48g gold, 0.56 ct",Ring,SUP01,21,3489.41,4220.0,active
+FJ0013,"Ring 4.13g gold, 0.21 ct",Ring,SUP02,21,1911.1,2220.0,active
+FJ0014,"Ring 9.37g gold, 0.97 ct",Ring,SUP03,21,5876.07,7028.0,active
+FJ0015,"Ring 4.66g gold, 0.18 ct",Ring,SUP01,21,1943.31,2232.0,active
+FJ0016,"Ring 3.37g gold, 0.1 ct",Ring,SUP02,21,1259.5,1504.0,active
+FJ0017,"Ring 8.13g gold, 0.35 ct",Ring,SUP03,21,3406.61,4025.0,active
+FJ0018,"Ring 6.03g gold, 0.3 ct",Ring,SUP01,21,2603.21,3128.0,active
+FJ0019,"Necklace 2.63g gold, 0.3 ct",Necklace,SUP02,21,1720.97,1972.0,active
+FJ0020,"Necklace 5.23g gold, 0.16 ct",Necklace,SUP03,21,2021.44,2352.0,active
+FJ0021,"Necklace 25.64g gold, 0.5 ct",Necklace,SUP01,21,9052.54,10520.0,active
+FJ0022,"Necklace 10.88g gold, 1.09 ct",Necklace,SUP02,21,6889.13,8400.0,active
+FJ0023,"Necklace 2.61g gold, 0.14 ct",Necklace,SUP03,21,1180.06,1430.0,active
+FJ0024,"Necklace 3.71g gold, 0.22 ct",Necklace,SUP01,21,1731.55,2052.0,active
+FJ0025,"Necklace 16.9g gold, 4.54 ct",Necklace,SUP02,21,20093.81,23906.0,active
+FJ0026,"Necklace 16.8g gold, 3.5 ct",Necklace,SUP03,21,15073.99,18312.0,active
+FJ0027,"Necklace 14.61g gold, 1.02 ct",Necklace,SUP01,21,7100.03,8640.0,active
+FJ0028,"Necklace 2.2g gold, 0.2 ct",Necklace,SUP02,21,1219.34,1470.0,active
+FJ0029,"Necklace 4.88g gold, 0.18 ct",Necklace,SUP03,21,1901.56,2308.0,active
+FJ0030,"Necklace 2.03g gold, 0.05 ct",Necklace,SUP01,21,731.07,870.0,active
+FJ0031,"Necklace 4.8g gold, 0.14 ct",Necklace,SUP02,21,1852.44,2136.0,active
+FJ0032,"Necklace 3.95g gold, 0.72 ct",Necklace,SUP03,21,3535.83,4320.0,active
+FJ0033,"Bracelet 6.37g gold, 0.28 ct",Bracelet,SUP01,21,2685.25,3176.0,active
+FJ0034,"Bracelet 11.9g gold, 2.0 ct",Bracelet,SUP02,21,6046.35,7365.0,active
+FJ0035,"Bracelet 3.88g gold, 0.76 ct",Bracelet,SUP03,21,3534.87,4055.0,active
+FJ0036,"Bracelet 6.28g gold, 1.15 ct",Bracelet,SUP01,21,5391.29,6280.0,active
+FJ0037,"Bracelet 10.7g gold, 0.61 ct",Bracelet,SUP02,21,4826.07,5830.0,active
+FJ0038,"Bracelet 3.41g gold, 0.17 ct",Bracelet,SUP03,21,1518.44,1775.0,active
+FJ0039,"Bracelet 3.85g gold, 0.75 ct",Bracelet,SUP01,21,3449.9,4010.0,active
+FJ0040,"Bracelet 3.86g gold, 0.77 ct",Bracelet,SUP02,21,3393.15,4090.0,active
+FJ0041,"Bangle 9.73g gold, 0.6 ct",Bangle,SUP03,21,4523.68,5470.0,active
+FJ0042,"Bracelet 10.28g gold, 1.66 ct",Bracelet,SUP01,21,7718.65,9470.0,active
+FJ0043,"Bracelet 10.16g gold, 1.72 ct",Bracelet,SUP02,21,8164.2,9650.0,active
+FJ0044,"Bracelet 9.39g gold, 2.45 ct",Bracelet,SUP03,21,12894.07,15950.0,active
+FJ0045,"Bangle 12.23g gold, 0.93 ct",Bangle,SUP01,21,6030.36,7510.0,active
+FJ0046,"Necklace 4.9g gold, 0.76 ct",Necklace,SUP02,21,3376.06,4185.0,active
+FJ0047,"Bracelet 2.7g gold, 0.08 ct",Bracelet,SUP03,21,990.51,1208.0,active
+FJ0048,"Ring 11.07g gold, 2.17 ct",Ring,SUP01,21,9470.3,11573.0,active
+FJ0049,"Wedding ring 2.9g gold, 0.25 ct",Wedding ring,SUP02,21,1655.88,1885.0,active
+FJ0050,"Ring 4.06g gold, 0.46 ct",Ring,SUP03,21,2469.01,3036.0,active
+FJ0051,"Wedding ring 1.9g gold, 0.31 ct",Wedding ring,SUP01,21,1547.19,1762.0,active
+FJ0052,"Ring 2.7g gold, 0.54 ct",Ring,SUP02,21,2428.6,2862.0,active
+FJ0053,"Ring 6.13g gold, 0.8 ct",Ring,SUP03,21,4153.93,4900.0,active
+FJ0054,"Wedding ring 2.2g gold, 0.3 ct",Wedding ring,SUP01,21,1466.68,1828.0,active
+FJ0055,"Ring 4.15g gold, 0.72 ct",Ring,SUP02,21,3404.96,4004.0,active
+FJ0056,"Earrings 5.89g gold, 1.55 ct",Earrings,SUP03,21,6236.52,7463.0,active
+FJ0057,"Ring 9.52g gold, 2.19 ct",Ring,SUP01,21,10962.22,13028.0,active
+FJ0058,"Bangle 5.48g gold, 0.19 ct",Bangle,SUP02,21,2092.24,2544.0,active
+FJ0059,"Ring 6.05g gold, 0.66 ct",Ring,SUP03,21,3693.09,4436.0,active
+FJ0060,"Bangle 7.61g gold, 0.97 ct",Bangle,SUP01,21,5141.36,6363.0,active
+FJ0061,"Bracelet 41.36g gold, 9.56 ct",Bracelet,SUP02,21,38837.97,48476.0,active
+FJ0062,"Ring 2.43g gold, 0.14 ct",Ring,SUP03,21,1123.43,1328.0,active
+FJ0063,"Ring 1.48g gold, 0.25 ct",Ring,SUP01,21,1204.63,1400.0,active
+FJ0064,"Ring 1.79g gold, 0.05 ct",Ring,SUP02,21,691.45,788.0,active
+FJ0065,"Ring 2.1g gold, 0.29 ct",Ring,SUP03,21,1529.22,1758.0,active
+FJ0066,"Ring 3.95g gold, 0.28 ct",Ring,SUP01,21,1962.28,2351.0,active
+FJ0067,"Ring 2.28g gold, 0.14 ct",Ring,SUP02,21,1044.13,1280.0,active
+FJ0068,"Ring 4.51g gold, 0.32 ct",Ring,SUP03,21,2354.92,2684.0,active
+FJ0069,"Ring 3.28g gold, 0.16 ct",Ring,SUP01,21,1463.27,1692.0,active
+FJ0070,"Ring 3.85g gold, 0.78 ct",Ring,SUP02,21,3446.8,4116.0,active
+FJ0071,"Ring 2.03g gold, 0.09 ct",Ring,SUP03,21,847.75,1012.0,active
+FJ0072,"Ring 2.28g gold, 0.13 ct",Ring,SUP01,21,1189.51,1365.0,active
+FJ0073,"Ring 5.18g gold, 0.44 ct",Ring,SUP02,21,3399.87,3945.0,active
+FJ0074,"Ring 1.9g gold, 0.1 ct",Ring,SUP03,21,833.87,1020.0,active
+FJ0075,"Ring 1.55g gold, 0.15 ct",Ring,SUP01,21,883.61,1067.0,active
+FJ0076,"Ring 2.51g gold, 0.24 ct",Ring,SUP02,21,1457.78,1716.0,active
+FJ0077,"Ring 6.63g gold, 0.66 ct",Ring,SUP03,21,3859.96,4790.0,active
+FJ0078,"Ring 1.92g gold, 0.09 ct",Ring,SUP01,21,845.92,977.0,active
+FJ0079,"Ring 2.1g gold, 0.18 ct",Ring,SUP02,21,1112.22,1360.0,active
+FJ0080,"Ring 3.5g gold, 0.16 ct",Ring,SUP03,21,1457.17,1764.0,active
+FJ0081,"Ring 1.87g gold, 0.18 ct",Ring,SUP01,21,1041.52,1284.0,active
+FJ0082,"Ring 3.1g gold, 0.27 ct",Ring,SUP02,21,1687.2,2028.0,active
+FJ0083,"Ring 3.77g gold, 1.43 ct",Ring,SUP03,21,971.8,1190.0,active
+FJ0084,"Ring 3.05g gold, 0.16 ct",Ring,SUP01,21,1345.39,1655.0,active
+FJ0085,"Ring 1.58g gold, 0.23 ct",Ring,SUP02,21,1163.51,1364.0,active
+FJ0086,"Ring 3.15g gold, 0.26 ct",Ring,SUP03,21,1680.18,2004.0,active
+FJ0087,"Ring 2.59g gold, 0.28 ct",Ring,SUP01,21,1647.36,1888.0,active
+FJ0088,"Ring 2.6g gold, 0.14 ct",Ring,SUP02,21,1195.21,1388.0,active
+FJ0089,"Ring 2.96g gold, 0.38 ct",Ring,SUP03,21,1956.09,2376.0,active
+FJ0090,"Pendant 7.61g gold, 0.8 ct",Pendant,SUP01,21,4473.95,5480.0,active
+FJ0091,"Necklace 5.58g gold, 0.2 ct",Necklace,SUP02,21,2094.15,2616.0,active
+FJ0092,"Necklace 1.66g gold, 0.16 ct",Necklace,SUP03,21,931.92,1140.0,active
+FJ0093,"Bracelet 3.08g gold, 0.3 ct",Bracelet,SUP01,21,1739.32,2128.0,active
+FJ0094,"Necklace 2.59g gold, 0.14 ct",Necklace,SUP02,21,1244.08,1424.0,active
+FJ0095,"Necklace 4.76g gold, 0.26 ct",Necklace,SUP03,21,2214.25,2556.0,active
+FJ0096,"Necklace 3.81g gold, 0.4 ct",Necklace,SUP01,21,2011.42,2395.0,active
+FJ0097,"Ring 4.47g gold, 0.47 ct",Ring,SUP02,21,3345.58,4151.0,active
+FJ0098,"Ring 4.07g gold, 0.36 ct",Ring,SUP03,21,2401.32,2750.0,active
+FJ0099,"Wedding ring 4.16g gold, 0.49 ct",Wedding ring,SUP01,21,2727.32,3275.0,active
+FJ0100,"Wedding ring 2.54g gold, 0.28 ct",Wedding ring,SUP02,21,1555.71,1872.0,active
+FJ0101,"Wedding ring 2.0g gold, 0.87 ct",Wedding ring,SUP03,21,3222.99,3812.0,active
+FJ0102,"Pendant 3.22g gold, 1.2 ct",Pendant,SUP01,21,4623.66,5420.0,active
+FJ0103,"Wedding ring 5.87g gold, 0.94 ct",Wedding ring,SUP02,21,4717.01,5380.0,active
+FJ0104,"Wedding ring 2.92g gold, 0.47 ct",Wedding ring,SUP03,21,2243.49,2685.0,active
+FJ0105,"Ring 3.35g gold, 0.18 ct",Ring,SUP01,21,1477.83,1788.0,active
+FJ0106,"Ring 3.12g gold, 0.18 ct",Ring,SUP02,21,1473.31,1708.0,active
+FJ0107,"Bracelet 4.62g gold, 0.35 ct",Bracelet,SUP03,21,2344.45,2830.0,active
+FJ0108,"Ring 9.69g gold, 0.82 ct",Ring,SUP01,21,5314.25,6244.0,active
+FJ0109,"Bangle 10.65g gold, 1.03 ct",Bangle,SUP02,21,6118.31,7328.0,active
+FJ0110,"Pendant 1.6g gold, 0.22 ct",Pendant,SUP03,21,1160.81,1376.0,active
+FJ0111,"Wedding ring 1.22g gold, 0.24 ct",Wedding ring,SUP01,21,1067.98,1280.0,active
+FJ0112,"Wedding ring 1.26g gold, 0.21 ct",Wedding ring,SUP02,21,1030.64,1184.0,active
+FJ0113,"Pendant 2.23g gold, 0.32 ct",Pendant,SUP03,21,1663.16,1912.0,active
+FJ0114,"Bracelet 3.84g gold, 0.29 ct",Bracelet,SUP01,21,1934.9,2348.0,active
+FJ0115,"Bangle 10.65g gold, 1.03 ct",Bangle,SUP02,21,6313.31,7328.0,active
+FJ0116,"Bangle 11.3g gold, 0.85 ct",Bangle,SUP03,21,5940.66,6900.0,active
+FJ0117,"Bracelet 3.87g gold, 0.77 ct",Bracelet,SUP01,21,3336.85,4088.0,active
+FJ0118,"Pendant 4.39g gold, 0.71 ct",Pendant,SUP02,21,3285.36,4048.0,active
+FJ0119,"Pendant 2.7g gold, 0.15 ct",Pendant,SUP03,21,1275.91,1470.0,active
+FJ0120,"Bracelet 12.95g gold, 1.45 ct",Bracelet,SUP01,21,8402.55,9624.0,active
+FJ0121,"Bracelet 3.78g gold, 0.76 ct",Bracelet,SUP02,21,3469.79,4021.0,active
+FJ0122,"Bracelet 6.18g gold, 1.15 ct",Bracelet,SUP03,21,5083.89,6250.0,active
+FJ0123,"Bracelet 7.06g gold, 0.66 ct",Bracelet,SUP01,21,4169.63,4776.0,active
+FJ0124,"Wedding ring 2.55g gold, 0.47 ct",Wedding ring,SUP02,21,2242.5,2560.0,active
+FJ0125,"Wedding ring 1.76g gold, 0.22 ct",Wedding ring,SUP03,21,1200.82,1392.0,active
+FJ0126,"Wedding ring 1.62g gold, 0.22 ct",Wedding ring,SUP01,21,1134.74,1345.0,active
+FJ0127,"Ring 6.33g gold, 0.14 ct",Ring,SUP02,21,2542.79,3100.0,active
+FJ0128,"Wedding ring 1.97g gold, 0.42 ct",Wedding ring,SUP03,21,1888.73,2184.0,active
+FJ0129,"Ring 3.5g gold, 0.55 ct",Ring,SUP01,21,2596.91,3168.0,active
+FJ0130,"Wedding ring 3.95g gold, 0.24 ct",Wedding ring,SUP02,21,1898.76,2208.0,active
+FJ0131,"Ring 4.04g gold, 0.21 ct",Ring,SUP03,21,1848.37,2132.0,active
+FJ0132,"Wedding ring 3.14g gold, 0.78 ct",Wedding ring,SUP01,21,3392.73,3876.0,active
+FJ0133,"Ring 3.74g gold, 0.74 ct",Ring,SUP02,21,3205.32,3936.0,active
+FJ0134,"Wedding ring 2.02g gold, 0.2 ct",Wedding ring,SUP03,21,1190.06,1408.0,active
+FJ0135,"Ring 3.15g gold, 0.44 ct",Ring,SUP01,21,2190.07,2656.0,active
+FJ0136,"Wedding ring 2.3g gold, 0.27 ct",Wedding ring,SUP02,21,1518.84,1752.0,active
+FJ0137,"Ring 3.35g gold, 0.56 ct",Ring,SUP03,21,2603.74,3156.0,active
+FJ0138,"Wedding ring 2.2g gold, 0.15 ct",Wedding ring,SUP01,21,1040.43,1288.0,active
+FJ0139,"Ring 2.98g gold, 0.23 ct",Ring,SUP02,21,1541.12,1840.0,active
+FJ0140,"Wedding ring 1.66g gold, 0.18 ct",Wedding ring,SUP03,21,1016.33,1212.0,active
+FJ0141,"Ring 3.55g gold, 0.33 ct",Ring,SUP01,21,1949.21,2396.0,active
+FJ0142,"Wedding ring 1.45g gold, 0.4 ct",Wedding ring,SUP02,21,1579.71,1932.0,active
+FJ0143,"Ring 2.52g gold, 0.59 ct",Ring,SUP03,21,2462.94,2980.0,active
+FJ0144,"Wedding ring 4.1g gold, 0.5 ct",Wedding ring,SUP01,21,2750.68,3192.0,active
+FJ0145,"Ring 4.7g gold, 0.61 ct",Ring,SUP02,21,3138.61,3796.0,active
+FJ0146,"Wedding ring 4.95g gold, 0.5 ct",Wedding ring,SUP03,21,3002.28,3484.0,active
+FJ0147,"Ring 5.69g gold, 0.72 ct",Ring,SUP01,21,3865.27,4528.0,active
+FJ0148,"Wedding ring 3.14g gold, 0.57 ct",Wedding ring,SUP02,21,2627.85,3250.0,active
+FJ0149,"Ring 3.78g gold, 0.58 ct",Ring,SUP03,21,3048.95,3500.0,active
+FJ0150,"Wedding ring 3.41g gold, 0.79 ct",Wedding ring,SUP01,21,3582.27,4320.0,active
+FJ0151,"Ring 4.25g gold, 0.7 ct",Ring,SUP02,21,3548.42,4105.0,active
+FJ0152,"Wedding ring 2.1g gold, 0.27 ct",Wedding ring,SUP03,21,1373.23,1685.0,active
+FJ0153,"Ring 2.21g gold, 0.2 ct",Ring,SUP01,21,1248.63,1475.0,active
+FJ0154,"Wedding ring 2.63g gold, 0.17 ct",Wedding ring,SUP02,21,1247.74,1504.0,active
+FJ0155,"Ring 3.28g gold, 0.22 ct",Ring,SUP03,21,1561.94,1908.0,active
+FJ0156,"Wedding ring 3.55g gold, 0.22 ct",Wedding ring,SUP01,21,1643.41,1908.0,active
+FJ0157,"Ring 4.65g gold, 0.7 ct",Ring,SUP02,21,3301.14,4100.0,active
+FJ0158,"Earrings 3.98g gold, 0.67 ct",Earrings,SUP03,21,3210.46,3765.0,active
+FJ0159,"Wedding ring 2.53g gold, 0.28 ct",Wedding ring,SUP01,21,1625.82,1872.0,active
+FJ0160,"Wedding ring 2.54g gold, 0.28 ct",Wedding ring,SUP02,21,1580.35,1872.0,active
+FJ0161,"Piercing 0.22g gold, 0.03 ct",Piercing,SUP03,21,160.16,184.0,active
+FJ0162,"Wedding ring 6.12g gold, 0.38 ct",Wedding ring,SUP01,21,2946.91,3448.0,active
+FJ0163,"Pendant 6.5g gold, 49.6 ct",Pendant,SUP02,21,2150.53,2667.0,active
+FJ0164,"Earrings 10.81g gold, 0.86 ct",Earrings,SUP03,21,5455.49,6772.0,active
+FJ0165,"Earrings 2.05g gold, 0.22 ct",Earrings,SUP01,21,1287.84,1488.0,active
+FJ0166,"Pendant 0.87g gold, 0.13 ct",Pendant,SUP02,21,667.74,764.0,active
+FJ0167,"Earrings 3.5g gold, 0.54 ct",Earrings,SUP03,21,2721.44,3132.0,active
+FJ0168,"Pendant 3.23g gold, 1.08 ct",Pendant,SUP01,21,2504.33,2958.0,active
+FJ0169,"Ring 3.96g gold, 0.4 ct",Ring,SUP02,21,2309.98,2784.0,active
+FJ0170,"Bracelet 21.38g gold, 1.45 ct",Bracelet,SUP03,21,10934.78,12489.0,active
+FJ0171,"Pendant 0.53g gold, 0.25 ct",Pendant,SUP01,21,1274.49,1530.0,active
+FJ0172,"Wedding ring 4.87g gold, 0.25 ct",Wedding ring,SUP02,21,2176.84,2555.0,active
+FJ0173,"Wedding ring 2.55g gold, 0.9 ct",Wedding ring,SUP03,21,3584.12,4108.0,active
+FJ0174,"Wedding ring 1.88g gold, 0.68 ct",Wedding ring,SUP01,21,2595.73,3208.0,active
+FJ0175,"Wedding ring 2.5g gold, 0.99 ct",Wedding ring,SUP02,21,3708.82,4412.0,active
+FJ0176,"Bracelet 9.93g gold, 3.75 ct",Bracelet,SUP03,21,13516.25,16880.0,active
+FJ0177,"Wedding ring 1.41g gold, 0.23 ct",Wedding ring,SUP01,21,1063.9,1308.0,active
+FJ0178,"Pendant 0.61g gold, 0.25 ct",Pendant,SUP02,21,1258.52,1558.0,active
+FJ0179,"Ring 4.1g gold, 0.19 ct",Ring,SUP03,21,1786.12,2078.0,active
+FJ0180,"Pendant 2.05g gold, 1.1 ct",Pendant,SUP01,21,1606.95,1936.0,active
+FJ0181,"Pendant 1.95g gold, 0.25 ct",Pendant,SUP02,21,1444.31,1644.0,active
+FJ0182,"Pendant 2.05g gold, 0.32 ct",Pendant,SUP03,21,1567.1,1888.0,active
+FJ0183,"Ring 2.87g gold, 0.2 ct",Ring,SUP01,21,,,active
+FJ0184,"Ring 5.84g gold, 0.9 ct",Ring,SUP02,21,,,active
+FJ0185,"Ring 3.06g gold, 0.45 ct",Ring,SUP03,21,,,active
+FJ0186,"Ring 3.88g gold, 0.45 ct",Ring,SUP01,21,,,active
+FJ0187,"Ring 3.92g gold, 0.7 ct",Ring,SUP02,21,,,active
+FJ0188,"Earrings 1.76g gold, 0.26 ct",Earrings,SUP03,21,,,active
+FJ0189,"Ring 6.81g gold, 0.25 ct",Ring,SUP01,21,2679.86,3220.0,active
+FJ0190,"Ring 5.15g gold, 0.31 ct",Ring,SUP02,21,2401.84,2867.0,active
+FJ0191,"Ring 5.4g gold, 0.29 ct",Ring,SUP03,21,2422.42,2883.0,active
+FJ0192,"Ring 5.06g gold, 0.27 ct",Ring,SUP01,21,2269.91,2692.0,active
+FJ0193,"Ring 5.25g gold, 0.28 ct",Ring,SUP02,21,2403.47,2793.0,active
+FJ0194,"Necklace 5.73g gold, 15.74 ct",Necklace,SUP03,21,3961.09,4600.0,active
+FJ0195,"Necklace 7.33g gold, 8.69 ct",Necklace,SUP01,21,3474.07,4100.0,active
+FJ0196,"Necklace 5.5g gold, 5.22 ct",Necklace,SUP02,21,2834.32,3460.0,active
+FJ0197,"Necklace 4.79g gold, 0.55 ct",Necklace,SUP03,21,3062.31,3608.0,active
+FJ0198,"Necklace 2.65g gold, 0.25 ct",Necklace,SUP01,21,1504.38,1800.0,active
+FJ0199,"Necklace 5.79g gold, 0.5 ct",Necklace,SUP02,21,3273.76,3768.0,active
+FJ0200,"Bracelet 4.46g gold, 0.85 ct",Bracelet,SUP03,21,3771.42,4576.0,active
+FJ0201,"Necklace 6.33g gold, 0.84 ct",Necklace,SUP01,21,4570.13,5200.0,active
+FJ0202,"Necklace 23.61g gold, 2.05 ct",Necklace,SUP02,21,12697.29,15408.0,active
+FJ0203,"Bangle 11.13g gold, 1.01 ct",Bangle,SUP03,21,6299.68,7420.0,active
+FJ0204,"Bangle 13.07g gold, 0.52 ct",Bangle,SUP01,21,5409.02,6316.0,active
+FJ0205,"Ring 2.76g gold, 0.3 ct",Ring,SUP02,21,1691.86,2020.0,active
+FJ0206,"Ring 3.68g gold, 0.78 ct",Ring,SUP03,21,3320.86,4060.0,active
+FJ0207,"Ring 4.93g gold, 0.31 ct",Ring,SUP01,21,2418.24,2792.0,active
+FJ0208,"Ring 4.11g gold, 0.51 ct",Ring,SUP02,21,2677.61,3236.0,active
+FJ0209,"Bracelet 7.76g gold, 1.18 ct",Bracelet,SUP03,21,5847.61,6888.0,active
+FJ0210,"Bracelet 11.59g gold, 2.36 ct",Bracelet,SUP01,21,10227.7,12560.0,active
+FJ0211,"Bracelet 13.32g gold, 1.46 ct",Bracelet,SUP02,21,8520.48,9784.0,active
+FJ0212,"Bracelet 6.33g gold, 1.72 ct",Bracelet,SUP03,21,6930.77,8344.0,active
+FJ0213,"Ring 2.51g gold, 0.38 ct",Ring,SUP01,21,1951.23,2220.0,active
+FJ0214,"Earrings 3.08g gold, 0.5 ct",Earrings,SUP02,21,2475.35,2848.0,active
+FJ0215,"Wedding ring 1.83g gold, 0.14 ct",Wedding ring,SUP03,21,1725.18,2152.0,active
+FJ0216,"Ring 2.79g gold, 0.3 ct",Ring,SUP01,21,1753.87,2088.0,active
+FJ0217,"Ring 4.92g gold, 0.33 ct",Ring,SUP02,21,2360.5,2860.0,active
+FJ0218,"Wedding ring 1.84g gold, 0.2 ct",Wedding ring,SUP03,21,1150.05,1384.0,active
+FJ0219,"Ring 3.22g gold, 0.7 ct",Ring,SUP01,21,3193.27,3752.0,active
+FJ0220,"Bangle 4.99g gold, 0.37 ct",Bangle,SUP02,21,2654.61,3028.0,active
+FJ0221,"Bangle 7.85g gold, 0.45 ct",Bangle,SUP03,21,3677.62,4288.0,active
+FJ0222,"Bangle 5.23g gold, 0.42 ct",Bangle,SUP01,21,2688.96,3288.0,active
+FJ0223,"Necklace 29.9g gold, 3.86 ct",Necklace,SUP02,21,20524.39,24060.0,active
+FJ0224,"Bracelet 8.84g gold, 1.57 ct",Bracelet,SUP03,21,7465.47,8656.0,active
+FJ0225,"Bracelet 4.91g gold, 0.46 ct",Bracelet,SUP01,21,2693.02,3324.0,active
+FJ0226,"Bangle 9.93g gold, 0.54 ct",Bangle,SUP02,21,4598.84,5320.0,active
+FJ0227,"Bangle 10.08g gold, 0.61 ct",Bangle,SUP03,21,4890.6,5624.0,active
+FJ0228,"Bangle 9.99g gold, 0.41 ct",Bangle,SUP01,21,4030.76,4872.0,active
+FJ0229,"Bangle 9.44g gold, 0.5 ct",Bangle,SUP02,21,4273.82,5008.0,active
+FJ0230,"Ring 4.14g gold, 0.31 ct",Ring,SUP03,21,2132.05,2524.0,active
+FJ0231,"Ring 4.17g gold, 0.64 ct",Ring,SUP01,21,3170.69,3724.0,active
+FJ0232,"Ring 3.93g gold, 0.29 ct",Ring,SUP02,21,1911.01,2380.0,active
+FJ0233,"Ring 2.56g gold, 0.19 ct",Ring,SUP03,21,1352.92,1552.0,active
+FJ0234,"Ring 4.81g gold, 0.27 ct",Ring,SUP01,21,2203.21,2608.0,active
+FJ0235,"Ring 3.59g gold, 0.36 ct",Ring,SUP02,21,2114.04,2516.0,active
+FJ0236,"Ring 2.8g gold, 0.27 ct",Ring,SUP03,21,1676.78,1924.0,active
+FJ0237,"Necklace 13.52g gold, 0.21 ct",Necklace,SUP01,21,4380.28,5352.0,active
+FJ0238,"Bracelet 3.74g gold, 0.28 ct",Bracelet,SUP02,21,1855.45,2280.0,active
+FJ0239,"Bracelet 6.25g gold, 1.56 ct",Bracelet,SUP03,21,6497.11,7740.0,active
+FJ0240,"Bracelet 2.19g gold, 0.18 ct",Bracelet,SUP01,21,1189.19,1392.0,active
+FJ0241,"Bracelet 26.37g gold, 2.02 ct",Bracelet,SUP02,21,14068.58,16236.0,active
+FJ0242,"Ring 3.66g gold, 0.15 ct",Ring,SUP03,21,1536.45,1784.0,active
+FJ0243,"Ring 3.07g gold, 0.2 ct",Ring,SUP01,21,1448.79,1764.0,active
+FJ0244,"Wedding ring 5.32g gold, 0.27 ct",Wedding ring,SUP02,21,2280.81,2780.0,active
+FJ0245,"Ring 4.37g gold, 0.36 ct",Ring,SUP03,21,2428.98,2780.0,active
+FJ0246,"Ring 5.29g gold, 0.39 ct",Ring,SUP01,21,2807.79,3204.0,active
+FJ0247,"Ring 3.77g gold, 0.41 ct",Ring,SUP02,21,2316.19,2760.0,active
+FJ0248,"Bracelet 7.61g gold, 1.02 ct",Bracelet,SUP03,21,5071.94,6252.0,active
+FJ0249,"Bracelet 4.33g gold, 0.37 ct",Bracelet,SUP01,21,2384.79,2804.0,active
+FJ0250,"Bracelet 4.4g gold, 0.42 ct",Bracelet,SUP02,21,2537.55,3008.0,active
+FJ0251,"Bracelet 2.96g gold, 0.45 ct",Bracelet,SUP03,21,2166.09,2628.0,active
+FJ0252,"Bracelet 2.32g gold, 0.22 ct",Bracelet,SUP01,21,1371.44,1580.0,active
+FJ0253,"Ring 5.74g gold, 0.63 ct",Ring,SUP02,21,3684.61,4220.0,active
+FJ0254,"Wedding ring 3.95g gold, 0.67 ct",Wedding ring,SUP03,21,3005.49,3752.0,active
+FJ0255,"Ring 7.12g gold, 0.73 ct",Ring,SUP01,21,4102.84,5048.0,active
+FJ0256,"Ring 5.63g gold, 0.27 ct",Ring,SUP02,21,2450.63,2884.0,active
+FJ0257,"Ring 7.46g gold, 0.86 ct",Ring,SUP03,21,4825.56,5632.0,active
+FJ0258,"Ring 9.1g gold, 0.54 ct",Ring,SUP01,21,4044.81,5036.0,active
+FJ0259,"Bangle 16.58g gold, 0.69 ct",Bangle,SUP02,21,6878.21,8124.0,active
+FJ0260,"Bangle 15.6g gold, 0.66 ct",Bangle,SUP03,21,6716.65,7680.0,active
+FJ0261,"Bangle 9.69g gold, 0.51 ct",Bangle,SUP01,21,4197.02,5128.0,active
+FJ0262,"Bangle 10.19g gold, 1.2 ct",Bangle,SUP02,21,6642.35,7787.0,active
+FJ0263,"Earrings 2.58g gold, 0.26 ct",Earrings,SUP03,21,1532.67,1820.0,active
+FJ0264,"Ring 3.43g gold, 0.54 ct",Ring,SUP01,21,1767.86,2172.0,active
+FJ0265,"Wedding ring 1.9g gold, 0.37 ct",Wedding ring,SUP02,21,1590.72,1976.0,active
+FJ0266,"Ring 4.06g gold, 0.66 ct",Ring,SUP03,21,3337.46,3900.0,active
+FJ0267,"Wedding ring 3.12g gold, 0.56 ct",Wedding ring,SUP01,21,2690.86,3090.0,active
+FJ0268,"Ring 4.33g gold, 0.22 ct",Ring,SUP02,21,1968.08,2308.0,active
+FJ0269,"Wedding ring 3.09g gold, 0.15 ct",Wedding ring,SUP03,21,1347.83,1618.0,active
+FJ0270,"Ring 5.03g gold, 0.98 ct",Ring,SUP01,21,4603.93,5432.0,active
+FJ0271,"Wedding ring 2.78g gold, 0.43 ct",Wedding ring,SUP02,21,2095.85,2578.0,active
+FJ0272,"Ring 4.51g gold, 0.69 ct",Ring,SUP03,21,3470.37,4016.0,active
+FJ0273,"Wedding ring 2.85g gold, 0.37 ct",Wedding ring,SUP01,21,1862.29,2300.0,active
+FJ0274,"Ring 4.66g gold, 0.56 ct",Ring,SUP02,21,3576.96,4392.0,active
+FJ0275,"Wedding ring 3.13g gold, 0.33 ct",Wedding ring,SUP03,21,1910.51,2252.0,active
+FJ0276,"Ring 7.2g gold, 0.6 ct",Ring,SUP01,21,4000.22,4608.0,active
+FJ0277,"Wedding ring 4.8g gold, 0.33 ct",Wedding ring,SUP02,21,2265.08,2820.0,active
+FJ0278,"Ring 7.11g gold, 0.61 ct",Ring,SUP03,21,3889.25,4612.0,active
+FJ0279,"Wedding ring 6.02g gold, 0.57 ct",Wedding ring,SUP01,21,4023.7,4612.0,active
+FJ0280,"Ring 4.17g gold, 0.44 ct",Ring,SUP02,21,2406.26,3000.0,active
+FJ0281,"Wedding ring 2.39g gold, 0.26 ct",Wedding ring,SUP03,21,1418.16,1748.0,active
+FJ0282,"Ring 6.21g gold, 0.49 ct",Ring,SUP01,21,3227.39,3872.0,active
+FJ0283,"Wedding ring 5.61g gold, 0.53 ct",Wedding ring,SUP02,21,3348.59,3816.0,active
+FJ0284,"Ring 5.67g gold, 0.95 ct",Ring,SUP03,21,3799.54,4376.0,active
+FJ0285,"Wedding ring 3.09g gold, 0.65 ct",Wedding ring,SUP01,21,2803.08,3392.0,active
+FJ0286,"Ring 4.97g gold, 0.38 ct",Ring,SUP02,21,2459.1,3056.0,active
+FJ0287,"Wedding ring 3.78g gold, 0.46 ct",Wedding ring,SUP03,21,2563.37,2940.0,active
+FJ0288,"Ring 5.63g gold, 0.87 ct",Ring,SUP01,21,4133.99,5044.0,active
+FJ0289,"Wedding ring 2.95g gold, 0.59 ct",Wedding ring,SUP02,21,2584.78,3128.0,active
+FJ0290,"Ring 4.89g gold, 1.03 ct",Ring,SUP03,21,4604.4,5368.0,active
+FJ0291,"Wedding ring 2.66g gold, 0.37 ct",Wedding ring,SUP01,21,1833.21,2236.0,active
+FJ0292,"Ring 3.74g gold, 0.54 ct",Ring,SUP02,21,2702.51,3216.0,active
+FJ0293,"Wedding ring 2.51g gold, 0.42 ct",Wedding ring,SUP03,21,2014.95,2364.0,active
+FJ0294,"Ring 2.12g gold, 0.27 ct",Ring,SUP01,21,1477.98,1692.0,active
+FJ0295,"Wedding ring 1.14g gold, 0.25 ct",Wedding ring,SUP02,21,1115.05,1288.0,active
+FJ0296,"Ring 3.69g gold, 0.67 ct",Ring,SUP03,21,3094.48,3668.0,active
+FJ0297,"Wedding ring 1.87g gold, 0.28 ct",Wedding ring,SUP01,21,1293.83,1608.0,active
+FJ0298,"Ring 3.03g gold, 0.37 ct",Ring,SUP02,21,1976.87,2434.0,active
+FJ0299,"Wedding ring 2.21g gold, 0.22 ct",Wedding ring,SUP03,21,1341.69,1588.0,active
+FJ0300,"Ring 3.04g gold, 0.32 ct",Ring,SUP01,21,1887.71,2184.0,active
+FJ0301,"Wedding ring 1.87g gold, 0.21 ct",Wedding ring,SUP02,21,1188.81,1392.0,active
+FJ0302,"Ring 3.58g gold, 0.37 ct",Ring,SUP03,21,3167.35,3622.0,active
+FJ0303,"Wedding ring 1.9g gold, 0.21 ct",Wedding ring,SUP01,21,1253.76,1442.0,active
+FJ0304,"Ring 3.8g gold, 0.27 ct",Ring,SUP02,21,1889.37,2264.0,active
+FJ0305,"Wedding ring 2.76g gold, 0.32 ct",Wedding ring,SUP03,21,1803.93,2092.0,active
+FJ0306,"Ring 3.34g gold, 0.26 ct",Ring,SUP01,21,1805.09,2072.0,active
+FJ0307,"Wedding ring 1.83g gold, 0.17 ct",Wedding ring,SUP02,21,992.92,1232.0,active
+FJ0308,"Ring 4.4g gold, 0.47 ct",Ring,SUP03,21,2721.09,3188.0,active
+FJ0309,"Wedding ring 2.31g gold, 0.31 ct",Wedding ring,SUP01,21,1637.57,1900.0,active
+FJ0310,"Ring 2.46g gold, 0.26 ct",Ring,SUP02,21,1460.65,1824.0,active
+FJ0311,"Wedding ring 1.39g gold, 0.15 ct",Wedding ring,SUP03,21,887.38,1042.0,active
+FJ0312,"Ring 3.82g gold, 0.26 ct",Ring,SUP01,21,1941.49,2232.0,active
+FJ0313,"Wedding ring 2.88g gold, 0.31 ct",Wedding ring,SUP02,21,1719.3,2096.0,active
+FJ0314,"Ring 4.47g gold, 1.14 ct",Ring,SUP03,21,2660.89,3032.0,active
+FJ0315,"Wedding ring 2.98g gold, 0.3 ct",Wedding ring,SUP01,21,1798.11,2096.0,active
+FJ0316,"Ring 2.82g gold, 0.34 ct",Ring,SUP02,21,1962.61,2252.0,active
+FJ0317,"Wedding ring 1.74g gold, 0.16 ct",Wedding ring,SUP03,21,1051.52,1200.0,active
+FJ0318,"Ring 2.98g gold, 0.27 ct",Ring,SUP01,21,1728.08,2038.0,active
+FJ0319,"Wedding ring 2.27g gold, 0.18 ct",Wedding ring,SUP02,21,1211.03,1456.0,active
+FJ0320,"Ring 2.43g gold, 0.14 ct",Ring,SUP03,21,1151.5,1332.0,active
+FJ0321,"Wedding ring 2.24g gold, 0.16 ct",Wedding ring,SUP01,21,1077.03,1336.0,active
+FJ0322,"Ring 3.42g gold, 0.21 ct",Ring,SUP02,21,1696.86,1958.0,active
+FJ0323,"Wedding ring 3.06g gold, 0.24 ct",Wedding ring,SUP03,21,1657.24,1952.0,active
+FJ0324,"Ring 3.07g gold, 0.26 ct",Ring,SUP01,21,1670.98,2032.0,active
+FJ0325,"Wedding ring 2.21g gold, 0.21 ct",Wedding ring,SUP02,21,1340.12,1550.0,active
+FJ0326,"Ring 2.17g gold, 0.24 ct",Ring,SUP03,21,1422.35,1672.0,active
+FJ0327,"Wedding ring 2.07g gold, 0.32 ct",Wedding ring,SUP01,21,1564.0,1936.0,active
+FJ0328,"Ring 3.92g gold, 0.85 ct",Ring,SUP02,21,3705.59,4392.0,active
+FJ0329,"Wedding ring 2.83g gold, 0.3 ct",Wedding ring,SUP03,21,1424.88,1772.0,active
+FJ0330,"Ring 2.46g gold, 0.28 ct",Ring,SUP01,21,1580.2,1900.0,active
+FJ0331,"Wedding ring 1.66g gold, 0.12 ct",Wedding ring,SUP02,21,864.12,1020.0,active
+FJ0332,"Ring 5.26g gold, 1.02 ct",Ring,SUP03,21,4919.44,5664.0,active
+FJ0333,"Wedding ring 2.71g gold, 0.38 ct",Wedding ring,SUP01,21,2056.18,2368.0,active
+FJ0334,"Ring 3.12g gold, 0.33 ct",Ring,SUP02,21,1946.66,2314.0,active
+FJ0335,"Wedding ring 1.79g gold, 0.13 ct",Wedding ring,SUP03,21,887.84,1102.0,active
+FJ0336,"Ring 3.11g gold, 0.35 ct",Ring,SUP01,21,1998.54,2390.0,active
+FJ0337,"Wedding ring 1.84g gold, 0.2 ct",Wedding ring,SUP02,21,1204.57,1384.0,active
+FJ0338,"Ring 3.32g gold, 0.31 ct",Ring,SUP03,21,1859.24,2306.0,active
+FJ0339,"Wedding ring 1.28g gold, 0.16 ct",Wedding ring,SUP01,21,853.45,1044.0,active
+FJ0340,"Ring 6.14g gold, 0.94 ct",Ring,SUP02,21,5813.2,7165.0,active
+FJ0341,"Wedding ring 5.81g gold, 1.19 ct",Wedding ring,SUP03,21,6562.94,8168.0,active
+FJ0342,"Ring 1.36g gold, 0.14 ct",Ring,SUP01,21,869.21,992.0,active
+FJ0343,"Wedding ring 1.2g gold, 0.16 ct",Wedding ring,SUP02,21,834.14,1016.0,active
+FJ0344,"Ring 2.9g gold, 0.25 ct",Ring,SUP03,21,1576.07,1884.0,active
+FJ0345,"Wedding ring 1.47g gold, 0.16 ct",Wedding ring,SUP01,21,907.97,1076.0,active
+FJ0346,"Ring 4.03g gold, 0.4 ct",Ring,SUP02,21,2465.82,2808.0,active
+FJ0347,"Wedding ring 2.78g gold, 0.28 ct",Wedding ring,SUP03,21,1654.35,1952.0,active
+FJ0348,"Ring 3.52g gold, 0.36 ct",Ring,SUP01,21,2184.5,2492.0,active
+FJ0349,"Wedding ring 1.9g gold, 0.17 ct",Wedding ring,SUP02,21,1072.57,1256.0,active
+FJ0350,"Ring 4.86g gold, 0.3 ct",Ring,SUP03,21,2200.98,2732.0,active
+FJ0351,"Wedding ring 3.52g gold, 0.16 ct",Wedding ring,SUP01,21,1465.97,1772.0,active
+FJ0352,"Ring 3.14g gold, 0.39 ct",Ring,SUP02,21,3053.39,3552.0,active
+FJ0353,"Wedding ring 1.46g gold, 0.12 ct",Wedding ring,SUP03,21,774.52,928.0,active
+FJ0354,"Ring 2.46g gold, 0.43 ct",Ring,SUP01,21,2009.31,2384.0,active
+FJ0355,"Wedding ring 1.56g gold, 0.17 ct",Wedding ring,SUP02,21,999.99,1144.0,active
+FJ0356,"Ring 3.56g gold, 0.61 ct",Ring,SUP03,21,2834.2,3404.0,active
+FJ0357,"Wedding ring 3.44g gold, 0.49 ct",Wedding ring,SUP01,21,2569.36,2932.0,active
+FJ0358,"Ring 4.67g gold, 0.2 ct",Ring,SUP02,21,1875.95,2308.0,active
+FJ0359,"Ring 3.2g gold, 0.21 ct",Ring,SUP03,21,1490.95,1844.0,active
+FJ0360,"Ring 1.98g gold, 0.41 ct",Ring,SUP01,21,1747.57,2148.0,active
+FJ0361,"Wedding ring 1.61g gold, 0.33 ct",Wedding ring,SUP02,21,1418.56,1736.0,active
+FJ0362,"Ring 5.64g gold, 0.32 ct",Ring,SUP03,21,2672.33,3072.0,active
+FJ0363,"Ring 3.63g gold, 0.28 ct",Ring,SUP01,21,1868.44,2240.0,active
+FJ0364,"Ring 2.32g gold, 0.08 ct",Ring,SUP02,21,933.42,1076.0,active
+FJ0365,"Ring 2.4g gold, 0.48 ct",Ring,SUP03,21,2052.7,2544.0,active
+FJ0366,"Ring 5.35g gold, 0.18 ct",Ring,SUP01,21,2014.92,2468.0,active
+FJ0367,"Ring 2.48g gold, 0.59 ct",Ring,SUP02,21,2380.55,2968.0,active
+FJ0368,"Ring 3.11g gold, 0.17 ct",Ring,SUP03,21,1366.42,1672.0,active
+FJ0369,"Ring 2.23g gold, 0.22 ct",Ring,SUP01,21,1249.88,1552.0,active
+FJ0370,"Ring 2.4g gold, 0.3 ct",Ring,SUP02,21,1651.91,1896.0,active
+FJ0371,"Ring 4.11g gold, 0.29 ct",Ring,SUP03,21,2124.09,2444.0,active
+FJ0372,"Ring 2.21g gold, 0.21 ct",Ring,SUP01,21,1256.96,1508.0,active
+FJ0373,"Ring 2.58g gold, 0.12 ct",Ring,SUP02,21,1123.82,1308.0,active
+FJ0374,"Ring 4.08g gold, 0.83 ct",Ring,SUP03,21,3831.33,4376.0,active
+FJ0375,"Ring 1.61g gold, 0.12 ct",Ring,SUP01,21,817.37,980.0,active
+FJ0376,"Ring 2.71g gold, 0.13 ct",Ring,SUP02,21,1210.85,1388.0,active
+FJ0377,"Ring 4.2g gold, 0.29 ct",Ring,SUP03,21,2173.96,2472.0,active
+FJ0378,"Ring 8.4g gold, 0.62 ct",Ring,SUP01,21,4458.07,5088.0,active
+FJ0379,"Ring 7.11g gold, 0.7 ct",Ring,SUP02,21,3966.49,4936.0,active
+FJ0380,"Ring 4.05g gold, 0.35 ct",Ring,SUP03,21,2215.37,2640.0,active
+FJ0381,"Ring 1.98g gold, 0.28 ct",Ring,SUP01,21,1422.35,1680.0,active
+FJ0382,"Ring 2.85g gold, 0.18 ct",Ring,SUP02,21,1320.09,1616.0,active
+FJ0383,"Ring 3.49g gold, 0.6 ct",Ring,SUP03,21,2915.2,3348.0,active
+FJ0384,"Ring 3.71g gold, 0.33 ct",Ring,SUP01,21,2073.13,2448.0,active
+FJ0385,"Ring 2.2g gold, 0.46 ct",Ring,SUP02,21,2002.84,2404.0,active
+FJ0386,"Ring 2.88g gold, 0.44 ct",Ring,SUP03,21,2254.12,2564.0,active
+FJ0387,"Ring 3.04g gold, 0.15 ct",Ring,SUP01,21,1293.11,1572.0,active
+FJ0388,"Ring 2.95g gold, 0.1 ct",Ring,SUP02,21,1098.61,1364.0,active
+FJ0389,"Ring 2.46g gold, 0.38 ct",Ring,SUP03,21,1811.76,2204.0,active
+FJ0390,"Ring 1.65g gold, 0.41 ct",Ring,SUP01,21,619.6,755.0,active
+FJ0391,"Ring 1.77g gold, 0.22 ct",Ring,SUP02,21,1185.02,1400.0,active
+FJ0392,"Bracelet 6.39g gold, 1.19 ct",Bracelet,SUP03,21,5565.52,6460.0,active
+FJ0393,"Bracelet 4.27g gold, 0.46 ct",Bracelet,SUP01,21,2718.9,3110.0,active
+FJ0394,"Bracelet 2.5g gold, 0.26 ct",Bracelet,SUP02,21,1566.89,1790.0,active
+FJ0395,"Bracelet 2.24g gold, 0.21 ct",Bracelet,SUP03,21,1311.28,1520.0,active
+FJ0396,"Bracelet 2.27g gold, 0.22 ct",Bracelet,SUP01,21,1331.28,1565.0,active
+FJ0397,"Bracelet 3.67g gold, 0.5 ct",Bracelet,SUP02,21,2514.33,3040.0,active
+FJ0398,"Bracelet 27.84g gold, 2.56 ct",Bracelet,SUP03,21,15604.21,18680.0,active
+FJ0399,"Bangle 7.39g gold, 1.14 ct",Bangle,SUP01,21,5474.49,6618.0,active
+FJ0400,"Necklace 2.27g gold, 0.23 ct",Necklace,SUP02,21,1370.29,1636.0,active
+FJ0401,"Necklace 2.02g gold, 0.23 ct",Necklace,SUP03,21,1320.85,1516.0,active
+FJ0402,"Necklace 1.34g gold, 0.11 ct",Necklace,SUP01,21,746.8,852.0,active
+FJ0403,"Necklace 2.57g gold, 0.21 ct",Necklace,SUP02,21,1400.69,1632.0,active
+FJ0404,"Necklace 2.17g gold, 0.37 ct",Necklace,SUP03,21,1733.87,2068.0,active
+FJ0405,"Necklace 2.63g gold, 0.32 ct",Necklace,SUP01,21,1640.35,2044.0,active
+FJ0406,"Earrings 2.35g gold, 0.11 ct",Earrings,SUP02,21,1047.81,1196.0,active
+FJ0407,"Earrings 2.44g gold, 0.22 ct",Earrings,SUP03,21,1311.98,1620.0,active
+FJ0408,"Earrings 3.54g gold, 0.08 ct",Earrings,SUP01,21,1227.16,1492.0,active
+FJ0409,"Earrings 1.41g gold, 0.3 ct",Earrings,SUP02,21,1364.47,1560.0,active
+FJ0410,"Earrings 1.82g gold, 0.24 ct",Earrings,SUP03,21,1297.86,1484.0,active
+FJ0411,"Earrings 1.74g gold, 0.24 ct",Earrings,SUP01,21,1232.19,1456.0,active
+FJ0412,"Earrings 1.41g gold, 0.3 ct",Earrings,SUP02,21,1315.62,1560.0,active
+FJ0413,"Earrings 5.56g gold, 0.85 ct",Earrings,SUP03,21,4166.96,4952.0,active
+FJ0414,"Earrings 0.9g gold, 0.13 ct",Earrings,SUP01,21,659.4,772.0,active
+FJ0415,"Earrings 1.23g gold, 0.33 ct",Earrings,SUP02,21,1396.57,1604.0,active
+FJ0416,"Earrings 1.19g gold, 0.23 ct",Earrings,SUP03,21,1045.06,1232.0,active
+FJ0417,"Earrings 1.29g gold, 0.29 ct",Earrings,SUP01,21,1300.13,1484.0,active
+FJ0418,"Ring 6.72g gold, 1.23 ct",Ring,SUP02,21,5845.89,6712.0,active
+FJ0419,"Ring 2.7g gold, 0.37 ct",Ring,SUP03,21,1828.88,2248.0,active
+FJ0420,"Ring 3.32g gold, 0.35 ct",Ring,SUP01,21,1946.18,2388.0,active
+FJ0421,"Ring 2.78g gold, 0.89 ct",Ring,SUP02,21,1981.96,2350.0,active
+FJ0422,"Pendant 1.97g gold, 0.32 ct",Pendant,SUP03,21,1570.05,1820.0,active
+FJ0423,"Pendant 1.92g gold, 0.33 ct",Pendant,SUP01,21,1523.83,1840.0,active
+FJ0424,"Pendant 2.13g gold, 0.35 ct",Pendant,SUP02,21,1630.69,1984.0,active
+FJ0425,"Pendant 2.41g gold, 0.82 ct",Pendant,SUP03,21,3142.62,3772.0,active
+FJ0426,"Pendant 1.35g gold, 0.56 ct",Pendant,SUP01,21,2092.14,2476.0,active
+FJ0427,"Pendant 1.21g gold, 0.34 ct",Pendant,SUP02,21,1314.65,1636.0,active
+FJ0428,"Necklace 7.28g gold, 1.74 ct",Necklace,SUP03,21,7664.89,8740.0,active
+FJ0429,"Ring 4.47g gold, 0.55 ct",Ring,SUP01,21,2870.27,3500.0,active
+FJ0430,"Wedding ring 2.22g gold, 0.28 ct",Wedding ring,SUP02,21,1536.3,1760.0,active
+FJ0431,"Earrings 1.54g gold, 0.34 ct",Earrings,SUP03,21,1520.42,1748.0,active
+FJ0432,"Bangle 4.63g gold, 0.45 ct",Bangle,SUP01,21,2750.2,3196.0,active
+FJ0433,"Bracelet 2.34g gold, 0.22 ct",Bracelet,SUP02,21,1362.98,1588.0,active
+FJ0434,"Bracelet 2.24g gold, 0.21 ct",Bracelet,SUP03,21,1309.32,1516.0,active
+FJ0435,"Bracelet 2.02g gold, 0.47 ct",Bracelet,SUP01,21,1972.35,2380.0,active
+FJ0436,"Necklace 2.58g gold, 0.25 ct",Necklace,SUP02,21,1460.83,1776.0,active
+FJ0437,"Necklace 2.19g gold, 0.45 ct",Necklace,SUP03,21,1986.8,2364.0,active
+FJ0438,"Necklace 2.96g gold, 0.18 ct",Necklace,SUP01,21,1347.07,1652.0,active
+FJ0439,"Necklace 3.16g gold, 0.31 ct",Necklace,SUP02,21,1864.95,2188.0,active
+FJ0440,"Ring 3.4g gold, 0.26 ct",Ring,SUP03,21,1768.8,2092.0,active
+FJ0441,"Ring 2.39g gold, 0.29 ct",Ring,SUP01,21,1610.0,1856.0,active
+FJ0442,"Ring 4.42g gold, 0.34 ct",Ring,SUP02,21,2239.6,2728.0,active
+FJ0443,"Ring 4.55g gold, 0.46 ct",Ring,SUP03,21,2621.49,3204.0,active
+FJ0444,"Ring 1.91g gold, 0.12 ct",Ring,SUP01,21,899.77,1080.0,active
+FJ0445,"Ring 2.19g gold, 0.16 ct",Ring,SUP02,21,1140.04,1320.0,active
+FJ0446,"Ring 2.19g gold, 0.14 ct",Ring,SUP03,21,1083.23,1248.0,active
+FJ0447,"Ring 4.08g gold, 0.37 ct",Ring,SUP01,21,2265.05,2720.0,active
+FJ0448,"Ring 5.04g gold, 0.79 ct",Ring,SUP02,21,3868.72,4556.0,active
+FJ0449,"Ring 2.05g gold, 0.09 ct",Ring,SUP03,21,838.84,1020.0,active
+FJ0450,"Ring 5.37g gold, 0.41 ct",Ring,SUP01,21,2797.82,3228.0,active
+FJ0451,"Necklace 2.95g gold, 0.52 ct",Necklace,SUP02,21,2527.42,2876.0,active
+FJ0452,"Necklace 4.75g gold, 0.94 ct",Necklace,SUP03,21,4048.27,5000.0,active
+FJ0453,"Necklace 2.94g gold, 0.42 ct",Necklace,SUP01,21,2104.73,2476.0,active
+FJ0454,"Necklace 1.35g gold, 0.11 ct",Necklace,SUP02,21,690.87,856.0,active
+FJ0455,"Necklace 3.38g gold, 0.48 ct",Necklace,SUP03,21,2379.27,2876.0,active
+FJ0456,"Necklace 4.37g gold, 0.34 ct",Necklace,SUP01,21,2296.16,2710.0,active
+FJ0457,"Necklace 3.04g gold, 0.36 ct",Necklace,SUP02,21,2048.52,2328.0,active
+FJ0458,"Necklace 2.75g gold, 0.2 ct",Necklace,SUP03,21,1444.72,1692.0,active
+FJ0459,"Wedding ring 2.63g gold, 0.66 ct",Wedding ring,SUP01,21,2625.26,3268.0,active
+FJ0460,"Wedding ring 1.35g gold, 0.13 ct",Wedding ring,SUP02,21,783.77,928.0,active
+FJ0461,"Wedding ring 1.32g gold, 0.08 ct",Wedding ring,SUP03,21,598.95,736.0,active
+FJ0462,"Wedding ring 2.91g gold, 0.13 ct",Wedding ring,SUP01,21,1252.2,1456.0,active
+FJ0463,"Ring 1.98g gold, 0.05 ct",Ring,SUP02,21,701.18,852.0,active
+FJ0464,"Ring 3.07g gold, 0.22 ct",Ring,SUP03,21,1570.08,1836.0,active
+FJ0465,"Ring 3.09g gold, 0.39 ct",Ring,SUP01,21,2006.91,2452.0,active
+FJ0466,"Ring 1.73g gold, 0.16 ct",Ring,SUP02,21,938.37,1164.0,active
+FJ0467,"Necklace 16.13g gold, 1.63 ct",Necklace,SUP03,21,9618.85,11352.0,active
+FJ0468,"Ring 6.0g gold, 1.2 ct",Ring,SUP01,21,5116.27,6360.0,active
+FJ0469,"Ring 7.5g gold, 1.92 ct",Ring,SUP02,21,8194.46,9460.0,active
+FJ0470,"Necklace 11.29g gold, 7.45 ct",Necklace,SUP03,21,9205.19,10702.0,active
+FJ0471,"Earrings 1.21g gold, 0.17 ct",Earrings,SUP01,21,895.04,1024.0,active
+FJ0472,"Pendant 1.68g gold, 0.28 ct",Pendant,SUP02,21,1268.36,1544.0,active
+FJ0473,"Pendant 1.8g gold, 0.57 ct",Pendant,SUP03,21,2161.21,2664.0,active
+FJ0474,"Ring 7.0g gold, 0.13 ct",Ring,SUP01,21,2406.85,2848.0,active
+FJ0475,"Ring 4.11g gold, 0.21 ct",Ring,SUP02,21,1799.23,2156.0,active
+FJ0476,"Bangle 5.58g gold, 0.26 ct",Bangle,SUP03,21,2336.72,2832.0,active
+FJ0477,"Bangle 5.59g gold, 0.26 ct",Bangle,SUP01,21,2435.16,2836.0,active
+FJ0478,"Bangle 5.7g gold, 0.27 ct",Bangle,SUP02,21,2456.05,2908.0,active
+FJ0479,"Bangle 5.63g gold, 0.27 ct",Bangle,SUP03,21,2373.04,2885.0,active
+FJ0480,"Ring 3.19g gold, 0.19 ct",Ring,SUP01,21,1431.58,1768.0,active
+FJ0481,"Ring 3.43g gold, 0.19 ct",Ring,SUP02,21,1585.92,1848.0,active
+FJ0482,"Wedding ring 3.26g gold, 2.26 ct",Wedding ring,SUP03,21,10926.44,12960.0,active
+FJ0483,"Ring 9.86g gold, 0.66 ct",Ring,SUP01,21,5044.12,5860.0,active
+FJ0484,"Ring 5.13g gold, 0.42 ct",Ring,SUP02,21,2757.39,3340.0,active
+FJ0485,"Bangle 16.12g gold, 0.79 ct",Bangle,SUP03,21,7191.77,8668.0,active
+FJ0486,"Ring 6.74g gold, 0.72 ct",Ring,SUP01,21,4338.57,5028.0,active
+FJ0487,"Necklace 3.04g gold, 0.31 ct",Necklace,SUP02,21,1604.37,1828.0,active
+FJ0488,"Necklace 2.93g gold, 0.31 ct",Necklace,SUP03,21,1486.11,1792.0,active
+FJ0489,"Bracelet 4.3g gold, 2.15 ct",Bracelet,SUP01,21,1999.48,2402.0,active
+FJ0490,"Necklace 4.19g gold, 0.14 ct",Necklace,SUP02,21,2123.69,2530.0,active
+FJ0491,"Necklace 3.93g gold, 2.14 ct",Necklace,SUP03,21,1890.16,2240.0,active
+FJ0492,"Necklace 3.57g gold, 0.31 ct",Necklace,SUP01,21,1729.22,2008.0,active
+FJ0493,"Necklace 3.1g gold, 0.31 ct",Necklace,SUP02,21,1530.52,1848.0,active
+FJ0494,"Necklace 3.0g gold, 0.31 ct",Necklace,SUP03,21,1537.84,1816.0,active
+FJ0495,"Necklace 3.5g gold, 2.14 ct",Necklace,SUP01,21,1725.58,2092.0,active
+FJ0496,"Ring 7.32g gold, 1.74 ct",Ring,SUP02,21,9493.85,10996.0,active
+FJ0497,"Ring 5.16g gold, 1.15 ct",Ring,SUP03,21,6660.74,7930.0,active
+FJ0498,"Ring 5.12g gold, 1.1 ct",Ring,SUP01,21,6528.01,7540.0,active
+FJ0499,"Ring 3.08g gold, 0.43 ct",Ring,SUP02,21,2494.61,2996.0,active
+FJ0500,"Earrings 7.15g gold, 1.54 ct",Earrings,SUP03,21,8402.18,10200.0,active
+FJ0501,"Ring 6.4g gold, 1.52 ct",Ring,SUP01,21,7960.87,9620.0,active
+FJ0502,"Ring 2.66g gold, 0.55 ct",Ring,SUP02,21,3368.14,4076.0,active
+FJ0503,"Ring 5.94g gold, 1.28 ct",Ring,SUP03,21,7257.17,8875.0,active
+FJ0504,"Ring 7.76g gold, 1.23 ct",Ring,SUP01,21,7263.64,8620.0,active
+FJ0505,"Necklace 16.9g gold, 3.56 ct",Necklace,SUP02,21,17702.45,21250.0,active
+FJ0506,"Bangle 16.47g gold, 1.4 ct",Bangle,SUP03,21,9363.29,11100.0,active
+FJ0507,"Wedding ring 7.04g gold, 0.25 ct",Wedding ring,SUP01,21,2771.38,3300.0,active
+FJ0508,"Wedding ring 3.07g gold, 0.0 ct",Wedding ring,SUP02,21,1266.26,1490.0,active
+FJ0509,"Wedding ring 4.93g gold, 0.22 ct",Wedding ring,SUP03,21,2136.19,2470.0,active
+FJ0510,"Bangle 6.12g gold, 0.45 ct",Bangle,SUP01,21,3078.42,3700.0,active
+FJ0511,"Wedding ring 1.45g gold, 0.14 ct",Wedding ring,SUP02,21,850.99,996.0,active
+FJ0512,"Wedding ring 1.8g gold, 0.15 ct",Wedding ring,SUP03,21,947.47,1152.0,active
+FJ0513,"Bracelet 2.43g gold, 1.04 ct",Bracelet,SUP01,21,998.62,1168.0,active
+FJ0514,"Bracelet 2.35g gold, 1.14 ct",Bracelet,SUP02,21,975.81,1164.0,active
+FJ0515,"Pendant 2.2g gold, 0.47 ct",Pendant,SUP03,21,2139.22,2450.0,active
+FJ0516,"Wedding ring 4.01g gold, 1.3 ct",Wedding ring,SUP01,21,5901.2,6825.0,active
+FJ0517,"Earrings 5.26g gold, 0.84 ct",Earrings,SUP02,21,4153.34,4850.0,active
+FJ0518,"Ring 13.19g gold, 3.0 ct",Ring,SUP03,21,13309.31,15900.0,active
+FJ0519,"Pendant 4.5g gold, 1.82 ct",Pendant,SUP01,21,8310.16,9850.0,active
+FJ0520,"Wedding ring 4.9g gold, 0.1 ct",Wedding ring,SUP02,21,1810.15,2100.0,active
+FJ0521,"Necklace 5.14g gold, 0.47 ct",Necklace,SUP03,21,2843.13,3440.0,active
+FJ0522,"Bracelet 10.65g gold, 5.21 ct",Bracelet,SUP01,21,20658.36,24460.0,active
+FJ0523,"Necklace 1.3g gold, 0.0 ct",Necklace,SUP02,21,389.05,470.0,active
+FJ0524,"Necklace 25.27g gold, 3.02 ct",Necklace,SUP03,21,11247.42,13120.0,active
+FJ0525,"Necklace 4.44g gold, 0.4 ct",Necklace,SUP01,21,2360.19,2936.0,active
+FJ0526,"Ring 1.6g gold, 0.51 ct",Ring,SUP02,21,1153.79,1324.0,active
+FJ0527,"Ring 1.69g gold, 0.18 ct",Ring,SUP03,21,1169.16,1426.0,active
+FJ0528,,Ring,SUP01,21,,,active
+FJ0530,,Ring,SUP03,21,,,active
+FJ0529,"Ring 1.61g gold, 0.18 ct",Ring,SUP02,21,1108.09,1332.0,active
+FJ0532,,Ring,SUP02,21,,,active
+FJ0534,,Ring,SUP01,21,,,active
+FJ0531,"Ring 1.71g gold, 0.18 ct",Ring,SUP01,21,1130.04,1356.0,active
+FJ0536,,,SUP03,21,,,active
+FJ0538,,,SUP02,21,,,active
+FJ0533,"Ring 1.69g gold, 0.18 ct",Ring,SUP03,21,1164.29,1403.0,active
+FJ0540,,,SUP01,21,,,active
+FJ0535,"Ring 3.97g gold, 0.0 ct",Ring,SUP02,21,4270.78,5050.0,active
+FJ0537,"Wedding ring 4.25g gold, 1.44 ct",Wedding ring,SUP01,21,6407.84,7780.0,active
+FJ0539,"Wedding ring 4.9g gold, 0.68 ct",Wedding ring,SUP03,21,3502.78,4112.0,active
+FJ0541,"Wedding ring 2.17g gold, 0.47 ct",Wedding ring,SUP02,21,2032.91,2432.0,active
+FJ0542,"Ring 17.44g gold, 2.07 ct",Ring,SUP03,21,10912.61,13392.0,active
+FJ0543,"Wedding ring 13.85g gold, 1.51 ct",Wedding ring,SUP01,21,8913.06,10144.0,active
+FJ0544,"Ring 20.17g gold, 5.04 ct",Ring,SUP02,21,23114.58,26720.0,active
+FJ0545,"Ring 3.15g gold, 0.23 ct",Ring,SUP03,21,1651.04,1900.0,active
+FJ0546,"Ring 4.0g gold, 0.51 ct",Ring,SUP01,21,2755.74,3196.0,active
+FJ0547,"Ring 3.29g gold, 0.31 ct",Ring,SUP02,21,1931.2,2236.0,active
+FJ0548,"Wedding ring 2.03g gold, 0.15 ct",Wedding ring,SUP03,21,990.39,1230.0,active
+FJ0549,"Necklace 11.8g gold, 1.05 ct",Necklace,SUP01,21,6796.01,7792.0,active
+FJ0550,"Necklace 4.17g gold, 0.37 ct",Necklace,SUP02,21,2216.29,2752.0,active
+FJ0551,"Earrings 10.89g gold, 7.19 ct",Earrings,SUP03,21,15961.48,18160.0,active
+FJ0552,"Wedding ring 4.62g gold, 3.01 ct",Wedding ring,SUP01,21,13351.78,16625.0,active
+FJ0553,"Ring 4.63g gold, 1.02 ct",Ring,SUP02,21,4411.1,5246.0,active
+FJ0554,"Wedding ring 1.99g gold, 0.3 ct",Wedding ring,SUP03,21,1422.21,1756.0,active
+FJ0555,"Bracelet 5.1g gold, 0.15 ct",Bracelet,SUP01,21,1887.67,2272.0,active
+FJ0556,"Wedding ring 2.81g gold, 0.32 ct",Wedding ring,SUP02,21,1783.71,2110.0,active
+FJ0557,"Wedding ring 1.17g gold, 0.09 ct",Wedding ring,SUP03,21,612.15,722.0,active
+FJ0558,"Necklace 10.4g gold, 1.03 ct",Necklace,SUP01,21,5928.36,7244.0,active
+FJ0559,"Necklace 33.04g gold, 7.15 ct",Necklace,SUP02,21,30788.24,38180.0,active

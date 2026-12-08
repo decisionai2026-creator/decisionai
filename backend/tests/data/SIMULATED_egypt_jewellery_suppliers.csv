@@ -1,0 +1,4 @@
+supplier_id,supplier_name,city,supplier_type,lead_time_days,order_day
+SUP01,Sagha Gold Workshop,Cairo,Local manufacturer,14,Saturday
+SUP02,Nile Diamond Setting,Cairo,Local manufacturer,21,Sunday
+SUP03,Delta Jewellery Factory,Alexandria,Local manufacturer,28,Monday
