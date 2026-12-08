@@ -14,7 +14,8 @@ def test_jewel(order):
     from app.main import app
     import uuid
     with TestClient(app) as c:
-        r = c.post("/api/auth/signup", json={"name": "Omar Nabil", "store_name": "J", "email": f"j{uuid.uuid4().hex[:8]}@example.com", "password": "FirstPass123"})
+        r = c.post("/api/auth/signup", json={"name": "Omar Nabil", "store_name": "Jewel Test Store", "email": f"j{uuid.uuid4().hex[:8]}@example.com", "password": "FirstPass123"})
+        assert r.status_code == 201, r.text
         h = {"Authorization": f"Bearer {r.json()['token']}"}
         for f in order:
             r = c.post("/api/uploads", files={"file": (f, (D / f).read_bytes())}, headers=h)
