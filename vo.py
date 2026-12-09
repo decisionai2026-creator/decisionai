@@ -4,11 +4,13 @@ def req(url, data=None):
     r = urllib.request.Request(url, data=json.dumps(data).encode() if data else None,
         headers={'xi-api-key': K, 'Content-Type': 'application/json'}, method='POST' if data else 'GET')
     return urllib.request.urlopen(r, timeout=120).read()
-voices = json.loads(req('https://api.elevenlabs.io/v1/voices'))['voices']
 os.makedirs('out', exist_ok=True)
-json.dump([{'id': v['voice_id'], 'name': v['name'], 'labels': v.get('labels')} for v in voices], open('out/voices.json', 'w'), ensure_ascii=False, indent=1)
-pick = [v for v in voices if 'haytham' in v['name'].lower()] or [v for v in voices if (v.get('labels') or {}).get('accent', '').lower().find('egypt') >= 0]
-pick = pick[:2]
+pick = [{'voice_id': 'pNInz6obpgDQGcFmaJgB', 'name': 'Adam'}, {'voice_id': 'nPczCjzI2devNBz1zQrb', 'name': 'Brian'}]
+try:
+    vs = json.loads(req('https://api.elevenlabs.io/v1/voices'))['voices']
+    pick = [v for v in vs if 'haytham' in v['name'].lower()][:1] + pick
+except Exception as e:
+    print('voices list not allowed', e)
 lines = {'worried': 'يا ترى أطلب إيه المرّة دي؟ العيد أرّب، والرفوف فاضية!',
          'happy': 'أخيراً… عرفت أطلب إيه، وإمتى بالظبط!'}
 for v in pick:
