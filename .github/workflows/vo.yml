@@ -1,0 +1,19 @@
+name: Video voice-over
+on:
+  push:
+    branches: [video-voice]
+    paths: [vo.py]
+permissions:
+  contents: write
+jobs:
+  vo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python vo.py
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      - run: |
+          git config user.name "Decisionai"
+          git config user.email "decisionai2026-creator@users.noreply.github.com"
+          git add out && git commit -m "Voice-over lines" && git push
