@@ -1,0 +1,21 @@
+# Temporary: face landmarks for the presentation video. Delete this branch afterwards.
+name: Face landmarks
+on:
+  push:
+    branches: [face-landmarks]
+    paths: ['lm/landmarks.py']
+permissions: { contents: write }
+jobs:
+  lm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: pip install mediapipe==0.10.21 numpy
+      - run: curl -sSfL -o lm/face_landmarker.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+      - run: python lm/landmarks.py
+      - run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -f lm/landmarks.json && git commit -m "Face landmarks" && git push origin HEAD:face-landmarks
