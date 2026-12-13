@@ -1,0 +1,58 @@
+http://localhost:5173/#/settings
+Decisionai
+From data to decisions
+Overview
+Sales
+Reports
+What if
+Money leaks
+Forecasts
+Inventory actions
+Customers
+Credit book
+AI assistant
+Upload data
+Notifications
+8
+Settings
+Admin
+Nile Home Store
+ME
+Mohamed Elgebaly
+owner · Profile
+?
+Guide
+Log out
+Settings
+
+Store, language, appearance and notifications
+
+Save changes
+Store
+Store name
+Business type
+City
+Phone
+Currency
+Week ends on
+Thursday
+Friday
+Saturday
+Sunday
+Plan: Pro
+Plan and billing
+Language and appearance
+Language
+English
+العربية
+Dark mode
+Notifications
+Urgent restock alerts
+Weekly purchase plan
+High-value customer alerts
+Season reminders (Ramadan, Eid, school)
+Send alerts by
+Email
+Not set up on the server yet: alerts stay in Notifications.
+WhatsApp
+Add your mobile number in Profile
