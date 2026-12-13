@@ -1,45 +1,133 @@
-"""Records a walkthrough of the running app for the presentation video: screenshots at ~10 fps with a visible cursor,
-plus a log of when each step starts (used for the captions)."""
-import asyncio, json, time, os
+"""Records a smooth walkthrough of the app for the presentation video.
+Frames come from Chrome's screencast (every repaint, with its time), the cursor moves with easing and pages scroll
+smoothly. log.json lists chapter starts and 'focus' boxes (parts of the screen the video zooms into)."""
+import asyncio, base64, json, math, os, time
 from playwright.async_api import async_playwright
 
 BASE = 'http://localhost:5173/#'
 FILE = os.path.abspath('data/messy_test_files/pos_sales_report_sep-nov-2025.xlsx')
 os.makedirs('demo_rec/frames', exist_ok=True)
-T0 = time.time(); times = []; events = []
+T0 = time.time(); frames = []; events = []
+CURSOR = open('demo_rec/cursor.js').read()
 
-CURSOR = """
-window.addEventListener('DOMContentLoaded', () => {
-  const c = document.createElement('div'); c.id = '__cur';
-  c.style.cssText = 'position:fixed;left:-50px;top:-50px;width:22px;height:22px;z-index:2147483647;pointer-events:none;'
-    + 'background:url("data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2222%22 height=%2222%22><path d=%22M2 2 L2 18 L6.5 13.5 L9.5 20 L12 19 L9 12.5 L15 12.5 Z%22 fill=%22white%22 stroke=%22black%22 stroke-width=%221.5%22/></svg>") no-repeat;';
-  document.body.appendChild(c);
-  document.addEventListener('mousemove', e => { c.style.left = e.clientX - 2 + 'px'; c.style.top = e.clientY - 2 + 'px'; }, true);
-  document.addEventListener('mousedown', e => {
-    const r = document.createElement('div');
-    r.style.cssText = `position:fixed;left:${e.clientX-18}px;top:${e.clientY-18}px;width:36px;height:36px;border-radius:50%;`
-      + 'border:3px solid rgba(240,163,58,.95);z-index:2147483646;pointer-events:none;transition:all .45s ease-out;';
-    document.body.appendChild(r);
-    requestAnimationFrame(() => { r.style.transform = 'scale(1.8)'; r.style.opacity = '0'; });
-    setTimeout(() => r.remove(), 600);
-  }, true);
-});
-"""
+def mark(name, **kw):
+    e = {'name': name, 't': round(time.time() - T0, 3), **kw}; events.append(e); print('MARK', e, flush=True)
 
-PAGE = None
-def mark(name):
-    events.append({'name': name, 't': round(time.time() - T0, 2)}); print('MARK', name, events[-1]['t'], PAGE.url if PAGE else '', flush=True)
+class Rec:
+    def __init__(s, page): s.page = page; s.x, s.y = 760, 430
+    async def wait(s, sec): await s.page.wait_for_timeout(int(sec * 1000))
+    async def move(s, x, y, dur=None):
+        d = math.hypot(x - s.x, y - s.y); dur = dur or min(1.1, 0.35 + d / 1400)
+        n = max(2, int(dur * 60)); x0, y0 = s.x, s.y
+        for i in range(1, n + 1):
+            k = i / n; k = k * k * (3 - 2 * k)
+            await s.page.mouse.move(x0 + (x - x0) * k, y0 + (y - y0) * k); await s.page.wait_for_timeout(16)
+        s.x, s.y = x, y
+    async def click(s, loc, pause=0.35):
+        loc = s.page.locator(loc).first if isinstance(loc, str) else loc
+        bb = await loc.bounding_box()
+        if bb is None or bb['y'] < 0 or bb['y'] + bb['height'] > 864:
+            await s.scroll_to(loc, top=300); bb = await loc.bounding_box()
+        await s.move(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2); await s.wait(pause)
+        await s.page.mouse.down(); await s.page.wait_for_timeout(70); await s.page.mouse.up()
+    async def scroll_y(s, y, dur=1.4):
+        await s.page.evaluate("""([y, dur]) => new Promise(res => {
+            const el = document.scrollingElement, y0 = el.scrollTop, y1 = Math.max(0, Math.min(y, el.scrollHeight - innerHeight));
+            const t0 = performance.now();
+            const step = now => { let k = Math.min(1, (now - t0) / dur); k = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+              el.scrollTop = y0 + (y1 - y0) * k; k < 1 ? requestAnimationFrame(step) : res(); };
+            requestAnimationFrame(step); })""", [y, dur * 1000])
+    async def scroll_to(s, loc, top=110, dur=1.4):
+        loc = s.page.locator(loc).first if isinstance(loc, str) else loc
+        y = await loc.evaluate("(e, top) => e.getBoundingClientRect().top + document.scrollingElement.scrollTop - top", top)
+        await s.scroll_y(y, dur)
+    async def focus(s, name, loc, hold, scroll=True, top=110):
+        loc = s.page.locator(loc).first if isinstance(loc, str) else loc
+        if scroll: await s.scroll_to(loc, top); await s.wait(0.3)
+        bb = await loc.bounding_box()
+        mark('focus', id=name, box=[bb['x'], bb['y'], bb['width'], bb['height']], hold=hold)
+        await s.wait(hold)
+    async def nav(s, path):
+        await s.click(f'nav.sidebar a[href="#/{path}"]'); await s.page.wait_for_load_state('networkidle'); await s.wait(1.6)
+        await s.page.evaluate("document.scrollingElement.scrollTop = 0")
+    async def type(s, loc, text, delay=55):
+        await s.click(loc); await s.page.locator(loc).first.press_sequentially(text, delay=delay)
 
-async def capture(page, stop):
-    i = 0
-    while not stop.is_set():
-        t = time.time() - T0
-        try:
-            await page.screenshot(path=f'demo_rec/frames/{i:05d}.jpg', type='jpeg', quality=88, timeout=5000)
-            times.append(round(t, 3)); i += 1
-        except Exception:
-            pass
-        await asyncio.sleep(max(0.0, 0.1 - (time.time() - T0 - t)))
+def card_of(page, text):
+    return page.get_by_text(text, exact=True).first.locator('xpath=ancestor-or-self::*[contains(concat(" ",normalize-space(@class)," ")," card ")][1]')
+
+async def walk(page, r):
+    mark('chap', id='login'); await r.wait(3.5)
+    await r.scroll_y(650, 2.2); await r.wait(2.5); await r.scroll_y(0, 1.6); await r.wait(0.6)
+    await r.click('a[href="#/login"]'); await r.wait(1.5)
+    await r.type('#email', 'owner@decisionai.app'); await r.wait(0.3)
+    await r.type('#password', os.environ.get('DEMO_PASSWORD', 'Decisionai2026!')); await r.wait(0.5)
+    await r.click('button[type=submit]')
+    try:
+        skip = page.get_by_role('button', name='Skip', exact=True); await skip.wait_for(timeout=20000)
+        await r.wait(3.5); await r.click(skip); await r.wait(0.8)
+    except Exception as e: print('no popup', e)
+
+    mark('chap', id='overview'); await page.wait_for_load_state('networkidle'); await r.wait(2.5)
+    await r.focus('health', card_of(page, 'Business health score'), 6.5, top=40)
+    await r.focus('actions', page.locator('.action-card').first.locator('xpath=..'), 5.0, top=60)
+    await r.focus('chart', card_of(page, 'Units sold per week and forecast'), 4.5, top=60)
+    await r.scroll_y(0, 1.4); await r.wait(0.8)
+
+    mark('chap', id='upload'); await r.nav('upload'); await r.wait(1.5)
+    await r.move(1000, 260); await r.wait(0.4)
+    await page.locator('input[type=file]').first.set_input_files(FILE, timeout=15000)
+    await r.focus('pipeline', page.locator('.drop').first, 4.0, scroll=False)
+    try:
+        await page.get_by_text('What we fixed', exact=False).first.wait_for(timeout=90000)
+    except Exception as e: print('upload wait', e)
+    await r.wait(1.5)
+    res = page.get_by_text('pos_sales_report_sep-nov-2025.xlsx', exact=True).first.locator('xpath=ancestor::*[contains(@class,"card")][1]')
+    await r.focus('result', res, 5.5, top=90)
+    try:
+        await r.click(page.get_by_text('What we fixed', exact=False).first); await r.wait(1.0)
+        await r.focus('fixes', res, 5.5, top=90)
+    except Exception as e: print('fixes', e)
+
+    mark('chap', id='forecasts'); await r.nav('forecasts')
+    await r.focus('fc_chart', card_of(page, 'Units sold per week: actual and forecast'), 5.5, top=60)
+    await r.focus('fc_cat', card_of(page, 'By category'), 5.0, top=60)
+    await r.focus('fc_seasons', card_of(page, 'Coming seasons'), 4.5, scroll=False)
+    await r.scroll_y(0, 1.2)
+
+    mark('chap', id='inventory'); await r.nav('inventory')
+    await r.focus('inv_table', page.locator('main .table-wrap').first, 6.0, top=60)
+    try: await r.focus('inv_plan', card_of(page, 'Purchase plan by supplier'), 5.0, top=60)
+    except Exception as e: print('plan', e)
+    await r.scroll_y(0, 1.2)
+
+    mark('chap', id='customers'); await r.nav('customers')
+    await r.focus('cu_seg', page.locator('main .grid-5').first, 6.0, scroll=False)
+    try: await r.focus('cu_contact', card_of(page, 'Contact this week'), 5.0, top=60)
+    except Exception as e: print('contact', e)
+    await r.scroll_y(0, 1.2)
+
+    mark('chap', id='leaks'); await r.nav('leaks')
+    lk = page.locator('main section.card')
+    await r.focus('lk_1', lk.nth(0), 6.0, top=60)
+    try: await r.focus('lk_2', lk.nth(1), 4.5, top=60)
+    except Exception as e: print('leak2', e)
+    await r.scroll_y(0, 1.2)
+
+    mark('chap', id='assistant'); await r.nav('assistant')
+    await r.type('main input.input', 'What should I restock before Eid?'); await r.wait(0.4)
+    await page.keyboard.press('Enter'); await page.locator('.msg-ai').first.wait_for(timeout=60000); await r.wait(1.5)
+    await r.focus('answer', page.locator('.msg-ai').last, 6.5, scroll=False)
+
+    mark('chap', id='arabic'); await r.nav('settings')
+    await r.focus('lang', page.locator('.tabs').first, 1.8, scroll=False)
+    await r.click(page.get_by_role('button', name='العربية', exact=True)); await r.wait(2.5)
+    await r.nav('overview'); await r.wait(1.5); await r.scroll_y(700, 2.0); await r.wait(2.5); await r.scroll_y(0, 1.4); await r.wait(0.5)
+    await r.nav('assistant')
+    await r.type('main input.input', 'إيه المنتجات اللي لازم أطلبها قبل العيد؟', 60); await r.wait(0.4)
+    await page.keyboard.press('Enter'); await r.wait(4.0)
+    await r.focus('answer_ar', page.locator('.msg-ai').last, 6.0, scroll=False)
+    mark('end'); await r.wait(1.0)
 
 async def main():
     async with async_playwright() as p:
@@ -47,84 +135,35 @@ async def main():
         ctx = await b.new_context(viewport={'width': 1536, 'height': 864}, device_scale_factor=1.25, locale='en-US')
         await ctx.add_init_script(CURSOR)
         page = await ctx.new_page()
-        global PAGE; PAGE = page
-        page.on('console', lambda m: print('CONSOLE', m.type, m.text[:200]) if m.type in ('error','warning') else None)
-        stop = asyncio.Event()
-        await page.goto(BASE + '/welcome'); await page.wait_for_load_state('networkidle')
-        await page.mouse.move(760, 430)
-        cap = asyncio.create_task(capture(page, stop))
-
-        async def go(locator, pause=0.6):
-            el = page.locator(locator).first if isinstance(locator, str) else locator
-            await el.scroll_into_view_if_needed()
-            bb = await el.bounding_box()
-            await page.mouse.move(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2, steps=28)
-            await page.wait_for_timeout(int(pause * 1000)); await page.mouse.down(); await page.mouse.up()
-        async def wheel(total, steps=14, wait=1.2):
-            for _ in range(steps):
-                await page.mouse.wheel(0, total / steps); await page.wait_for_timeout(55)
-            await page.wait_for_timeout(int(wait * 1000))
-        async def nav(path, name):
-            await go(f'nav.sidebar a[href="#/{path}"]'); mark(name)
-            await page.wait_for_load_state('networkidle'); await page.wait_for_timeout(2500)
-
+        await page.goto(BASE + '/welcome'); await page.wait_for_load_state('networkidle'); await page.wait_for_timeout(800)
+        cdp = await ctx.new_cdp_session(page)
+        async def on_frame(ev):
+            i = len(frames)
+            with open(f'demo_rec/frames/{i:05d}.jpg', 'wb') as f: f.write(base64.b64decode(ev['data']))
+            frames.append(round(ev['metadata']['timestamp'] - T0, 4))
+            try: await cdp.send('Page.screencastFrameAck', {'sessionId': ev['sessionId']})
+            except Exception: pass
+        cdp.on('Page.screencastFrame', lambda ev: asyncio.ensure_future(on_frame(ev)))
+        await cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 92, 'maxWidth': 1920, 'maxHeight': 1080, 'everyNthFrame': 1})
+        await page.mouse.move(760, 430); r = Rec(page)
         try:
-          await walk(page, go, wheel, nav)
-        except Exception as e:
-          import traceback; traceback.print_exc()
-          await page.screenshot(path='demo_rec/fail.png')
-          open('demo_rec/fail.txt','w').write(page.url + '\n' + (await page.inner_text('body'))[:3000])
-        mark('end'); await page.wait_for_timeout(1500)
-        stop.set(); await cap
+            await walk(page, r)
+        except Exception:
+            import traceback; traceback.print_exc()
+            await page.screenshot(path='demo_rec/fail.png')
+            open('demo_rec/fail.txt', 'w').write(page.url + '\n' + (await page.inner_text('body'))[:3000])
+            mark('end')
+        await page.wait_for_timeout(500)
+        await cdp.send('Page.stopScreencast'); await page.wait_for_timeout(500)
         await b.close()
-    save()
-
-async def walk(page, go, wheel, nav):
-        mark('welcome'); await page.wait_for_timeout(3500); await wheel(700, wait=2.0); await wheel(-700, wait=1.0)
-        await go('a[href="#/login"]'); mark('login'); await page.wait_for_timeout(1200)
-        await go('#email'); await page.locator('#email').press_sequentially('owner@decisionai.app', delay=45)
-        await go('#password'); await page.locator('#password').press_sequentially(os.environ.get('DEMO_PASSWORD', 'Decisionai2026!'), delay=45)
-        await go('button[type=submit]'); 
-        try:
-            skip = page.get_by_role('button', name='Skip', exact=True)
-            await skip.wait_for(timeout=20000); mark('popup')
-            await page.wait_for_timeout(3000); await go(skip); await page.wait_for_timeout(800)
-        except Exception as e:
-            print('no popup', e)
-        mark('overview'); await page.wait_for_load_state('networkidle'); await page.wait_for_timeout(3500)
-        await wheel(900, wait=2.5); await wheel(900, wait=2.5); await wheel(-1800, steps=18, wait=1.0)
-
-        await nav('upload', 'upload')
-        await page.locator('input[type=file]').first.set_input_files(FILE, timeout=15000); mark('upload_file')
-        try:
-            await page.wait_for_function("() => /rows|clean|saved|analys|تنظيف/i.test(document.querySelector('main')?.innerText || '')", timeout=90000)
-        except Exception as e:
-            print('upload wait', e)
-        await page.wait_for_timeout(4000); mark('upload_done'); await wheel(700, wait=3.0); await wheel(-700, wait=1.0)
-
-        await nav('forecasts', 'forecasts'); await page.wait_for_timeout(2000); await wheel(800, wait=2.5); await wheel(-800, wait=0.8)
-        await nav('inventory', 'inventory'); await page.wait_for_timeout(1500); await wheel(800, wait=2.5); await wheel(-800, wait=0.8)
-        await nav('customers', 'customers'); await page.wait_for_timeout(1500); await wheel(800, wait=2.5); await wheel(-800, wait=0.8)
-        await nav('leaks', 'leaks'); await page.wait_for_timeout(1500); await wheel(700, wait=2.0); await wheel(-700, wait=0.8)
-
-        await nav('assistant', 'assistant')
-        box = 'main input.input'
-        await go(box); await page.locator(box).first.press_sequentially('What should I restock before Eid?', delay=40)
-        await page.keyboard.press('Enter'); mark('assistant_ask'); await page.wait_for_timeout(9000)
-
-        await nav('settings', 'settings')
-        await go(page.get_by_role('button', name='العربية', exact=True)); mark('arabic'); await page.wait_for_timeout(2500)
-        await nav('overview', 'overview_ar'); await page.wait_for_timeout(1500); await wheel(900, wait=2.5); await wheel(-900, wait=0.8)
-        await nav('assistant', 'assistant_ar')
-        await go(box); await page.locator(box).first.press_sequentially('إيه المنتجات اللي لازم أطلبها قبل العيد؟', delay=45)
-        await page.keyboard.press('Enter'); mark('assistant_ar_ask'); await page.wait_for_timeout(9000)
-
-def save():
-    json.dump({'events': events, 'times': times}, open('demo_rec/log.json', 'w'), indent=1)
+    json.dump({'events': events, 'frames': frames}, open('demo_rec/log.json', 'w'))
+    # constant 30 fps list: each output frame shows the latest screencast frame
+    order = sorted(range(len(frames)), key=lambda i: frames[i])
     with open('demo_rec/frames.txt', 'w') as f:
-        for i, t in enumerate(times):
-            d = (times[i + 1] - t) if i + 1 < len(times) else 0.1
-            f.write(f"file 'frames/{i:05d}.jpg'\nduration {d:.3f}\n")
-        f.write(f"file 'frames/{len(times)-1:05d}.jpg'\n")
+        for j, i in enumerate(order):
+            nxt = frames[order[j + 1]] if j + 1 < len(order) else frames[i] + 0.1
+            f.write(f"file 'frames/{i:05d}.jpg'\nduration {max(0.001, nxt - frames[i]):.4f}\n")
+        f.write(f"file 'frames/{order[-1]:05d}.jpg'\n")
+    print('frames', len(frames), 'first', frames[order[0]], 'last', frames[order[-1]])
 
 asyncio.run(main())

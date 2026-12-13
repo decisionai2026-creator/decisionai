@@ -3,7 +3,7 @@ name: Demo video recording
 on:
   push:
     branches: [demo-video]
-    paths: ['demo_rec/record.py']
+    paths: ['demo_rec/**']
 permissions: { contents: write }
 jobs:
   record:
@@ -36,7 +36,7 @@ jobs:
         if: always()
         run: |
           cd demo_rec
-          ffmpeg -y -loglevel error -f concat -safe 0 -i frames.txt -vf "fps=30,format=yuv420p" -c:v libx264 -crf 17 -preset medium demo_raw.mp4
+          ffmpeg -y -loglevel error -f concat -safe 0 -i frames.txt -vf "scale=1920:1080:flags=lanczos,fps=30,format=yuv420p" -c:v libx264 -crf 16 -preset medium demo_raw.mp4
           ls -la demo_raw.mp4
           cd ..
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
