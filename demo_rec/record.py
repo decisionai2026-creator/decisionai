@@ -113,7 +113,7 @@ async def walk(page, go, wheel, nav):
         await page.keyboard.press('Enter'); mark('assistant_ask'); await page.wait_for_timeout(9000)
 
         await nav('settings', 'settings')
-        await go(page.get_by_role('tab', name='العربية')); mark('arabic'); await page.wait_for_timeout(2500)
+        await go(page.get_by_role('button', name='العربية', exact=True)); mark('arabic'); await page.wait_for_timeout(2500)
         await nav('overview', 'overview_ar'); await page.wait_for_timeout(1500); await wheel(900, wait=2.5); await wheel(-900, wait=0.8)
         await nav('assistant', 'assistant_ar')
         await go(box); await page.locator(box).first.press_sequentially('إيه المنتجات اللي لازم أطلبها قبل العيد؟', delay=45)
