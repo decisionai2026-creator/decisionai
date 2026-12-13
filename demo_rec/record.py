@@ -86,14 +86,11 @@ async def walk(page, go, wheel, nav):
         await go('#password'); await page.locator('#password').press_sequentially(os.environ.get('DEMO_PASSWORD', 'Decisionai2026!'), delay=45)
         await go('button[type=submit]'); 
         try:
-            await page.locator('.guide-skip').first.wait_for(timeout=20000); mark('guide')
-            await page.wait_for_timeout(3500)
-            for _ in range(2):
-                nxt = page.get_by_role('button', name='Next')
-                if await nxt.count(): await go(nxt.first); await page.wait_for_timeout(3000)
-            await go('.guide-skip')
+            skip = page.get_by_role('button', name='Skip', exact=True)
+            await skip.wait_for(timeout=20000); mark('popup')
+            await page.wait_for_timeout(3000); await go(skip); await page.wait_for_timeout(800)
         except Exception as e:
-            print('no guide', e)
+            print('no popup', e)
         mark('overview'); await page.wait_for_load_state('networkidle'); await page.wait_for_timeout(3500)
         await wheel(900, wait=2.5); await wheel(900, wait=2.5); await wheel(-1800, steps=18, wait=1.0)
 
