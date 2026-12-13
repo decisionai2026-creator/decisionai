@@ -1,0 +1,45 @@
+# Temporary: records a walkthrough of the app for the presentation video. Delete this branch afterwards.
+name: Demo video recording
+on:
+  push:
+    branches: [demo-video]
+    paths: ['demo_rec/record.py']
+permissions: { contents: write }
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: backend/requirements.txt }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-noto-core fonts-noto-ui-core
+      - run: pip install -r backend/requirements.txt playwright && python -m playwright install --with-deps chromium
+      - name: Start the server with the demo store
+        working-directory: backend
+        env: { DATABASE_URL: "sqlite:///./decisionai.db" }
+        run: |
+          python scripts/seed.py
+          nohup uvicorn app.main:app --port 8000 > ../server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8000/api/health && break; sleep 3; done
+      - name: Start the website
+        working-directory: frontend
+        run: |
+          npm install
+          nohup npx vite --port 5173 > ../web.log 2>&1 &
+          for i in $(seq 1 40); do curl -sf http://localhost:5173 >/dev/null && break; sleep 2; done
+      - name: Record
+        run: python demo_rec/record.py
+      - name: Encode and save
+        run: |
+          cd demo_rec
+          ffmpeg -y -loglevel error -f concat -safe 0 -i frames.txt -vf "fps=30,format=yuv420p" -c:v libx264 -crf 17 -preset medium demo_raw.mp4
+          ls -la demo_raw.mp4
+          cd ..
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -f demo_rec/demo_raw.mp4 demo_rec/log.json
+          git commit -m "Demo recording" && git push origin HEAD:demo-video
+      - if: always()
+        run: tail -n 40 server.log web.log || true
