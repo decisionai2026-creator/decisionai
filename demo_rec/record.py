@@ -26,7 +26,9 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 """
 
-def mark(name): events.append({'name': name, 't': round(time.time() - T0, 2)}); print('MARK', name, events[-1]['t'], flush=True)
+PAGE = None
+def mark(name):
+    events.append({'name': name, 't': round(time.time() - T0, 2)}); print('MARK', name, events[-1]['t'], PAGE.url if PAGE else '', flush=True)
 
 async def capture(page, stop):
     i = 0
@@ -45,6 +47,8 @@ async def main():
         ctx = await b.new_context(viewport={'width': 1536, 'height': 864}, device_scale_factor=1.25, locale='en-US')
         await ctx.add_init_script(CURSOR)
         page = await ctx.new_page()
+        global PAGE; PAGE = page
+        page.on('console', lambda m: print('CONSOLE', m.type, m.text[:200]) if m.type in ('error','warning') else None)
         stop = asyncio.Event()
         await page.goto(BASE + '/welcome'); await page.wait_for_load_state('networkidle')
         await page.mouse.move(760, 430)
@@ -64,6 +68,18 @@ async def main():
             await go(f'nav.sidebar a[href="#/{path}"]'); mark(name)
             await page.wait_for_load_state('networkidle'); await page.wait_for_timeout(2500)
 
+        try:
+          await walk(page, go, wheel, nav)
+        except Exception as e:
+          import traceback; traceback.print_exc()
+          await page.screenshot(path='demo_rec/fail.png')
+          open('demo_rec/fail.txt','w').write(page.url + '\n' + (await page.inner_text('body'))[:3000])
+        mark('end'); await page.wait_for_timeout(1500)
+        stop.set(); await cap
+        await b.close()
+    save()
+
+async def walk(page, go, wheel, nav):
         mark('welcome'); await page.wait_for_timeout(3500); await wheel(700, wait=2.0); await wheel(-700, wait=1.0)
         await go('a[href="#/login"]'); mark('login'); await page.wait_for_timeout(1200)
         await go('#email'); await page.locator('#email').press_sequentially('owner@decisionai.app', delay=45)
@@ -82,7 +98,7 @@ async def main():
         await wheel(900, wait=2.5); await wheel(900, wait=2.5); await wheel(-1800, steps=18, wait=1.0)
 
         await nav('upload', 'upload')
-        await page.locator('input[type=file]:not([capture])').first.set_input_files(FILE); mark('upload_file')
+        await page.locator('input[type=file]').first.set_input_files(FILE, timeout=15000); mark('upload_file')
         try:
             await page.wait_for_function("() => /rows|clean|saved|analys|تنظيف/i.test(document.querySelector('main')?.innerText || '')", timeout=90000)
         except Exception as e:
@@ -105,9 +121,8 @@ async def main():
         await nav('assistant', 'assistant_ar')
         await go(box); await page.locator(box).first.press_sequentially('إيه المنتجات اللي لازم أطلبها قبل العيد؟', delay=45)
         await page.keyboard.press('Enter'); mark('assistant_ar_ask'); await page.wait_for_timeout(9000)
-        mark('end'); await page.wait_for_timeout(1500)
-        stop.set(); await cap
-        await b.close()
+
+def save():
     json.dump({'events': events, 'times': times}, open('demo_rec/log.json', 'w'), indent=1)
     with open('demo_rec/frames.txt', 'w') as f:
         for i, t in enumerate(times):
