@@ -109,6 +109,29 @@ class CalendarSync(Base):
     error: Mapped[str] = mapped_column(Text, default="")
 
 
+class MarketValue(Base):
+    """The latest value of one economic indicator: dollar, gold, EGX 30 (fetched live), fuel, inflation and
+    interest rates (entered by an admin when they are announced). See services/market_data.py."""
+    __tablename__ = "market_values"
+    key: Mapped[str] = mapped_column(String(30), primary_key=True)
+    value: Mapped[float] = mapped_column(Float)
+    as_of: Mapped[date] = mapped_column(Date)
+    source: Mapped[str] = mapped_column(String(10))          # live | auto (AI read the announcement) | admin | default
+    note: Mapped[str] = mapped_column(String(300), default="")  # where it came from (a link for auto values)
+    updated_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+class MarketPoint(Base):
+    """One value per indicator per day, kept for the change over the last month."""
+    __tablename__ = "market_points"
+    __table_args__ = (Index("ix_market_point_key_day", "key", "day", unique=True),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(String(30))
+    day: Mapped[date] = mapped_column(Date)
+    value: Mapped[float] = mapped_column(Float)
+
+
 class ColumnMapping(Base):
     """A file layout the user matched once ("match your columns"); reused for the next file with the same headers."""
     __tablename__ = "column_mappings"

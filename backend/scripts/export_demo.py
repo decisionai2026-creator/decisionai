@@ -302,6 +302,8 @@ def main() -> None:
     save("uploads", {"uploads": [{"id": 1, "file_name": "sales_transactions.csv", "kind": "sales", "detected_format": "standard",
                                   "status": "analysed", "lines": len(sales), "net_sales_egp": float((sales.quantity * sales.unit_price_egp).sum()) if "unit_price_egp" in sales else 0,
                                   "error": "", "created_at": today, "report": {}}], "analysis_status": "done"})
+    from app.services.market_data import demo_payload
+    save("market", demo_payload())
     print(f"Demo data written to {OUT} ({sum(1 for _ in OUT.rglob('*.json'))} files)")
     # Results summary (also used for the Chapter 7 test results)
     print("RESULTS models", json.dumps(clean(fc.models)))

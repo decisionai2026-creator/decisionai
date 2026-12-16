@@ -22,6 +22,15 @@ class Settings:
     calendar_ics_url: str = os.getenv("CALENDAR_ICS_URL",
                                       "https://calendar.google.com/calendar/ical/en.eg%23holiday%40group.v.calendar.google.com/public/basic.ics")
     calendar_sync_hours: int = int(os.getenv("CALENDAR_SYNC_HOURS", "24"))
+    # Live market data: the dollar, gold and EGX 30 are fetched every MARKET_SYNC_MINUTES (0 = off).
+    market_sync_minutes: int = int(os.getenv("MARKET_SYNC_MINUTES", "15"))
+    market_fx_url: str = os.getenv("MARKET_FX_URL", "https://query1.finance.yahoo.com/v8/finance/chart/EGP%3DX?range=5d&interval=1d")
+    market_fx_backup_url: str = os.getenv("MARKET_FX_BACKUP_URL", "https://open.er-api.com/v6/latest/USD")
+    market_gold_url: str = os.getenv("MARKET_GOLD_URL", "https://xaus.com/api/v1/spot")
+    market_egx_url: str = os.getenv("MARKET_EGX_URL", "https://query1.finance.yahoo.com/v8/finance/chart/%5ECASE30?range=5d&interval=1d")
+    # Fuel prices, inflation and Central Bank rates have no data feed: every MARKET_CHECK_HOURS the AI (needs
+    # ANTHROPIC_API_KEY and web search enabled for the key) reads the latest official announcements. 0 = off.
+    market_check_hours: int = int(os.getenv("MARKET_CHECK_HOURS", "24"))
     run_backtest: bool = os.getenv("RUN_BACKTEST", "1") == "1"
     # Address of the website, used in links inside emails (password reset, alerts)
     app_url: str = os.getenv("APP_URL", "http://localhost:8080").rstrip("/")
