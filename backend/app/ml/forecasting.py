@@ -1,9 +1,9 @@
 """Weekly demand forecasting (from Notebook 2).
 
-Levels and models (chosen in the notebook by test-set WAPE):
-  * categories     -> Prophet with Egyptian calendar regressors (fallback: ridge regression on the same features)
-  * store total    -> XGBoost, settings chosen on the last 13 training weeks (fallback: sklearn gradient boosting)
-  * top products   -> XGBoost pooled across products
+Levels: categories, store total and the top products. For each level the model is chosen automatically per shop
+(ml/model_select.py): Prophet variants, pooled XGBoost settings, same-week-last-year, bottom-up sums, category shares
+and averages of the best are scored on rolling back-tests inside the training data, and the best is refitted.
+The notebook's original choices (Prophet for categories, tuned XGBoost for totals and products) are among them.
 Every run also back-tests on the last 13 known weeks and compares with an 8-week moving average, so the
 Admin screen can show whether the models beat the baseline on the store's own data.
 """
@@ -53,6 +53,7 @@ class ForecastResult:
     history_categories: pd.DataFrame
     models: dict = field(default_factory=dict)
     backtest: list = field(default_factory=list)
+    selection: dict = field(default_factory=dict)
 
     def long_table(self) -> pd.DataFrame:
         rows = []
@@ -174,6 +175,72 @@ def _xgb_tuned(y_train, horizon, feats, cat_of):
     return _xgb(y_train, horizon, feats, cat_of, XGB_CONFIGS[min(scores, key=scores.get)])
 
 
+# ------------------------------------------------------------------------------------------------ automatic selection
+def auto_forecast(y_cat: pd.DataFrame, y_prod: pd.DataFrame, prod_cat: dict, horizon, feats, cat_of) -> dict:
+    """Score every candidate on inner rolling back-tests (training data only), keep the best per level, refit, forecast."""
+    from . import model_select as ms
+    cands = ms.candidates(feats, cat_of)
+    ends = ms.folds(len(y_cat))
+    y_tot = y_cat.sum(axis=1).to_frame("Store total")
+    out: dict = {"selection": {}}
+    if not ends:                                     # too little history to compare models: the previous defaults
+        fc_cat, out["Categories"] = _prophet_or_ridge(y_cat, horizon, feats, cat_of)
+        tot, out["Store total"] = _xgb_tuned(y_tot, horizon, feats, cat_of)
+        out["cat"], out["tot"] = fc_cat, tot
+        out["prod"], out["Top products"] = (_xgb_tuned(y_prod, horizon, feats, cat_of) if y_prod.shape[1]
+                                            else (pd.DataFrame(index=horizon), "none"))
+        return out
+
+    cache: dict[str, pd.DataFrame] = {}
+
+    def cat_fc(name: str) -> pd.DataFrame:
+        if name not in cache:
+            cache[name] = ms.predict(name, y_cat, horizon, cands)
+        return cache[name]
+
+    # categories
+    pc = ms.backtest(y_cat, cands, ends)
+    singles = {n: v for n, v in pc.items()}
+    cat_name, cat_scores = ms.choose(y_cat, pc, ends)
+    out["cat"] = cat_fc(cat_name)
+    best_single = sorted((n for n in singles), key=lambda n: cat_scores[n])[:4]
+
+    # store total: its own candidates, plus the sum of the best category models (bottom-up)
+    pt = ms.backtest(y_tot, cands, ends)
+    for n in best_single:
+        pt[f"sum:{n}"] = [p.sum(axis=1).to_frame("Store total") for p in singles[n]]
+    tot_name, tot_scores = ms.choose(y_tot, pt, ends)
+    out["tot"] = ms.predict(tot_name, y_tot, horizon, cands, {"sum": lambda m: cat_fc(m).sum(axis=1).to_frame("Store total")})
+
+    # top products: their own candidates, plus category forecast x the product's share of its category
+    if y_prod.shape[1]:
+        def shares(upto: int) -> pd.Series:
+            last = slice(max(0, upto - 26), upto)
+            return pd.Series({p: y_prod[p].iloc[last].sum() / max(y_cat[cat_of(p)].iloc[last].sum(), 1e-9)
+                              if cat_of(p) in y_cat else 0.0 for p in y_prod.columns})
+
+        pp = ms.backtest(y_prod, cands, ends)
+        for n in best_single:
+            pp[f"share:{n}"] = []
+            for i, e in enumerate(ends):
+                sh = shares(e)
+                pp[f"share:{n}"].append(pd.DataFrame({p: singles[n][i][cat_of(p)] * sh[p] if cat_of(p) in y_cat else 0.0
+                                                      for p in y_prod.columns}))
+        prod_name, prod_scores = ms.choose(y_prod, pp, ends)
+        sh_all = shares(len(y_cat))
+        out["prod"] = ms.predict(prod_name, y_prod, horizon, cands, {
+            "share": lambda m: pd.DataFrame({p: cat_fc(m)[cat_of(p)] * sh_all[p] if cat_of(p) in y_cat else 0.0
+                                             for p in y_prod.columns}, index=horizon)})
+        out["Top products"] = ms.label(prod_name)
+        out["selection"]["Top products"] = {"chosen": prod_name, "inner_wape": {k: round(v, 2) for k, v in sorted(prod_scores.items(), key=lambda x: x[1])[:8]}}
+    else:
+        out["prod"], out["Top products"] = pd.DataFrame(index=horizon), "none"
+    out["Categories"], out["Store total"] = ms.label(cat_name), ms.label(tot_name)
+    out["selection"]["Categories"] = {"chosen": cat_name, "inner_wape": {k: round(v, 2) for k, v in sorted(cat_scores.items(), key=lambda x: x[1])[:8]}}
+    out["selection"]["Store total"] = {"chosen": tot_name, "inner_wape": {k: round(v, 2) for k, v in sorted(tot_scores.items(), key=lambda x: x[1])[:8]}}
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ run
 def forecast(sales: pd.DataFrame, as_of=None, horizon_weeks: int = HORIZON, run_backtest: bool = True) -> ForecastResult:
     """sales needs: invoice_datetime, product_id, category, quantity, line_total_egp."""
@@ -186,28 +253,26 @@ def forecast(sales: pd.DataFrame, as_of=None, horizon_weeks: int = HORIZON, run_
     cat_of = lambda s: prod_cat.get(s, s)
     y_tot = y_cat.sum(axis=1).to_frame("Store total")
 
-    models, backtest = {}, []
+    backtest = []
     if run_backtest and len(y_cat) >= 26 + 13:
+        # The last 13 known weeks are hidden; models are chosen on the weeks before them, then scored on them.
         tr, te = y_cat.index[:-13], y_cat.index[-13:]
-        for level, y, fn in (("Categories", y_cat, lambda a, h: _prophet_or_ridge(a, h, feats, cat_of)),
-                             ("Store total", y_tot, lambda a, h: _xgb_tuned(a, h, feats, cat_of)),
-                             ("Top products", y_prod, lambda a, h: _xgb_tuned(a, h, feats, cat_of))):
+        bt = auto_forecast(y_cat.loc[tr], y_prod.loc[tr], prod_cat, te, feats, cat_of)
+        for level, y, key in (("Categories", y_cat, "cat"), ("Store total", y_tot, "tot"), ("Top products", y_prod, "prod")):
             if y.shape[1] == 0:
                 continue
-            pred, name = fn(y.loc[tr], te)
+            pred = bt[key][y.columns]
             base = moving_average(y.loc[tr], te)
-            backtest.append({"level": level, "model": name, "wape": round(wape(y.loc[te].values, pred.values), 1),
+            backtest.append({"level": level, "model": bt[level], "wape": round(wape(y.loc[te].values, pred.values), 1),
                              "total_error": round(total_error(y.loc[te].values, pred.values), 1),
                              "baseline": "Moving average (8 weeks)", "baseline_wape": round(wape(y.loc[te].values, base.values), 1),
                              "baseline_total_error": round(total_error(y.loc[te].values, base.values), 1),
                              "test_weeks": f"{te[0].date()} to {te[-1].date()}"})
 
-    fc_cat, models["Categories"] = _prophet_or_ridge(y_cat, horizon, feats, cat_of)
-    tot, models["Store total"] = _xgb_tuned(y_tot, horizon, feats, cat_of)
-    if y_prod.shape[1]:
-        fc_prod, models["Top products"] = _xgb_tuned(y_prod, horizon, feats, cat_of)
-    else:
-        fc_prod, models["Top products"] = pd.DataFrame(index=horizon), "none"
-    return ForecastResult(as_of=as_of, weeks=horizon, categories=fc_cat, store_total=tot["Store total"], top_products=fc_prod,
-                          history_total=y_tot["Store total"].iloc[-26:], history_categories=y_cat.iloc[-26:],
-                          models=models, backtest=backtest)
+    res = auto_forecast(y_cat, y_prod, prod_cat, horizon, feats, cat_of)
+    models = {k: res[k] for k in ("Categories", "Store total", "Top products")}
+    fc = ForecastResult(as_of=as_of, weeks=horizon, categories=res["cat"], store_total=res["tot"]["Store total"],
+                        top_products=res["prod"], history_total=y_tot["Store total"].iloc[-26:], history_categories=y_cat.iloc[-26:],
+                        models=models, backtest=backtest)
+    fc.selection = res["selection"]
+    return fc
