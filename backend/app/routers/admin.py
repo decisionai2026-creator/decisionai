@@ -12,7 +12,8 @@ from ..deps import latest_run, require_roles
 from ..models import ROLES, AlertDelivery, Invoice, ModelRun, Upload, User
 from ..security import hash_password
 from ..ml import calendar_eg as cal
-from ..services import calendar_sync
+from ..config import settings
+from ..services import calendar_sync, market_data
 from ..services.notify import channels_status
 from .uploads import _background_run
 
@@ -125,3 +126,39 @@ def calendar_set(key: str, year: int, body: CalendarDateIn, user: User = Depends
         raise HTTPException(422, "The date must be in the same year as the season.")
     calendar_sync.set_date(db, key, year, body.date, user.id, body.note)
     return {"dates": calendar_sync.table()}
+
+
+# ---------------------------------------------------------------- market data
+
+class MarketValueIn(BaseModel):
+    value: float = Field(gt=0, lt=10_000_000)
+    as_of: dt.date
+    note: str = ""
+
+
+@router.post("/market/sync")
+def market_sync_now(user: User = Depends(PLATFORM_ADMINS), db: Session = Depends(get_db)):
+    """Fetch the dollar, gold and EGX 30 now."""
+    results = market_data.sync(db)
+    return {"results": results, **market_data.payload(db)}
+
+
+@router.post("/market/check")
+def market_check_now(user: User = Depends(PLATFORM_ADMINS), db: Session = Depends(get_db)):
+    """Ask the AI to read the latest fuel prices, inflation and Central Bank rates now (needs ANTHROPIC_API_KEY)."""
+    if not settings.anthropic_api_key:
+        raise HTTPException(422, "Automatic checks need ANTHROPIC_API_KEY in the server settings.")
+    results = market_data.check_announced(db)
+    return {"results": results, **market_data.payload(db)}
+
+
+@router.put("/market/{key}")
+def market_set(key: str, body: MarketValueIn, user: User = Depends(PLATFORM_ADMINS), db: Session = Depends(get_db)):
+    """Enter an announced value: new fuel prices, this month's inflation or a Central Bank rate decision."""
+    ind = market_data.BY_KEY.get(key)
+    if ind is None:
+        raise HTTPException(404, "Unknown indicator.")
+    if ind["live"]:
+        raise HTTPException(422, "This value updates live; use Update now.")
+    market_data.set_value(db, key, body.value, body.as_of, body.note, user.id)
+    return market_data.payload(db)

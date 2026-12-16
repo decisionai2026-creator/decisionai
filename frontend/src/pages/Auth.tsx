@@ -6,6 +6,7 @@ import { ApiError, DEMO } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
 import { Link, navigate } from '../lib/router';
+import { BUSINESS_GROUPS, DEFAULT_BUSINESS_TYPE, groupOf } from '../lib/businessTypes';
 
 export function Brand({ signup }: { signup?: boolean }) {
   const { t } = useI18n();
@@ -80,12 +81,11 @@ export function LoginPage() {
 
 // Chapter 3 revenue model
 const PLANS = [['Free', 0], ['Basic', 499], ['Pro', 999], ['Business', 1999]] as const;
-const TYPES = ['Home and kitchen', 'Grocery', 'Fashion', 'Electronics', 'Pharmacy', 'Other'];
 
 export function SignupPage() {
   const { t, lang } = useI18n();
   const { signup } = useAuth();
-  const [f, setF] = useState({ name: '', store_name: '', business_type: TYPES[0], phone: '', email: '', password: '', confirm: '', plan: 'Free' });
+  const [f, setF] = useState({ name: '', store_name: '', business_type: DEFAULT_BUSINESS_TYPE, phone: '', email: '', password: '', confirm: '', plan: 'Free' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
@@ -120,14 +120,23 @@ export function SignupPage() {
           </div>
           <div className="two">
             <div className="field">
-              <label htmlFor="btype">{t('Business type')}</label>
-              <select id="btype" className="input" value={f.business_type} onChange={set('business_type')}>
-                {TYPES.map((x) => <option key={x}>{x}</option>)}
+              <label htmlFor="bfield">{t('Business field')}</label>
+              <select id="bfield" className="input" value={groupOf(f.business_type).en}
+                onChange={(e) => setF({ ...f, business_type: BUSINESS_GROUPS.find((g) => g.en === e.target.value)!.items[0].en })}>
+                {BUSINESS_GROUPS.map((g) => <option key={g.en} value={g.en}>{lang === 'ar' ? g.ar : g.en}</option>)}
               </select>
             </div>
-            <Input id="phone" label={t('Phone')} type="tel" value={f.phone} onChange={set('phone')} autoComplete="tel" />
+            <div className="field">
+              <label htmlFor="btype">{t('Specialisation')}</label>
+              <select id="btype" className="input" value={f.business_type} onChange={set('business_type')}>
+                {groupOf(f.business_type).items.map((x) => <option key={x.en} value={x.en}>{lang === 'ar' ? x.ar : x.en}</option>)}
+              </select>
+            </div>
           </div>
-          <Input id="email" label={t('Email')} type="email" value={f.email} onChange={set('email')} autoComplete="email" />
+          <div className="two">
+            <Input id="phone" label={t('Phone')} type="tel" value={f.phone} onChange={set('phone')} autoComplete="tel" />
+            <Input id="email" label={t('Email')} type="email" value={f.email} onChange={set('email')} autoComplete="email" />
+          </div>
           <div className="two">
             <Input id="pw" label={t('Password')} type="password" value={f.password} onChange={set('password')} autoComplete="new-password" />
             <Input id="pw2" label={t('Confirm password')} type="password" value={f.confirm} onChange={set('confirm')} autoComplete="new-password" />

@@ -4,6 +4,35 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 export type Lang = 'en' | 'ar';
 
 const AR: Record<string, string> = {
+  // market data
+  'Market today': 'السوق اليوم', 'Market data': 'بيانات السوق', 'US dollar': 'الدولار الأمريكي',
+  'Gold 21 carat': 'ذهب عيار 21', 'Gold 24 carat': 'ذهب عيار 24', 'EGX 30': 'مؤشر EGX 30',
+  'Petrol 92': 'بنزين 92', 'Petrol 95': 'بنزين 95', 'Petrol 80': 'بنزين 80', 'Diesel': 'سولار',
+  'Inflation (urban, yearly)': 'التضخم السنوي (الحضر)', 'Central Bank deposit rate': 'سعر الإيداع (البنك المركزي)',
+  'Central Bank lending rate': 'سعر الإقراض (البنك المركزي)', 'EGP': 'ج.م', 'EGP per gram': 'ج.م للجرام',
+  'EGP per litre': 'ج.م للتر', 'points': 'نقطة', 'pts': 'نقطة', 'EGP/g': 'ج.م/جم', 'EGP/L': 'ج.م/لتر', 'Live': 'مباشر', 'Indicator': 'المؤشر', 'Update now': 'حدّث الآن',
+  'Waiting for the first update': 'في انتظار أول تحديث', 'Not updated lately': 'لم يتحدث مؤخراً',
+  'Dollar, gold and EGX 30 update live': 'الدولار والذهب ومؤشر EGX 30 يتحدثوا تلقائياً', 'Announced values': 'قيم معلنة',
+  'Rising costs (dollar, fuel, inflation, interest) are red. Gold is the world price in pounds; shop prices add workmanship.':
+    'زيادة التكاليف (الدولار، الوقود، التضخم، الفائدة) باللون الأحمر. الذهب بالسعر العالمي محوّل للجنيه؛ أسعار المحلات تضيف المصنعية.',
+  'Rates by ExchangeRate-API': 'أسعار الصرف من ExchangeRate-API',
+  'The dollar, gold and EGX 30 update live every {n} minutes.': 'الدولار والذهب ومؤشر EGX 30 يتحدثوا تلقائياً كل {n} دقيقة.',
+  'Fuel prices, inflation and the Central Bank rates are checked against the official announcements every {n} hours; a value is taken only with its source link. You can still correct any of them here.':
+    'أسعار الوقود والتضخم وأسعار فائدة البنك المركزي بتتراجع على الإعلانات الرسمية كل {n} ساعة؛ ومفيش قيمة بتتسجل من غير رابط مصدرها. وتقدر تصحح أي قيمة هنا.',
+  'Fuel prices, inflation and the Central Bank rates change when they are announced: enter the new value here. Add ANTHROPIC_API_KEY to the server to check them automatically.':
+    'أسعار الوقود والتضخم وأسعار فائدة البنك المركزي تتغير لما تتعلن: اكتب القيمة الجديدة هنا. أضف ANTHROPIC_API_KEY للسيرفر عشان تتراجع تلقائياً.',
+  'Last check: {d}.': 'آخر مراجعة: {d}.', 'Check announcements': 'راجع الإعلانات', 'Checked automatically': 'تمت مراجعته تلقائياً',
+  'Updates automatically': 'يتحدث تلقائياً', 'source': 'المصدر', 'Updated:': 'اتحدث:', 'No new announcements.': 'مفيش إعلانات جديدة.',
+  'Check by hand:': 'راجعها بنفسك:',
+  'What this means for your shop': 'ده معناه إيه لمحلك', 'No market change this month is big enough to affect your shop.': 'مفيش تغيير في السوق الشهر ده كبير كفاية يأثر على محلك.',
+  'About {g}% of your prices follow gold.': 'حوالي {g}% من أسعارك ماشية مع الدهب.',
+  'About {d}% of your restock cost follows the dollar and {f}% follows fuel.': 'حوالي {d}% من تكلفة بضاعتك ماشية مع الدولار و{f}% مع الوقود.',
+  'Your selling prices are set by the state.': 'أسعار البيع عندك بتحددها الدولة.',
+  'Estimates for your type of business; they get more exact as your own data grows.': 'تقديرات لنوع نشاطك، وبتبقى أدق كل ما بياناتك تزيد.',
+  'Last update: {d}.': 'آخر تحديث: {d}.', 'First update is running.': 'أول تحديث شغال الآن.', 'Live updates are off.': 'التحديث التلقائي متوقف.',
+  'Market data updated.': 'تم تحديث بيانات السوق.', 'Some values could not be updated:': 'بعض القيم لم تتحدث:',
+  'Value saved. Every shop sees it now.': 'تم حفظ القيمة. كل المحلات تشوفها الآن.',
+  'Source, for example CAPMAS, December 2026': 'المصدر، مثلاً الجهاز المركزي للتعبئة والإحصاء، ديسمبر 2026',
   // navigation
   'Overview': 'نظرة عامة', 'Sales': 'المبيعات', 'Forecasts': 'التوقعات', 'Inventory actions': 'إجراءات المخزون',
   'Customers': 'العملاء', 'AI assistant': 'المساعد الذكي', 'Upload data': 'رفع البيانات', 'Settings': 'الإعدادات',
@@ -19,7 +48,7 @@ const AR: Record<string, string> = {
   'Restock quantities by supplier and order day': 'كميات الطلب لكل مورد ويوم الطلب',
   'Customer groups and who to contact this week': 'شرائح العملاء ومن تتواصل معه هذا الأسبوع',
   'Create your account': 'أنشئ حسابك', 'Start free. Upgrade any time.': 'ابدأ مجاناً وطوّر خطتك في أي وقت.',
-  'Full name': 'الاسم بالكامل', 'Store name': 'اسم المتجر', 'Business type': 'نوع النشاط', 'Phone': 'الهاتف',
+  'Full name': 'الاسم بالكامل', 'Store name': 'اسم المتجر', 'Business type': 'نوع النشاط', 'Business field': 'مجال النشاط', 'Specialisation': 'التخصص', 'Phone': 'الهاتف',
   'Confirm password': 'تأكيد كلمة المرور', 'Plan': 'الخطة', 'Create account': 'إنشاء الحساب',
   'Already have an account?': 'لديك حساب بالفعل؟', 'Passwords do not match.': 'كلمتا المرور غير متطابقتين.',
   'Set up your store in 3 minutes.': 'جهّز متجرك في 3 دقائق.', 'Upload your sales file': 'ارفع ملف المبيعات',

@@ -72,6 +72,10 @@ async def walk(page, r):
     await r.focus('health', card_of(page, 'Business health score'), 6.5, top=40)
     await r.focus('actions', page.locator('.action-card').first.locator('xpath=..'), 5.0, top=60)
     await r.focus('chart', card_of(page, 'Units sold per week and forecast'), 4.5, top=60)
+
+    mark('chap', id='market')
+    await r.focus('mk_card', card_of(page, 'Market today'), 6.0, top=60)
+    await r.focus('mk_impact', card_of(page, 'What this means for your shop'), 7.0, top=60)
     await r.scroll_y(0, 1.4); await r.wait(0.8)
 
     mark('chap', id='upload'); await r.nav('upload'); await r.wait(1.5)

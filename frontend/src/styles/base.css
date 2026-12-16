@@ -658,3 +658,16 @@ a.owed:hover { text-decoration: underline; }
 .msg-listen .eq i { width: 3px; height: 4px; border-radius: 2px; background: var(--accent-default); animation: g-bar .9s ease-in-out infinite; }
 .msg-listen .eq i:nth-child(2) { animation-delay: .15s; } .msg-listen .eq i:nth-child(3) { animation-delay: .3s; } .msg-listen .eq i:nth-child(4) { animation-delay: .45s; }
 @media (prefers-reduced-motion: reduce) { .mic.on::before, .mic.on::after, .msg-listen .eq i { animation: none; } }
+
+/* Market today (Overview) */
+.market-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; }
+.market-tile { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-card); }
+.market-tile .label, .market-tile .note { font-size: 13px; color: var(--text-muted); }
+.market-tile .value { font-size: 20px; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+.impact-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.impact-list li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.5; }
+.impact-list .dot { margin-top: 6px; }
+.market-tile .value .waiting { display: block; white-space: normal; font-size: 13px; font-weight: 500; }
+.market-tile .value .unit { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+.market-tile .note { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
+.market-tile .note .date { white-space: nowrap; }

@@ -62,8 +62,11 @@ def run_for_store(db: Session, store_id: int, trigger: str = "upload", run_backt
             raise ValueError("Upload the product list and at least 26 weeks of sales first.")
         suppliers = table_frame(db, Supplier, store_id)
         stock = table_frame(db, Stock, store_id)
+        from ..models import Store
+        store = db.get(Store, store_id)
         res = run_pipeline(sales, products, suppliers, stock,
-                           run_backtest=settings.run_backtest if run_backtest is None else run_backtest)
+                           run_backtest=settings.run_backtest if run_backtest is None else run_backtest,
+                           business_type=store.business_type if store else None)
         fc = res.forecast
         rows = []
         for level, frame in (("Categories", fc.categories), ("Top products", fc.top_products),

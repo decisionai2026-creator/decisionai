@@ -465,3 +465,29 @@ def test_voice_guide_is_remembered(client):
     assert not client.get("/api/auth/me", headers=h).json()["preferences"].get("guide_done")
     assert client.put("/api/profile", json={"guide_done": True}, headers=h).status_code == 200
     assert client.get("/api/auth/me", headers=h).json()["preferences"]["guide_done"] is True
+
+
+def test_market_impact_follows_the_shop_type(client):
+    owner = login(client)
+    r = client.get("/api/market/impact", headers=owner)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["profile"]["business_type"] == "Home and kitchen" and d["profile"]["group"] == "Home"
+    assert all({"en", "ar", "tone", "kind"} <= set(i) for i in d["items"])
+
+
+def test_market_data_for_every_shop_and_admin_updates(client):
+    owner, admin = login(client), login(client, "admin@decisionai.app")
+    m = client.get("/api/market", headers=owner).json()
+    ind = {i["key"]: i for i in m["indicators"]}
+    assert ind["fuel_92"]["value"] == 24.5 and ind["cbe_deposit"]["value"] == 20.0     # announced values from the start
+    assert m["live"] is False                                                           # no fetching in the tests
+    body = {"value": 21.0, "as_of": "2026-12-17", "note": "MPC 17 Dec 2026"}
+    assert client.put("/api/admin/market/cbe_deposit", json=body, headers=owner).status_code == 403
+    r = client.put("/api/admin/market/cbe_deposit", json=body, headers=admin)
+    assert r.status_code == 200, r.text
+    ind = {i["key"]: i for i in r.json()["indicators"]}
+    assert ind["cbe_deposit"]["value"] == 21.0 and ind["cbe_deposit"]["source"] == "admin"
+    assert client.put("/api/admin/market/usd_egp", json=body, headers=admin).status_code == 422     # live values are fetched
+    assert client.put("/api/admin/market/nope", json=body, headers=admin).status_code == 404
+    assert client.put("/api/admin/market/inflation", json={**body, "value": -1}, headers=admin).status_code == 422

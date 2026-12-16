@@ -32,6 +32,9 @@ jobs:
           for i in $(seq 1 40); do curl -sf http://localhost:5173 >/dev/null && break; sleep 2; done
       - name: Record
         run: python demo_rec/record.py
+      - name: Screenshots
+        if: always()
+        run: python demo_rec/shots.py || true
       - name: Encode and save
         if: always()
         run: |
@@ -40,7 +43,7 @@ jobs:
           ls -la demo_raw.mp4
           cd ..
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-          git add -f demo_rec/demo_raw.mp4 demo_rec/log.json; git add -f demo_rec/fail.png demo_rec/fail.txt || true
+          git add -f demo_rec/demo_raw.mp4 demo_rec/log.json; git add -f demo_rec/shots || true; git add -f demo_rec/fail.png demo_rec/fail.txt || true
           git commit -m "Demo recording" && git push origin HEAD:demo-video
       - if: always()
         run: tail -n 40 server.log web.log || true
