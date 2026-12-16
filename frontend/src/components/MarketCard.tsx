@@ -12,17 +12,31 @@ const SHOWN = ['usd_egp', 'gold_21k', 'egx30', 'fuel_92', 'diesel', 'inflation',
 const UP_IS = (k: string): 'bad' | 'good' | 'neutral' => (k === 'egx30' ? 'good' : k.startsWith('gold') ? 'neutral' : 'bad');
 const REFRESH_MS = 5 * 60 * 1000;
 
+const SHORT_UNIT: Record<string, string> = { 'EGP per gram': 'EGP/g', 'EGP per litre': 'EGP/L' };
+const change = (m: MarketIndicator) => m.change_pts ?? m.change_pct;
+
 export function changeClass(m: MarketIndicator): string {
-  if (!m.change_pct) return 'muted';
-  const up = m.change_pct > 0, kind = UP_IS(m.key);
+  const c = change(m);
+  if (!c) return 'muted';
+  const up = c > 0, kind = UP_IS(m.key);
   if (kind === 'neutral') return 'muted';
   return (up ? kind === 'bad' : kind === 'good') ? 'crit' : 'good';
 }
 
-export function MarketValue({ m }: { m: MarketIndicator }) {
+export function MarketValue({ m, short }: { m: MarketIndicator; short?: boolean }) {
   const { t } = useI18n();
   if (m.value === null) return <span className="muted small">{t('Waiting for the first update')}</span>;
-  return <>{num(m.value, m.decimals)}{m.unit === '%' ? '%' : ''} {m.unit !== '%' && <span className="muted small">{t(m.unit)}</span>}</>;
+  const unit = short ? SHORT_UNIT[m.unit] ?? m.unit : m.unit;
+  return <>{num(m.value, m.decimals)}{m.unit === '%' ? '%' : ''} {m.unit !== '%' && <span className="unit muted small">{t(unit)}</span>}</>;
+}
+
+/** ▲ +10.1% · ▲ +1.6 points (for values that are already percentages) */
+export function MarketChange({ m }: { m: MarketIndicator }) {
+  const { t } = useI18n();
+  const c = change(m);
+  if (c === null) return null;
+  const text = m.change_pts !== null ? `${c > 0 ? '+' : c < 0 ? '−' : ''}${num(Math.abs(c), 1)} ${t('pts')}` : pct(c, true);
+  return <span className={changeClass(m)}>{c > 0 ? '▲' : c < 0 ? '▼' : '•'} {text}</span>;
 }
 
 export function MarketCard() {
@@ -41,12 +55,10 @@ export function MarketCard() {
         {rows.map((m) => (
           <div className="market-tile" key={m.key} title={m.note}>
             <span className="label">{t(m.label)}</span>
-            <span className="value num"><MarketValue m={m} /></span>
+            <span className="value num"><MarketValue m={m} short /></span>
             <span className="note">
-              {m.change_pct !== null && (
-                <span className={changeClass(m)}>{m.change_pct > 0 ? '▲' : m.change_pct < 0 ? '▼' : '•'} {pct(m.change_pct, true)} </span>
-              )}
-              {m.as_of && <span className="muted">{day(m.as_of, lang, { year: true })}</span>}
+              <MarketChange m={m} />
+              {m.as_of && <span className="date">{day(m.as_of, lang, { year: true })}</span>}
               {m.stale && <> <Pill tone="warning">{t('Not updated lately')}</Pill></>}
             </span>
           </div>

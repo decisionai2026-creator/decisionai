@@ -172,8 +172,9 @@ def set_value(db: Session, key: str, value: float, day: date, note: str, user_id
 
 # ---------------------------------------------------------------- reading for the screens
 
-def _change(points: list[MarketPoint], live: bool) -> tuple[float | None, str | None]:
-    """Change against about a month ago for live values, against the previous value for announced ones."""
+def _change(points: list[MarketPoint], live: bool, in_points: bool = False) -> tuple[float | None, str | None]:
+    """Change against about a month ago for live values, against the previous value for announced ones.
+    In percent, or in percentage points for values that are already percentages (inflation, interest rates)."""
     if len(points) < 2:
         return None, None
     last = points[-1]
@@ -184,6 +185,8 @@ def _change(points: list[MarketPoint], live: bool) -> tuple[float | None, str | 
         base = next((p for p in reversed(points[:-1]) if p.value != last.value), None)
     if base is None or not base.value:
         return None, None
+    if in_points:
+        return round(last.value - base.value, 2), base.day.isoformat()
     return round((last.value - base.value) / base.value * 100, 2), base.day.isoformat()
 
 
@@ -197,10 +200,12 @@ def payload(db: Session) -> dict:
     for ind in INDICATORS:
         r = rows.get(ind["key"])
         pts = hist.get(ind["key"], [])
-        change, change_since = _change(pts, ind["live"])
+        in_points = ind["unit"] == "%"
+        change, change_since = _change(pts, ind["live"], in_points)
         out.append({**ind, "value": None if r is None else round(r.value, 4), "as_of": None if r is None else r.as_of.isoformat(),
                     "source": None if r is None else r.source, "note": "" if r is None else r.note,
-                    "change_pct": change, "change_since": change_since,
+                    "change_pct": None if in_points else change, "change_pts": change if in_points else None,
+                    "change_since": change_since,
                     "stale": bool(ind["live"] and r is not None and (date.today() - r.as_of).days > 4),
                     "history": [{"day": p.day.isoformat(), "value": round(p.value, 4)} for p in pts[-60:]]})
     return {"indicators": out, "live": settings.market_sync_minutes > 0, "every_minutes": settings.market_sync_minutes,
@@ -213,9 +218,11 @@ def demo_payload() -> dict:
     ind = []
     for i in INDICATORS:
         d = next((x for x in DEFAULTS if x[0] == i["key"]), None)
-        change = None if d is None else round((d[1] - d[4]) / d[4] * 100, 2)
+        pts = i["unit"] == "%"
+        change = None if d is None else round(d[1] - d[4], 2) if pts else round((d[1] - d[4]) / d[4] * 100, 2)
         ind.append({**i, "value": None if d is None else d[1], "as_of": None if d is None else d[2].isoformat(),
-                    "source": None if d is None else "default", "note": "" if d is None else d[3], "change_pct": change,
+                    "source": None if d is None else "default", "note": "" if d is None else d[3],
+                    "change_pct": None if pts else change, "change_pts": change if pts else None,
                     "change_since": None if d is None else d[5].isoformat(), "stale": False, "history": []})
     return {"indicators": ind, "live": False, "every_minutes": 0, "last_sync": None, "results": {},
             "attribution": {"label": "Rates by ExchangeRate-API", "url": "https://www.exchangerate-api.com"}}

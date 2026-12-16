@@ -87,11 +87,12 @@ def test_announced_values_and_their_change(db):
     assert p["fuel_92"]["value"] == 24.5 and p["fuel_92"]["source"] == "default"
     assert p["fuel_92"]["change_pct"] == pytest.approx((24.5 - 22.25) / 22.25 * 100, abs=0.01)
     assert p["inflation"]["value"] == 14.3 and p["cbe_deposit"]["value"] == 20.0
+    assert p["inflation"]["change_pts"] == pytest.approx(1.6) and p["cbe_deposit"]["change_pts"] == pytest.approx(1.0)
     assert p["usd_egp"]["value"] is None                       # live values wait for the first fetch
     md.set_value(db, "inflation", 15.1, date(2026, 12, 31), "CAPMAS, December 2026", None)
     p = {i["key"]: i for i in md.payload(db)["indicators"]}
     assert p["inflation"]["value"] == 15.1 and p["inflation"]["source"] == "admin"
-    assert p["inflation"]["change_pct"] == pytest.approx((15.1 - 14.3) / 14.3 * 100, abs=0.01)
+    assert p["inflation"]["change_pts"] == pytest.approx(0.8) and p["inflation"]["change_pct"] is None   # in points
 
 
 def test_live_change_is_against_about_a_month_ago(db):
