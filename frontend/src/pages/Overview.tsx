@@ -8,6 +8,7 @@ import { useI18n } from '../lib/i18n';
 import { Count } from '../components/motion';
 import { HealthScoreCard } from '../components/HealthScore';
 import { MarketCard } from '../components/MarketCard';
+import { BusinessImpact } from '../components/BusinessImpact';
 import { Link } from '../lib/router';
 import type { ActionName, ActionSlug, Overview } from '../lib/types';
 import { useApi } from '../lib/useApi';
@@ -56,6 +57,7 @@ export function OverviewPage() {
       )}
       <HealthScoreCard />
       <MarketCard />
+      <BusinessImpact />
       <div className="grid grid-4">
         <KpiCard label={t('Sales growth, {period}', { period: k.period_label })} value={<Count value={k.sales_growth_pct} format={(v) => pct(v, true)} />}
           note={t('Units {v} on last year', { v: pct(k.units_growth_pct, true) })} />
