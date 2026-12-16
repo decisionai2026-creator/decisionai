@@ -1,10 +1,8 @@
-"""Automatic model selection for the weekly forecasts.
+"""Candidate forecasting models, compared by scripts/benchmark_models.py.
 
-For each level (categories, store total, top products) a set of candidate models is scored on rolling back-tests
-inside the training data only (the last 13-week windows before the forecast point), never on the weeks being
-forecast. The best candidate, or the average of the best few when that scores better, is then refitted on all the
-data. So every shop gets the model that works best on its own sales, and a weaker model is never kept just because
-it was the default.
+The benchmark also tried choosing a model per shop on back-tests inside the training data; with two years of weekly
+data that choice was too noisy and lost to a fixed average of Prophet and XGBoost-C, which is what production uses
+(ml/forecasting.py: ensemble_forecast).
 
 Candidates
   ma8          8-week moving average (the baseline every model must beat)
@@ -12,9 +10,7 @@ Candidates
   prophet      Prophet with Egyptian calendar regressors (ridge regression when Prophet is not installed)
   prophet_mult Prophet with multiplicative event effects (an Eid lifts a big category more than a small one)
   xgb_<k>      XGBoost pooled across the series, one candidate per setting in XGB_GRID
-  sum:<m>      store total = sum of the category forecasts of model m (bottom-up)
-  share:<m>    product = its category's forecast from model m x the product's share of the category (last 26 weeks)
-  avg(<a>+<b>) average of the best candidates
+  (the benchmark adds: sum of category forecasts for the total, category share for products, and averages)
 """
 from __future__ import annotations
 
@@ -159,74 +155,3 @@ def candidates(feats, cat_of, prophet_ok: bool = True) -> dict[str, Forecaster]:
     for k, p in XGB_GRID.items():
         c[f"xgb_{k}"] = lambda y, h, p=p: xgb(y, h, feats, cat_of, p)[0]
     return c
-
-
-# ------------------------------------------------------------------------------------------------ selection
-def folds(n: int, n_folds: int = 2, h: int = H, min_train: int = 39) -> list[int]:
-    """End positions (exclusive) of the training part for each inner fold, most recent last."""
-    ends = [n - h * k for k in range(n_folds, 0, -1)]
-    return [e for e in ends if e >= min_train]
-
-
-def backtest(y: pd.DataFrame, cands: dict[str, Forecaster], ends: list[int], h: int = H) -> dict[str, list[pd.DataFrame]]:
-    """Predictions of every candidate for every inner fold."""
-    out: dict[str, list[pd.DataFrame]] = {}
-    for name, fn in cands.items():
-        try:
-            out[name] = [fn(y.iloc[:e], y.index[e:e + h]) for e in ends]
-        except Exception:  # noqa: BLE001 - a candidate that fails on this data is simply left out
-            log.warning("candidate %s failed", name, exc_info=True)
-    return out
-
-
-def score(y: pd.DataFrame, preds: dict[str, list[pd.DataFrame]], ends: list[int], h: int = H) -> dict[str, float]:
-    act = [y.iloc[e:e + h] for e in ends]
-    return {n: float(np.mean([wape(a.values, p[a.columns].values) for a, p in zip(act, ps)])) for n, ps in preds.items()}
-
-
-def add_ensembles(preds: dict[str, list[pd.DataFrame]], scores: dict[str, float], top: int = 4) -> None:
-    """Averages of the 2, 3 and 4 best candidates, scored like the others."""
-    best = sorted(scores, key=scores.get)[:top]
-    for k in range(2, len(best) + 1):
-        names = best[:k]
-        preds[f"avg({'+'.join(names)})"] = [sum(preds[n][i] for n in names) / k for i in range(len(preds[names[0]]))]
-
-
-def choose(y: pd.DataFrame, preds: dict[str, list[pd.DataFrame]], ends: list[int]) -> tuple[str, dict[str, float]]:
-    scores = score(y, preds, ends)
-    add_ensembles(preds, scores)
-    scores = score(y, preds, ends)
-    return min(scores, key=scores.get), scores
-
-
-def members(name: str) -> list[str]:
-    return name[4:-1].split("+") if name.startswith("avg(") else [name]
-
-
-def predict(name: str, y: pd.DataFrame, horizon, cands: dict[str, Forecaster],
-            derived: dict[str, Callable[[str], pd.DataFrame]] | None = None) -> pd.DataFrame:
-    """Refit the chosen candidate (or each member of an average) on all of y and forecast the horizon."""
-    parts = []
-    for m in members(name):
-        if derived and m.split(":")[0] in derived:
-            parts.append(derived[m.split(":")[0]](m.split(":", 1)[1]))
-        else:
-            parts.append(cands[m](y, horizon))
-    return sum(parts) / len(parts)
-
-
-def label(name: str) -> str:
-    """Short readable model name for the screens (stored in a 60-character column)."""
-    names = {"ma8": "Moving avg", "snaive": "Last year", "prophet": "Prophet", "prophet_mult": "Prophet (x)"}
-
-    def one(m: str) -> str:
-        if m.startswith("xgb_"):
-            return f"XGBoost-{m[4:]}"
-        if m.startswith("sum:"):
-            return f"Σ {one(m[4:])}"
-        if m.startswith("share:"):
-            return f"Share {one(m[6:])}"
-        return names.get(m, m)
-    ms = members(name)
-    text = one(ms[0]) if len(ms) == 1 else "Avg " + " + ".join(one(m) for m in ms)
-    return text[:60]

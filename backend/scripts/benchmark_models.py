@@ -2,7 +2,7 @@
 
 Three rolling 13-week test windows at the end of the data. For each window everything is fitted on the weeks before
 it only: the previous fixed choices (Prophet for categories, XGBoost settings A-D picked on the last 13 training
-weeks for the store total and top products), every single candidate, and the automatic selection.
+weeks for the store total and top products), every single candidate, and the production recipe (forecasting.ensemble_forecast).
 Prints a table and writes benchmark_results.json. Usage: python scripts/benchmark_models.py [--windows 3]
 """
 from __future__ import annotations
@@ -43,7 +43,7 @@ def main() -> None:
     levels = {"Categories": y_cat, "Store total": y_tot, "Top products": y_prod}
     print(f"{len(y_cat)} weeks, {y_cat.shape[1]} categories, {y_prod.shape[1]} top products", flush=True)
 
-    rows, chosen, timing = [], [], []
+    rows, timing = [], []
     cands = ms.candidates(feats, cat_of)
     n = len(y_cat)
     for k in range(args.windows, 0, -1):
@@ -71,14 +71,11 @@ def main() -> None:
             for k2 in (2, 3):
                 for combo in itertools.combinations(sorted(pool), k2):
                     res[lv]["avg(" + "+".join(combo) + ")"] = sum(res[lv][c] for c in combo) / k2
-        # automatic selection, three ways
-        for tag, kw in (("auto", {}), ("auto_f4", {"n_folds": 4}),
-                        ("auto_small", {"n_folds": 4, "pool": ["ma8", "prophet", "prophet_mult", "xgb_C", "xgb_F"]})):
-            t0 = time.time()
-            a = F.auto_forecast(y_cat.loc[tr], y_prod.loc[tr], prod_cat, te, feats, cat_of, **kw)
-            timing.append((tag, round(time.time() - t0, 1)))
-            res["Categories"][tag], res["Store total"][tag], res["Top products"][tag] = a["cat"], a["tot"], a["prod"]
-            chosen.append({"window": w, "how": tag, **{lv: a["selection"][lv]["chosen"] for lv in levels if lv in a["selection"]}})
+        # the production recipe
+        t0 = time.time()
+        a = F.ensemble_forecast(y_cat.loc[tr], y_prod.loc[tr], te, feats, cat_of)
+        timing.append(round(time.time() - t0, 1))
+        res["Categories"]["new"], res["Store total"]["new"], res["Top products"]["new"] = a["cat"], a["tot"], a["prod"]
         for lv, y in levels.items():
             for name, p in res[lv].items():
                 rows.append({"window": w, "level": lv, "model": name, "wape": ms.wape(y.loc[te].values, p[y.columns].values),
@@ -87,17 +84,16 @@ def main() -> None:
     df = pd.DataFrame(rows)
     summary = df.groupby(["level", "model"])[["wape", "total_error"]].mean().round(2).reset_index()
     out = {"weeks": n, "windows": args.windows, "summary": summary.to_dict("records"), "per_window": df.round(2).to_dict("records"),
-           "chosen": chosen, "auto_seconds_per_run": timing}
+           "seconds_per_run": timing}
     Path(args.out).write_text(json.dumps(out, indent=1))
     for lv in levels:
         s = summary[summary.level == lv].sort_values("wape")
         print(f"\n== {lv} (mean WAPE over {args.windows} windows), best 25 + reference rows")
-        keep = set(s.model.head(25)) | {"previous", "auto", "auto_f4", "auto_small", "ma8", "prophet"}
+        keep = set(s.model.head(15)) | {"previous", "new", "ma8", "prophet"}
         for r in s[s.model.isin(keep)].itertuples():
-            mark = " <-- previous" if r.model == "previous" else " <-- automatic" if r.model.startswith("auto") else ""
+            mark = " <-- previous" if r.model == "previous" else " <-- new" if r.model == "new" else ""
             print(f"  {r.model:<40} WAPE {r.wape:6.2f}%   total error {r.total_error:6.2f}%{mark}")
-    print("\nchosen:", json.dumps(chosen, indent=1))
-    print("seconds per automatic run:", timing)
+    print("seconds per run of the new recipe:", timing)
 
 
 if __name__ == "__main__":

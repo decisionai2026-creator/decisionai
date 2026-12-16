@@ -1,0 +1,173 @@
+/home/runner/work/decisionai/decisionai/backend/scripts/benchmark_models.py:40: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  feats = cal.weekly_features(y_cat.index[0] - pd.Timedelta(days=6), y_cat.index[-1])
+104 weeks, 12 categories, 10 top products
+window 2025-03-07 to 2025-05-30
+Importing plotly failed. Interactive plots will not work.
+window 2025-06-06 to 2025-08-29
+window 2025-09-05 to 2025-11-28
+
+== Categories (mean WAPE over 3 windows), best 25 + reference rows
+  avg(prophet+xgb_C)                       WAPE  36.86%   total error  20.27%
+  avg(ma8+prophet+xgb_C)                   WAPE  37.12%   total error  21.82%
+  avg(prophet+prophet_mult+xgb_C)          WAPE  37.18%   total error  20.48%
+  avg(prophet+xgb_F)                       WAPE  37.31%   total error  20.80%
+  avg(ma8+prophet_mult+xgb_C)              WAPE  37.33%   total error  22.39%
+  avg(ma8+prophet+xgb_F)                   WAPE  37.35%   total error  22.14%
+  avg(prophet_mult+xgb_C)                  WAPE  37.41%   total error  21.14%
+  avg(prophet+prophet_mult+xgb_F)          WAPE  37.49%   total error  20.68%
+  avg(ma8+prophet+xgb_E)                   WAPE  37.52%   total error  21.99%
+  avg(ma8+prophet)                         WAPE  37.54%   total error  22.99%
+  avg(ma8+prophet_mult+xgb_F)              WAPE  37.54%   total error  22.71%
+  avg(prophet_mult+xgb_F)                  WAPE  37.87%   total error  21.57%
+  avg(ma8+prophet_mult+xgb_E)              WAPE  37.89%   total error  22.59%
+  avg(ma8+prophet+prophet_mult)            WAPE  37.92%   total error  22.89%
+  avg(prophet+prophet_mult+xgb_E)          WAPE  37.95%   total error  20.55%
+  avg(prophet+xgb_C+xgb_F)                 WAPE  37.96%   total error  21.27%
+  avg(ma8+prophet_mult)                    WAPE  38.11%   total error  23.81%
+  avg(prophet_mult+xgb_C+xgb_F)            WAPE  38.20%   total error  21.76%
+  avg(prophet+snaive+xgb_C)                WAPE  38.30%   total error  20.98%
+  avg(prophet+xgb_E)                       WAPE  38.34%   total error  20.64%
+  avg(prophet+xgb_C+xgb_E)                 WAPE  38.40%   total error  21.28%
+  avg(prophet_mult+snaive+xgb_C)           WAPE  38.58%   total error  21.58%
+  avg(prophet+snaive+xgb_F)                WAPE  38.66%   total error  21.27%
+  avg(prophet_mult+xgb_C+xgb_E)            WAPE  38.73%   total error  21.71%
+  avg(prophet+xgb_E+xgb_F)                 WAPE  38.80%   total error  21.65%
+  previous                                 WAPE  39.36%   total error  21.77% <-- previous
+  prophet                                  WAPE  39.36%   total error  21.77%
+  auto_small                               WAPE  40.73%   total error  27.28% <-- automatic
+  ma8                                      WAPE  41.14%   total error  28.09%
+  auto                                     WAPE  42.86%   total error  26.60% <-- automatic
+  auto_f4                                  WAPE  42.86%   total error  26.60% <-- automatic
+
+== Store total (mean WAPE over 3 windows), best 25 + reference rows
+  avg(prophet_mult+sum:ma8+sum:xgb_C)      WAPE  15.74%   total error   5.02%
+  avg(ma8+prophet_mult+sum:xgb_C)          WAPE  15.74%   total error   5.02%
+  avg(ma8+prophet+sum:xgb_C)               WAPE  15.75%   total error   4.86%
+  avg(prophet+sum:ma8+sum:xgb_C)           WAPE  15.75%   total error   4.86%
+  avg(ma8+sum:prophet+sum:xgb_C)           WAPE  15.84%   total error   4.79%
+  avg(sum:ma8+sum:prophet+sum:xgb_C)       WAPE  15.84%   total error   4.79%
+  avg(sum:ma8+sum:prophet_mult+sum:xgb_C)  WAPE  15.90%   total error   4.22%
+  avg(ma8+sum:prophet_mult+sum:xgb_C)      WAPE  15.90%   total error   4.22%
+  avg(prophet+sum:xgb_C)                   WAPE  15.94%   total error   6.24%
+  avg(sum:prophet_mult+sum:xgb_C)          WAPE  16.01%   total error   5.28%
+  avg(prophet_mult+sum:xgb_C)              WAPE  16.05%   total error   6.48%
+  avg(sum:prophet+sum:xgb_C)               WAPE  16.07%   total error   6.14%
+  avg(prophet_mult+sum:ma8+sum:xgb_F)      WAPE  16.12%   total error   5.48%
+  avg(prophet+sum:ma8+sum:xgb_F)           WAPE  16.12%   total error   5.32%
+  avg(ma8+prophet_mult+sum:xgb_F)          WAPE  16.12%   total error   5.48%
+  avg(ma8+prophet+sum:xgb_F)               WAPE  16.12%   total error   5.32%
+  avg(ma8+sum:prophet+sum:xgb_F)           WAPE  16.21%   total error   5.25%
+  avg(sum:ma8+sum:prophet+sum:xgb_F)       WAPE  16.21%   total error   5.25%
+  avg(prophet+sum:xgb_C+sum:xgb_F)         WAPE  16.23%   total error   5.90%
+  avg(sum:prophet_mult+sum:xgb_C+sum:xgb_F) WAPE  16.24%   total error   5.26%
+  avg(sum:ma8+sum:prophet_mult+sum:xgb_F)  WAPE  16.26%   total error   4.68%
+  avg(ma8+sum:prophet_mult+sum:xgb_F)      WAPE  16.26%   total error   4.68%
+  avg(prophet_mult+sum:xgb_C+sum:xgb_F)    WAPE  16.28%   total error   6.06%
+  avg(sum:prophet_mult+sum:xgb_C+xgb_F)    WAPE  16.31%   total error   6.03%
+  avg(sum:prophet+sum:xgb_C+sum:xgb_F)     WAPE  16.31%   total error   5.84%
+  ma8                                      WAPE  17.27%   total error   4.75%
+  auto_small                               WAPE  18.17%   total error   7.00% <-- automatic
+  auto_f4                                  WAPE  18.69%   total error   3.70% <-- automatic
+  prophet                                  WAPE  18.74%   total error   8.65%
+  auto                                     WAPE  19.22%   total error   6.00% <-- automatic
+  previous                                 WAPE  21.37%   total error   7.82% <-- previous
+
+== Top products (mean WAPE over 3 windows), best 25 + reference rows
+  avg(share:prophet+xgb_C+xgb_E)           WAPE  76.37%   total error  35.65%
+  avg(share:prophet_mult+xgb_C+xgb_E)      WAPE  76.47%   total error  35.43%
+  avg(share:prophet+xgb_C)                 WAPE  76.63%   total error  33.74%
+  avg(share:prophet_mult+xgb_C)            WAPE  76.76%   total error  33.41%
+  avg(share:prophet+xgb_E)                 WAPE  76.89%   total error  36.63%
+  avg(share:prophet+xgb_C+xgb_F)           WAPE  76.96%   total error  34.54%
+  avg(share:prophet+share:prophet_mult+xgb_C) WAPE  76.97%   total error  33.53%
+  avg(share:prophet_mult+xgb_E)            WAPE  77.02%   total error  36.33%
+  avg(share:prophet_mult+xgb_C+xgb_F)      WAPE  77.08%   total error  34.33%
+  avg(share:prophet+xgb_E+xgb_F)           WAPE  77.18%   total error  36.55%
+  avg(share:prophet+share:prophet_mult+xgb_E) WAPE  77.21%   total error  35.76%
+  avg(share:prophet_mult+xgb_E+xgb_F)      WAPE  77.29%   total error  36.43%
+  avg(xgb_C+xgb_E)                         WAPE  77.34%   total error  36.79%
+  avg(share:prophet+xgb_F)                 WAPE  77.49%   total error  34.97%
+  avg(share:prophet+share:prophet_mult+xgb_F) WAPE  77.59%   total error  34.47%
+  avg(share:prophet_mult+xgb_F)            WAPE  77.65%   total error  34.73%
+  avg(xgb_C+xgb_E+xgb_F)                   WAPE  77.92%   total error  37.69%
+  avg(prophet+xgb_C+xgb_E)                 WAPE  77.94%   total error  38.38%
+  avg(share:ma8+share:prophet+xgb_C)       WAPE  78.02%   total error  34.76%
+  avg(share:ma8+xgb_C+xgb_E)               WAPE  78.03%   total error  36.66%
+  avg(prophet+share:prophet+xgb_C)         WAPE  78.17%   total error  36.31%
+  avg(share:ma8+share:prophet_mult+xgb_C)  WAPE  78.17%   total error  34.54%
+  xgb_E                                    WAPE  78.19%   total error  40.29%
+  avg(prophet+xgb_C+xgb_F)                 WAPE  78.21%   total error  37.32%
+  avg(share:ma8+share:prophet+xgb_E)       WAPE  78.23%   total error  36.81%
+  auto                                     WAPE  79.17%   total error  35.96% <-- automatic
+  auto_f4                                  WAPE  79.47%   total error  36.31% <-- automatic
+  auto_small                               WAPE  80.40%   total error  36.75% <-- automatic
+  previous                                 WAPE  82.32%   total error  43.24% <-- previous
+  ma8                                      WAPE  84.42%   total error  48.69%
+  prophet                                  WAPE  90.62%   total error  43.96%
+
+chosen: [
+ {
+  "window": "2025-03-07 to 2025-05-30",
+  "how": "auto",
+  "Categories": "avg(ma8+snaive+xgb_B)",
+  "Store total": "avg(sum:xgb_F+sum:xgb_B+xgb_A+xgb_E)",
+  "Top products": "xgb_C"
+ },
+ {
+  "window": "2025-03-07 to 2025-05-30",
+  "how": "auto_f4",
+  "Categories": "avg(ma8+snaive+xgb_B)",
+  "Store total": "avg(sum:xgb_F+sum:xgb_B+xgb_A+xgb_E)",
+  "Top products": "xgb_C"
+ },
+ {
+  "window": "2025-03-07 to 2025-05-30",
+  "how": "auto_small",
+  "Categories": "ma8",
+  "Store total": "sum:xgb_F",
+  "Top products": "xgb_C"
+ },
+ {
+  "window": "2025-06-06 to 2025-08-29",
+  "how": "auto",
+  "Categories": "ma8",
+  "Store total": "sum:xgb_F",
+  "Top products": "avg(xgb_C+xgb_F+xgb_B)"
+ },
+ {
+  "window": "2025-06-06 to 2025-08-29",
+  "how": "auto_f4",
+  "Categories": "ma8",
+  "Store total": "sum:xgb_F",
+  "Top products": "avg(xgb_C+xgb_F+xgb_B)"
+ },
+ {
+  "window": "2025-06-06 to 2025-08-29",
+  "how": "auto_small",
+  "Categories": "ma8",
+  "Store total": "sum:xgb_F",
+  "Top products": "avg(xgb_C+xgb_F+ma8)"
+ },
+ {
+  "window": "2025-09-05 to 2025-11-28",
+  "how": "auto",
+  "Categories": "avg(ma8+xgb_C)",
+  "Store total": "avg(xgb_F+sum:xgb_F+ma8)",
+  "Top products": "avg(xgb_C+xgb_F+xgb_E)"
+ },
+ {
+  "window": "2025-09-05 to 2025-11-28",
+  "how": "auto_f4",
+  "Categories": "avg(ma8+xgb_C)",
+  "Store total": "avg(sum:xgb_F+sum:xgb_C+xgb_F+sum:xgb_B)",
+  "Top products": "xgb_C"
+ },
+ {
+  "window": "2025-09-05 to 2025-11-28",
+  "how": "auto_small",
+  "Categories": "avg(ma8+xgb_C)",
+  "Store total": "avg(sum:xgb_F+sum:xgb_C+xgb_F+ma8)",
+  "Top products": "avg(xgb_C+xgb_F+share:ma8)"
+ }
+]
+seconds per automatic run: [('auto', 10.9), ('auto_f4', 11.0), ('auto_small', 10.4), ('auto', 16.7), ('auto_f4', 16.7), ('auto_small', 13.7), ('auto', 19.4), ('auto_f4', 23.7), ('auto_small', 19.6)]
