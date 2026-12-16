@@ -1,0 +1,187 @@
+{
+ "impact": {
+  "profile": {
+   "business_type": "Home and kitchen",
+   "group": "Home",
+   "usd": 0.5,
+   "fuel": 0.05,
+   "gold": 0.0,
+   "capped": false,
+   "wait": 0.7,
+   "credit": 0.4,
+   "lag_weeks": 6,
+   "tip": "home"
+  },
+  "items": [
+   {
+    "kind": "cost",
+    "tone": "bad",
+    "egp": 54808,
+    "pct": 1.13,
+    "en": "Your restock cost is likely up about 1.1% (dollar +1.3%, fuel +9.9%): about EGP 54,808 more on your purchase plan, reaching your suppliers' prices within about 6 weeks.",
+    "ar": "\u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0628\u0636\u0627\u0639\u0629 \u0627\u0644\u062c\u0627\u064a\u0629 \u063a\u0627\u0644\u0628\u0627\u064b \u0647\u062a\u0632\u064a\u062f \u062d\u0648\u0627\u0644\u064a 1.1% (\u0627\u0644\u062f\u0648\u0644\u0627\u0631 +1.3%\u060c \u0627\u0644\u0648\u0642\u0648\u062f +9.9%): \u064a\u0639\u0646\u064a \u062d\u0648\u0627\u0644\u064a 54,808 \u062c.\u0645 \u0632\u064a\u0627\u062f\u0629 \u0639\u0644\u0649 \u062e\u0637\u0629 \u0627\u0644\u0634\u0631\u0627\u0621\u060c \u0648\u062f\u0647 \u0647\u064a\u0648\u0635\u0644 \u0644\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u062e\u0644\u0627\u0644 \u062d\u0648\u0627\u0644\u064a 6 \u0623\u0633\u0627\u0628\u064a\u0639."
+   },
+   {
+    "kind": "stock",
+    "tone": "info",
+    "egp": 143164,
+    "pct": 1.13,
+    "en": "Stock you already have (bought at the old cost) will cost about EGP 143,164 more to replace. Price it at today's replacement cost, not what you paid.",
+    "ar": "\u0627\u0644\u0628\u0636\u0627\u0639\u0629 \u0627\u0644\u0644\u064a \u0639\u0646\u062f\u0643 (\u0627\u062a\u0634\u0631\u062a \u0628\u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0642\u062f\u064a\u0645\u0629) \u062a\u0639\u0648\u064a\u0636\u0647\u0627 \u0647\u064a\u0643\u0644\u0641 \u062d\u0648\u0627\u0644\u064a 143,164 \u062c.\u0645 \u0632\u064a\u0627\u062f\u0629. \u0633\u0639\u0651\u0631\u0647\u0627 \u0628\u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0647\u060c \u0645\u0634 \u0628\u0627\u0644\u0644\u064a \u062f\u0641\u0639\u062a\u0647."
+   },
+   {
+    "kind": "customers",
+    "tone": "bad",
+    "egp": null,
+    "pct": 1.6,
+    "en": "Inflation rose 1.6 points. Your customers can postpone what you sell, so expect slower sales. Push essentials and smaller items; hold back on bulky stock.",
+    "ar": "\u0627\u0644\u062a\u0636\u062e\u0645 \u0632\u0627\u062f 1.6 \u0646\u0642\u0637\u0629. \u0632\u0628\u0627\u064a\u0646\u0643 \u064a\u0642\u062f\u0631\u0648\u0627 \u064a\u0623\u062c\u0644\u0648\u0627 \u0627\u0644\u0634\u0631\u0627\u060c \u0641\u062a\u0648\u0642\u0639 \u0628\u064a\u0639 \u0623\u0628\u0637\u0623. \u0631\u0643\u0651\u0632 \u0639\u0644\u0649 \u0627\u0644\u0623\u0633\u0627\u0633\u064a\u0627\u062a \u0648\u0627\u0644\u0642\u0637\u0639 \u0627\u0644\u0635\u063a\u064a\u0631\u0629 \u0648\u0642\u0644\u0644 \u0627\u0644\u0645\u062e\u0632\u0648\u0646 \u0627\u0644\u0643\u0628\u064a\u0631 \u0627\u0644\u062d\u062c\u0645."
+   },
+   {
+    "kind": "interest",
+    "tone": "warning",
+    "egp": null,
+    "pct": 1.0,
+    "en": "The Central Bank raised rates by 1.0 point. Instalments now cost customers more: offer short plans with your finance partners or a cash discount.",
+    "ar": "\u0627\u0644\u0628\u0646\u0643 \u0627\u0644\u0645\u0631\u0643\u0632\u064a \u0631\u0641\u0639 \u0627\u0644\u0641\u0627\u064a\u062f\u0629 1.0 \u0646\u0642\u0637\u0629. \u0627\u0644\u062a\u0642\u0633\u064a\u0637 \u0628\u0642\u0649 \u0623\u063a\u0644\u0649 \u0639\u0644\u0649 \u0627\u0644\u0632\u0628\u0648\u0646: \u0642\u062f\u0651\u0645 \u0623\u0646\u0638\u0645\u0629 \u0642\u0635\u064a\u0631\u0629 \u0645\u0639 \u0634\u0631\u0643\u0627\u062a \u0627\u0644\u062a\u0645\u0648\u064a\u0644 \u0623\u0648 \u062e\u0635\u0645 \u0644\u0644\u0643\u0627\u0634."
+   }
+  ],
+  "plan_egp": 4842796.11,
+  "stock_egp": 12649757.68,
+  "note": "Estimates from the business profile; they get more exact as your own data grows."
+ },
+ "admin": {
+  "model_health": [
+   {
+    "level": "Categories",
+    "model": "Prophet + XGBoost (average)",
+    "wape": 33.6,
+    "total_error": 20.6,
+    "baseline": "Moving average (8 weeks)",
+    "baseline_wape": 39.0,
+    "baseline_total_error": 26.5,
+    "test_weeks": "2025-09-05 to 2025-11-28"
+   },
+   {
+    "level": "Store total",
+    "model": "Sum of category forecasts",
+    "wape": 11.9,
+    "total_error": 5.1,
+    "baseline": "Moving average (8 weeks)",
+    "baseline_wape": 14.8,
+    "baseline_total_error": 9.4,
+    "test_weeks": "2025-09-05 to 2025-11-28"
+   },
+   {
+    "level": "Top products",
+    "model": "Category share + XGBoost (average)",
+    "wape": 88.0,
+    "total_error": 33.5,
+    "baseline": "Moving average (8 weeks)",
+    "baseline_wape": 94.2,
+    "baseline_total_error": 41.4,
+    "test_weeks": "2025-09-05 to 2025-11-28"
+   }
+  ],
+  "models": {
+   "Categories": "Prophet + XGBoost (average)",
+   "Store total": "Sum of category forecasts",
+   "Top products": "Category share + XGBoost (average)"
+  },
+  "last_run": {
+   "id": 1,
+   "status": "done",
+   "started_at": "2026-12-16 19:56:20",
+   "finished_at": "2026-12-16 19:56:25.258650",
+   "seconds": {
+    "forecasting": 3.5,
+    "segmentation": 0.2,
+    "recommendations": 0.3
+   },
+   "error": "",
+   "trigger": "seed"
+  },
+  "checks": {
+   "every product has one action": true,
+   "order quantities are whole cases": true,
+   "orders only for restock actions": true,
+   "no order for dead stock": true,
+   "overstock discount keeps price above cost": true,
+   "after ordering, position reaches the reorder point": true
+  },
+  "data_up_to": "2025-11-30",
+  "users": [
+   {
+    "id": 1,
+    "name": "Mohamed Elgebaly",
+    "email": "owner@decisionai.app",
+    "role": "owner",
+    "is_active": true,
+    "last_active": "2026-12-16 19:57:24.322792"
+   },
+   {
+    "id": 2,
+    "name": "Youssef Sherif",
+    "email": "manager@decisionai.app",
+    "role": "manager",
+    "is_active": true,
+    "last_active": null
+   },
+   {
+    "id": 3,
+    "name": "Wesal Mostafa",
+    "email": "staff@decisionai.app",
+    "role": "staff",
+    "is_active": true,
+    "last_active": null
+   },
+   {
+    "id": 4,
+    "name": "Ahmed Emad",
+    "email": "admin@decisionai.app",
+    "role": "admin",
+    "is_active": true,
+    "last_active": "2026-12-16 19:57:24.329781"
+   }
+  ],
+  "uploads": [],
+  "runs_total": 1,
+  "alerts": {
+   "channels_available": {
+    "email": false,
+    "whatsapp": false
+   },
+   "deliveries": [
+    {
+     "channel": "email",
+     "kind": "alerts",
+     "recipient": "admin@decisionai.app",
+     "status": "not_configured",
+     "created_at": "2026-12-16 19:56:25"
+    },
+    {
+     "channel": "email",
+     "kind": "alerts",
+     "recipient": "staff@decisionai.app",
+     "status": "not_configured",
+     "created_at": "2026-12-16 19:56:25"
+    },
+    {
+     "channel": "email",
+     "kind": "alerts",
+     "recipient": "manager@decisionai.app",
+     "status": "not_configured",
+     "created_at": "2026-12-16 19:56:25"
+    },
+    {
+     "channel": "email",
+     "kind": "alerts",
+     "recipient": "owner@decisionai.app",
+     "status": "not_configured",
+     "created_at": "2026-12-16 19:56:25"
+    }
+   ]
+  },
+  "payments_to_confirm": 0
+ }
+}
