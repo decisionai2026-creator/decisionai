@@ -1,4 +1,5 @@
 """Market data: reading the dollar, gold and EGX 30 feeds, announced values, and the change shown on screen."""
+import dataclasses
 from datetime import date, timedelta
 
 import httpx
@@ -180,14 +181,14 @@ def test_an_admin_correction_is_not_overwritten(db):
 
 
 def test_check_is_off_without_a_key(db, monkeypatch):
-    monkeypatch.setattr(md.settings, "anthropic_api_key", "")
+    monkeypatch.setattr(md, "settings", dataclasses.replace(md.settings, anthropic_api_key=""))
     assert md.check_announced(db) == {"all": "off (no ANTHROPIC_API_KEY)"}
     assert md.payload(db)["auto_check"] is False
 
 
 def test_check_asks_claude_with_web_search(db, monkeypatch):
     import json
-    monkeypatch.setattr(md.settings, "anthropic_api_key", "test-key")
+    monkeypatch.setattr(md, "settings", dataclasses.replace(md.settings, anthropic_api_key="test-key"))
     md.seed_defaults(db)
     sent = []
     answer = json.dumps(found(inflation={"value": 14.9, "as_of": (date.today() - timedelta(days=5)).isoformat(),
@@ -211,7 +212,7 @@ def test_check_asks_claude_with_web_search(db, monkeypatch):
 
 
 def test_a_failed_check_changes_nothing(db, monkeypatch):
-    monkeypatch.setattr(md.settings, "anthropic_api_key", "test-key")
+    monkeypatch.setattr(md, "settings", dataclasses.replace(md.settings, anthropic_api_key="test-key"))
     md.seed_defaults(db)
     with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(529, json={}))) as c:
         r = md.check_announced(db, c)
