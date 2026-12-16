@@ -19,7 +19,7 @@ const AR: Record<string, string> = {
   'Restock quantities by supplier and order day': 'كميات الطلب لكل مورد ويوم الطلب',
   'Customer groups and who to contact this week': 'شرائح العملاء ومن تتواصل معه هذا الأسبوع',
   'Create your account': 'أنشئ حسابك', 'Start free. Upgrade any time.': 'ابدأ مجاناً وطوّر خطتك في أي وقت.',
-  'Full name': 'الاسم بالكامل', 'Store name': 'اسم المتجر', 'Business type': 'نوع النشاط', 'Phone': 'الهاتف',
+  'Full name': 'الاسم بالكامل', 'Store name': 'اسم المتجر', 'Business type': 'نوع النشاط', 'Business field': 'مجال النشاط', 'Specialisation': 'التخصص', 'Phone': 'الهاتف',
   'Confirm password': 'تأكيد كلمة المرور', 'Plan': 'الخطة', 'Create account': 'إنشاء الحساب',
   'Already have an account?': 'لديك حساب بالفعل؟', 'Passwords do not match.': 'كلمتا المرور غير متطابقتين.',
   'Set up your store in 3 minutes.': 'جهّز متجرك في 3 دقائق.', 'Upload your sales file': 'ارفع ملف المبيعات',

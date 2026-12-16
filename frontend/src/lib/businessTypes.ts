@@ -1,4 +1,5 @@
-// Business types offered when a shop signs up, grouped as in the Egyptian retail and e-commerce market.
+// Business types offered when a shop signs up: the owner first picks a field, then a specialisation in it.
+// Grouped as in the Egyptian retail and e-commerce market.
 // The English name is what is saved; the Arabic name is only shown when the app is in Arabic.
 
 export type BusinessType = { en: string; ar: string };
@@ -17,7 +18,7 @@ export const BUSINESS_GROUPS: BusinessGroup[] = [
     { en: 'Kiosk', ar: 'كشك' },
   ] },
   { en: 'Fashion', ar: 'ملابس وموضة', items: [
-    { en: 'Fashion', ar: 'ملابس' },
+    { en: 'Clothing', ar: 'ملابس' },
     { en: "Children's wear", ar: 'ملابس أطفال' },
     { en: 'Shoes and bags', ar: 'أحذية وشنط' },
     { en: 'Underwear and lingerie', ar: 'ملابس داخلية' },
@@ -26,7 +27,7 @@ export const BUSINESS_GROUPS: BusinessGroup[] = [
     { en: 'Fabrics and textiles', ar: 'أقمشة ومنسوجات' },
   ] },
   { en: 'Electronics', ar: 'إلكترونيات', items: [
-    { en: 'Electronics', ar: 'إلكترونيات' },
+    { en: 'General electronics', ar: 'إلكترونيات عامة' },
     { en: 'Mobiles and accessories', ar: 'موبايلات وإكسسوارات' },
     { en: 'Computers and laptops', ar: 'كمبيوتر ولابتوب' },
     { en: 'Home appliances', ar: 'أجهزة منزلية' },
@@ -92,3 +93,8 @@ export const BUSINESS_GROUPS: BusinessGroup[] = [
 ];
 
 export const DEFAULT_BUSINESS_TYPE = 'Home and kitchen';
+
+/** The field (group) that a saved business type belongs to; the first field when it is not in the list. */
+export function groupOf(type: string): BusinessGroup {
+  return BUSINESS_GROUPS.find((g) => g.items.some((x) => x.en === type)) ?? BUSINESS_GROUPS[0];
+}

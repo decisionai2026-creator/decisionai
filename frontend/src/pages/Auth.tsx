@@ -6,7 +6,7 @@ import { ApiError, DEMO } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
 import { Link, navigate } from '../lib/router';
-import { BUSINESS_GROUPS, DEFAULT_BUSINESS_TYPE } from '../lib/businessTypes';
+import { BUSINESS_GROUPS, DEFAULT_BUSINESS_TYPE, groupOf } from '../lib/businessTypes';
 
 export function Brand({ signup }: { signup?: boolean }) {
   const { t } = useI18n();
@@ -120,18 +120,23 @@ export function SignupPage() {
           </div>
           <div className="two">
             <div className="field">
-              <label htmlFor="btype">{t('Business type')}</label>
-              <select id="btype" className="input" value={f.business_type} onChange={set('business_type')}>
-                {BUSINESS_GROUPS.map((g) => (
-                  <optgroup key={g.en} label={lang === 'ar' ? g.ar : g.en}>
-                    {g.items.map((x) => <option key={x.en} value={x.en}>{lang === 'ar' ? x.ar : x.en}</option>)}
-                  </optgroup>
-                ))}
+              <label htmlFor="bfield">{t('Business field')}</label>
+              <select id="bfield" className="input" value={groupOf(f.business_type).en}
+                onChange={(e) => setF({ ...f, business_type: BUSINESS_GROUPS.find((g) => g.en === e.target.value)!.items[0].en })}>
+                {BUSINESS_GROUPS.map((g) => <option key={g.en} value={g.en}>{lang === 'ar' ? g.ar : g.en}</option>)}
               </select>
             </div>
-            <Input id="phone" label={t('Phone')} type="tel" value={f.phone} onChange={set('phone')} autoComplete="tel" />
+            <div className="field">
+              <label htmlFor="btype">{t('Specialisation')}</label>
+              <select id="btype" className="input" value={f.business_type} onChange={set('business_type')}>
+                {groupOf(f.business_type).items.map((x) => <option key={x.en} value={x.en}>{lang === 'ar' ? x.ar : x.en}</option>)}
+              </select>
+            </div>
           </div>
-          <Input id="email" label={t('Email')} type="email" value={f.email} onChange={set('email')} autoComplete="email" />
+          <div className="two">
+            <Input id="phone" label={t('Phone')} type="tel" value={f.phone} onChange={set('phone')} autoComplete="tel" />
+            <Input id="email" label={t('Email')} type="email" value={f.email} onChange={set('email')} autoComplete="email" />
+          </div>
           <div className="two">
             <Input id="pw" label={t('Password')} type="password" value={f.password} onChange={set('password')} autoComplete="new-password" />
             <Input id="pw2" label={t('Confirm password')} type="password" value={f.confirm} onChange={set('confirm')} autoComplete="new-password" />
