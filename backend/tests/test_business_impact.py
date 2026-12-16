@@ -92,3 +92,13 @@ def test_fuel_counts_only_after_a_recent_hike():
 
 def test_small_changes_say_nothing():
     assert bi.impact("Clothing", market(usd=0.2, infl=0.4), KPIS)["items"] == []
+
+
+def test_trade_rules():
+    assert bi.rules_for("Home and kitchen")["dead_days"] == 90          # the validated defaults stay for the sample shop
+    assert bi.rules_for("Bakery")["dead_days"] < bi.rules_for("Grocery")["dead_days"] < bi.rules_for("Clothing")["dead_days"]
+    assert bi.rules_for("Gold and jewellery")["dead_days"] == 365
+    assert "Eid al-Fitr" in bi.rules_for("Clothing")["seasons"] and "Back to school" in bi.rules_for("Books and stationery")["seasons"]
+    from app.ml.calendar_eg import EVENTS
+    for t in list(bi.TYPE_RULES) + [ts[0] for ts in bi.GROUPS.values()]:
+        assert set(bi.rules_for(t)["seasons"]) <= set(EVENTS), t

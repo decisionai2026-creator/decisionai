@@ -24,7 +24,11 @@ class PipelineResult:
     seconds: dict
 
 
-def run_pipeline(sales, products, suppliers, stock, today=None, run_backtest: bool = True) -> PipelineResult:
+def run_pipeline(sales, products, suppliers, stock, today=None, run_backtest: bool = True,
+                 business_type: str | None = None) -> PipelineResult:
+    """business_type sets the trade rules (when stock counts as dead or overstocked, which seasons matter)."""
+    from ..services.business_impact import rules_for
+    rules = rules_for(business_type)
     t0 = time.time()
     sales = sales.copy()
     sales["invoice_datetime"] = pd.to_datetime(sales.invoice_datetime)
@@ -38,7 +42,9 @@ def run_pipeline(sales, products, suppliers, stock, today=None, run_backtest: bo
     seg = segment(sales, today)
     sec["segmentation"] = round(time.time() - t1, 1)
     t2 = time.time()
-    prod, plan, info = products_plan(sales, products, suppliers, stock, fc.categories, today)
+    prod, plan, info = products_plan(sales, products, suppliers, stock, fc.categories, today,
+                                     dead_days=rules["dead_days"], overstock_weeks=rules["overstock_weeks"])
+    info["rules"] = rules
     cust = customer_offers(seg, prod)
     sec["recommendations"] = round(time.time() - t2, 1)
     info["upcoming_events"] = cal.upcoming_events(today)

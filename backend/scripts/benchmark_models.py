@@ -43,7 +43,7 @@ def main() -> None:
     levels = {"Categories": y_cat, "Store total": y_tot, "Top products": y_prod}
     print(f"{len(y_cat)} weeks, {y_cat.shape[1]} categories, {y_prod.shape[1]} top products", flush=True)
 
-    rows, timing = [], []
+    rows, timing, guards = [], [], []
     cands = ms.candidates(feats, cat_of)
     n = len(y_cat)
     for k in range(args.windows, 0, -1):
@@ -76,6 +76,15 @@ def main() -> None:
         a = F.ensemble_forecast(y_cat.loc[tr], y_prod.loc[tr], te, feats, cat_of)
         timing.append(round(time.time() - t0, 1))
         res["Categories"]["new"], res["Store total"]["new"], res["Top products"]["new"] = a["cat"], a["tot"], a["prod"]
+        # the guard: decided on the last 13 training weeks only, then applied to this window
+        itr, ite = tr[:-13], tr[-13:]
+        inner = F.ensemble_forecast(y_cat.loc[itr], y_prod.loc[itr], ite, feats, cat_of)
+        lv_off = F.guard(F.score_levels(y_cat.loc[tr], y_prod.loc[tr], inner, itr, ite))
+        g = F.apply_guard(dict(a), lv_off, y_cat.loc[tr], y_prod.loc[tr], te)
+        res["Categories"]["new+guard"], res["Store total"]["new+guard"], res["Top products"]["new+guard"] = g["cat"], g["tot"], g["prod"]
+        guards.append({"window": w, "fallback_levels": sorted(lv_off)})
+        # products: the recipe with the intermittent-demand model added
+        res["Top products"]["new+tsb"] = (2 * a["prod"] + res["Top products"]["tsb"]) / 3
         for lv, y in levels.items():
             for name, p in res[lv].items():
                 rows.append({"window": w, "level": lv, "model": name, "wape": ms.wape(y.loc[te].values, p[y.columns].values),
@@ -84,16 +93,17 @@ def main() -> None:
     df = pd.DataFrame(rows)
     summary = df.groupby(["level", "model"])[["wape", "total_error"]].mean().round(2).reset_index()
     out = {"weeks": n, "windows": args.windows, "summary": summary.to_dict("records"), "per_window": df.round(2).to_dict("records"),
-           "seconds_per_run": timing}
+           "seconds_per_run": timing, "guard": guards}
     Path(args.out).write_text(json.dumps(out, indent=1))
     for lv in levels:
         s = summary[summary.level == lv].sort_values("wape")
         print(f"\n== {lv} (mean WAPE over {args.windows} windows), best 25 + reference rows")
-        keep = set(s.model.head(15)) | {"previous", "new", "ma8", "prophet"}
+        keep = set(s.model.head(15)) | {"previous", "new", "new+guard", "new+tsb", "ma8", "prophet", "tsb"}
         for r in s[s.model.isin(keep)].itertuples():
             mark = " <-- previous" if r.model == "previous" else " <-- new" if r.model == "new" else ""
             print(f"  {r.model:<40} WAPE {r.wape:6.2f}%   total error {r.total_error:6.2f}%{mark}")
     print("seconds per run of the new recipe:", timing)
+    print("guard fell back to the moving average on:", guards)
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@ data that choice was too noisy and lost to a fixed average of Prophet and XGBoos
 Candidates
   ma8          8-week moving average (the baseline every model must beat)
   snaive       same week last year, scaled to this year's level
+  tsb          Teunter-Syntetos-Babai, for products that sell in bursts
   prophet      Prophet with Egyptian calendar regressors (ridge regression when Prophet is not installed)
   prophet_mult Prophet with multiplicative event effects (an Eid lifts a big category more than a small one)
   xgb_<k>      XGBoost pooled across the series, one candidate per setting in XGB_GRID
@@ -67,6 +68,25 @@ def seasonal_naive(y: pd.DataFrame, horizon) -> pd.DataFrame:
                 v = s.iloc[np.argmin(np.abs((s.index - ly).days))]
             vals.append(v * ratio)
         out[c] = np.array(vals, float)
+    return pd.DataFrame(out, index=horizon)
+
+
+def tsb(y: pd.DataFrame, horizon, alpha: float = 0.1, beta: float = 0.1) -> pd.DataFrame:
+    """Teunter-Syntetos-Babai: smooths how often a product sells and how much when it does. Made for products that
+    sell in bursts with empty weeks between; for steady sellers it behaves like exponential smoothing."""
+    out = {}
+    for c in y:
+        v = y[c].values.astype(float)
+        nz = v[v > 0]
+        if len(nz) == 0:
+            out[c] = np.zeros(len(horizon))
+            continue
+        prob, size = (v > 0).mean(), nz.mean()
+        for x in v:
+            prob += beta * ((x > 0) - prob)
+            if x > 0:
+                size += alpha * (x - size)
+        out[c] = np.repeat(prob * size, len(horizon))
     return pd.DataFrame(out, index=horizon)
 
 
@@ -148,7 +168,7 @@ def xgb(y: pd.DataFrame, horizon, feats, cat_of, params) -> tuple[pd.DataFrame, 
 
 
 def candidates(feats, cat_of, prophet_ok: bool = True) -> dict[str, Forecaster]:
-    c: dict[str, Forecaster] = {"ma8": moving_average, "snaive": seasonal_naive}
+    c: dict[str, Forecaster] = {"ma8": moving_average, "snaive": seasonal_naive, "tsb": tsb}
     if prophet_ok:
         c["prophet"] = lambda y, h: prophet(y, h, feats, cat_of)[0]
         c["prophet_mult"] = lambda y, h: prophet(y, h, feats, cat_of, "multiplicative")[0]

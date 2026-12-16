@@ -267,3 +267,46 @@ def impact(business_type: str | None, market: dict, kpis: dict | None = None) ->
 
     return {"profile": prof, "items": items, "plan_egp": plan or None, "stock_egp": stock or None,
             "note": "Estimates from the business profile; they get more exact as your own data grows."}
+
+
+# ------------------------------------------------------------ trade rules for the recommendations
+# dead_days: no sale for this many days -> "Clear - dead stock"; overstock_weeks: more cover than this -> discount.
+# seasons: the events the Overview warns about first for this trade (names from ml/calendar_eg.EVENTS).
+# The home-and-gift defaults (90 days, 17 weeks) are the ones the notebook validated on the sample data.
+_DEFAULT_RULES = {"dead_days": 90, "overstock_weeks": 17,
+                  "seasons": ["Pre-Ramadan", "Back to school", "White Friday", "Pre-Eid al-Adha"]}
+GROUP_RULES = {
+    "Food and grocery": {"dead_days": 21, "overstock_weeks": 6, "seasons": ["Pre-Ramadan", "Ramadan", "Pre-Eid al-Adha", "Summer"]},
+    "Fashion": {"dead_days": 120, "overstock_weeks": 26, "seasons": ["Last 10 days of Ramadan", "Eid al-Fitr", "Back to school", "Summer"]},
+    "Electronics": {"dead_days": 90, "overstock_weeks": 12, "seasons": ["White Friday", "Back to school", "Pre-Ramadan"]},
+    "Home": {"dead_days": 90, "overstock_weeks": 17, "seasons": ["Pre-Ramadan", "Back to school", "White Friday", "Pre-Eid al-Adha"]},
+    "Health and beauty": {"dead_days": 120, "overstock_weeks": 17, "seasons": ["Pre-Ramadan", "Eid al-Fitr", "Summer", "Mother's Day"]},
+    "Gifts and personal items": {"dead_days": 180, "overstock_weeks": 26,
+                                 "seasons": ["Valentine's Day", "Mother's Day", "Eid al-Fitr", "New Year & Coptic Christmas"]},
+    "Books, sports and pets": {"dead_days": 150, "overstock_weeks": 26, "seasons": ["Back to school", "Summer"]},
+    "Hardware and building": {"dead_days": 180, "overstock_weeks": 26, "seasons": ["Summer", "Post-holiday lull"]},
+    "Cars": {"dead_days": 180, "overstock_weeks": 30, "seasons": ["Summer", "White Friday"]},
+    "Online selling": {"dead_days": 90, "overstock_weeks": 17, "seasons": ["White Friday", "Pre-Ramadan", "Back to school"]},
+    "Wholesale and distribution": {"dead_days": 60, "overstock_weeks": 12, "seasons": ["Pre-Ramadan", "Back to school", "Pre-Eid al-Adha"]},
+    "Services, food service and making": {"dead_days": 60, "overstock_weeks": 12, "seasons": ["Ramadan", "Summer"]},
+}
+TYPE_RULES = {
+    "Bakery": {"dead_days": 7, "overstock_weeks": 2},
+    "Fruit and vegetables": {"dead_days": 7, "overstock_weeks": 2},
+    "Butcher and poultry": {"dead_days": 10, "overstock_weeks": 3},
+    "Dairy and cheese": {"dead_days": 14, "overstock_weeks": 3},
+    "Nuts, coffee and spices": {"dead_days": 60, "overstock_weeks": 12},
+    "Mobiles and accessories": {"dead_days": 60, "overstock_weeks": 10},
+    "Furniture": {"dead_days": 180, "overstock_weeks": 26},
+    "Pharmacy": {"dead_days": 120, "overstock_weeks": 13},
+    "Gold and jewellery": {"dead_days": 365, "overstock_weeks": 52},
+    "Flowers": {"dead_days": 5, "overstock_weeks": 1},
+    "Tobacco": {"dead_days": 30, "overstock_weeks": 6},
+    "Restaurant or cafe": {"dead_days": 10, "overstock_weeks": 3},
+}
+
+
+def rules_for(business_type: str | None) -> dict:
+    t = (business_type or "").strip()
+    group = GROUP_OF.get(t, "Other")
+    return {"business_type": t or "Other", **_DEFAULT_RULES, **GROUP_RULES.get(group, {}), **TYPE_RULES.get(t, {})}

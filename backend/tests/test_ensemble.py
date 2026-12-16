@@ -38,3 +38,20 @@ def test_candidates_cover_the_benchmark():
     sn = ms.seasonal_naive(y_cat, horizon)
     assert sn.shape == (13, 3) and (sn.values >= 0).all()
     assert ms.wape([10, 10], [5, 15]) == 50.0
+
+
+def test_guard_falls_back_only_when_clearly_worse():
+    bt = [{"level": "Categories", "wape": 30.0, "baseline_wape": 29.0}, {"level": "Top products", "wape": 90.0, "baseline_wape": 70.0}]
+    assert F.guard(bt) == {"Top products"}
+    y_cat, y_prod, prod_cat, horizon, feats = _data()
+    res = F.ensemble_forecast(y_cat, y_prod, horizon, feats, lambda s: prod_cat.get(s, s))
+    g = F.apply_guard(dict(res), {"Store total"}, y_cat, y_prod, horizon)
+    assert np.allclose(g["tot"]["Store total"].values, g["cat"].sum(axis=1).values)          # still coherent
+    assert np.allclose(g["tot"]["Store total"].values, F.moving_average(y_cat, horizon).sum(axis=1).values)
+
+
+def test_tsb_handles_burst_sellers():
+    idx = pd.date_range("2025-01-03", periods=30, freq="7D")
+    y = pd.DataFrame({"burst": [0, 0, 6, 0, 0, 0, 5, 0, 0, 7] * 3, "none": [0] * 30}, index=idx)
+    out = ms.tsb(y, pd.date_range("2025-08-01", periods=4, freq="7D"))
+    assert 0.5 < out["burst"].iloc[0] < 4 and (out["none"] == 0).all()

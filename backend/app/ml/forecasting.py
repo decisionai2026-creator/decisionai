@@ -213,6 +213,48 @@ def ensemble_forecast(y_cat: pd.DataFrame, y_prod: pd.DataFrame, horizon, feats,
     return out
 
 
+GUARD_MARGIN = 1.10         # the model must not be more than 10% worse than the moving average on the shop's own data
+
+
+def guard(backtest: list[dict]) -> set[str]:
+    """Levels where the shop's own back-test shows the model clearly losing to the 8-week moving average.
+    For those levels the moving average is used instead, so a shop never gets a forecast worse than the simple rule."""
+    return {b["level"] for b in backtest if b["wape"] > b["baseline_wape"] * GUARD_MARGIN}
+
+
+def apply_guard(res: dict, levels: set[str], y_cat: pd.DataFrame, y_prod: pd.DataFrame, horizon) -> dict:
+    if "Categories" in levels:
+        res["cat"] = moving_average(y_cat, horizon)
+        res["Categories"] = "Moving average (safer for this shop)"
+        res["tot"] = res["cat"].sum(axis=1).to_frame("Store total")
+        res["Store total"] = "Sum of category forecasts"
+    if "Store total" in levels and "Categories" not in levels:      # keep the total coherent: scale the categories
+        ma = moving_average(y_cat, horizon).sum(axis=1)
+        k = (ma / res["tot"]["Store total"].replace(0, np.nan)).fillna(1.0)
+        res["cat"] = res["cat"].mul(k, axis=0)
+        res["tot"] = res["cat"].sum(axis=1).to_frame("Store total")
+        res["Store total"] = "Moving average (safer for this shop)"
+    if "Top products" in levels and y_prod.shape[1]:
+        res["prod"] = moving_average(y_prod, horizon)
+        res["Top products"] = "Moving average (safer for this shop)"
+    return res
+
+
+def score_levels(y_cat, y_prod, pred: dict, tr, te) -> list[dict]:
+    y_tot = y_cat.sum(axis=1).to_frame("Store total")
+    rows = []
+    for level, y, key in (("Categories", y_cat, "cat"), ("Store total", y_tot, "tot"), ("Top products", y_prod, "prod")):
+        if y.shape[1] == 0:
+            continue
+        base = moving_average(y.loc[tr], te)
+        rows.append({"level": level, "model": pred[level], "wape": round(wape(y.loc[te].values, pred[key][y.columns].values), 1),
+                     "total_error": round(total_error(y.loc[te].values, pred[key][y.columns].values), 1),
+                     "baseline": "Moving average (8 weeks)", "baseline_wape": round(wape(y.loc[te].values, base.values), 1),
+                     "baseline_total_error": round(total_error(y.loc[te].values, base.values), 1),
+                     "test_weeks": f"{te[0].date()} to {te[-1].date()}"})
+    return rows
+
+
 # ------------------------------------------------------------------------------------------------ run
 def forecast(sales: pd.DataFrame, as_of=None, horizon_weeks: int = HORIZON, run_backtest: bool = True) -> ForecastResult:
     """sales needs: invoice_datetime, product_id, category, quantity, line_total_egp."""
@@ -230,18 +272,10 @@ def forecast(sales: pd.DataFrame, as_of=None, horizon_weeks: int = HORIZON, run_
         # The last 13 known weeks are hidden; models are chosen on the weeks before them, then scored on them.
         tr, te = y_cat.index[:-13], y_cat.index[-13:]
         bt = ensemble_forecast(y_cat.loc[tr], y_prod.loc[tr], te, feats, cat_of)
-        for level, y, key in (("Categories", y_cat, "cat"), ("Store total", y_tot, "tot"), ("Top products", y_prod, "prod")):
-            if y.shape[1] == 0:
-                continue
-            pred = bt[key][y.columns]
-            base = moving_average(y.loc[tr], te)
-            backtest.append({"level": level, "model": bt[level], "wape": round(wape(y.loc[te].values, pred.values), 1),
-                             "total_error": round(total_error(y.loc[te].values, pred.values), 1),
-                             "baseline": "Moving average (8 weeks)", "baseline_wape": round(wape(y.loc[te].values, base.values), 1),
-                             "baseline_total_error": round(total_error(y.loc[te].values, base.values), 1),
-                             "test_weeks": f"{te[0].date()} to {te[-1].date()}"})
+        backtest = score_levels(y_cat, y_prod, bt, tr, te)
 
     res = ensemble_forecast(y_cat, y_prod, horizon, feats, cat_of)
+    res = apply_guard(res, guard(backtest), y_cat, y_prod, horizon)
     models = {k: res[k] for k in ("Categories", "Store total", "Top products")}
     return ForecastResult(as_of=as_of, weeks=horizon, categories=res["cat"], store_total=res["tot"]["Store total"],
                           top_products=res["prod"], history_total=y_tot["Store total"].iloc[-26:], history_categories=y_cat.iloc[-26:],
