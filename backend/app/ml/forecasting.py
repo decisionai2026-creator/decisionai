@@ -176,11 +176,14 @@ def _xgb_tuned(y_train, horizon, feats, cat_of):
 
 
 # ------------------------------------------------------------------------------------------------ automatic selection
-def auto_forecast(y_cat: pd.DataFrame, y_prod: pd.DataFrame, prod_cat: dict, horizon, feats, cat_of) -> dict:
+def auto_forecast(y_cat: pd.DataFrame, y_prod: pd.DataFrame, prod_cat: dict, horizon, feats, cat_of, n_folds: int = 3,
+                  pool: list[str] | None = None) -> dict:
     """Score every candidate on inner rolling back-tests (training data only), keep the best per level, refit, forecast."""
     from . import model_select as ms
     cands = ms.candidates(feats, cat_of)
-    ends = ms.folds(len(y_cat))
+    if pool:
+        cands = {k: v for k, v in cands.items() if k in pool}
+    ends = ms.folds(len(y_cat), n_folds)
     y_tot = y_cat.sum(axis=1).to_frame("Store total")
     out: dict = {"selection": {}}
     if not ends:                                     # too little history to compare models: the previous defaults

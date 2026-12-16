@@ -216,17 +216,17 @@ def predict(name: str, y: pd.DataFrame, horizon, cands: dict[str, Forecaster],
 
 
 def label(name: str) -> str:
-    """Readable model name for the screens and the report."""
-    names = {"ma8": "Moving average (8 weeks)", "snaive": "Same week last year", "prophet": "Prophet",
-             "prophet_mult": "Prophet (multiplicative events)"}
+    """Short readable model name for the screens (stored in a 60-character column)."""
+    names = {"ma8": "Moving avg", "snaive": "Last year", "prophet": "Prophet", "prophet_mult": "Prophet (x)"}
 
     def one(m: str) -> str:
         if m.startswith("xgb_"):
-            return f"XGBoost ({m[4:]})"
+            return f"XGBoost-{m[4:]}"
         if m.startswith("sum:"):
-            return f"Sum of categories ({one(m[4:])})"
+            return f"Σ {one(m[4:])}"
         if m.startswith("share:"):
-            return f"Category share ({one(m[6:])})"
+            return f"Share {one(m[6:])}"
         return names.get(m, m)
     ms = members(name)
-    return one(ms[0]) if len(ms) == 1 else "Average of " + " + ".join(one(m) for m in ms)
+    text = one(ms[0]) if len(ms) == 1 else "Avg " + " + ".join(one(m) for m in ms)
+    return text[:60]
