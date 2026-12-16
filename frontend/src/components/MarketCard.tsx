@@ -26,7 +26,7 @@ export function changeClass(m: MarketIndicator): string {
 
 export function MarketValue({ m, short }: { m: MarketIndicator; short?: boolean }) {
   const { t } = useI18n();
-  if (m.value === null) return <span className="muted small">{t('Waiting for the first update')}</span>;
+  if (m.value === null) return <span className="waiting muted small">{t('Waiting for the first update')}</span>;
   const unit = short ? SHORT_UNIT[m.unit] ?? m.unit : m.unit;
   return <>{num(m.value, m.decimals)}{m.unit === '%' ? '%' : ''} {m.unit !== '%' && <span className="unit muted small">{t(unit)}</span>}</>;
 }
