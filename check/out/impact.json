@@ -1,0 +1,276 @@
+{
+ "Home and kitchen": {
+  "profile": {
+   "business_type": "Home and kitchen",
+   "group": "Home",
+   "usd": 0.5,
+   "fuel": 0.05,
+   "gold": 0.0,
+   "capped": false,
+   "wait": 0.7,
+   "credit": 0.4,
+   "lag_weeks": 6,
+   "tip": "home"
+  },
+  "items": [
+   {
+    "kind": "cost",
+    "tone": "bad",
+    "egp": 67950,
+    "pct": 1.13,
+    "en": "Your restock cost is likely up about 1.1% (dollar +1.3%, fuel +9.9%): about EGP 67,950 more on your purchase plan, reaching your suppliers' prices within about 6 weeks.",
+    "ar": "تكلفة البضاعة الجاية غالباً هتزيد حوالي 1.1% (الدولار +1.3%، الوقود +9.9%): يعني حوالي 67,950 ج.م زيادة على خطة الشراء، وده هيوصل لأسعار الموردين خلال حوالي 6 أسابيع."
+   },
+   {
+    "kind": "stock",
+    "tone": "info",
+    "egp": 143164,
+    "pct": 1.13,
+    "en": "Stock you already have (bought at the old cost) will cost about EGP 143,164 more to replace. Price it at today's replacement cost, not what you paid.",
+    "ar": "البضاعة اللي عندك (اتشرت بالتكلفة القديمة) تعويضها هيكلف حوالي 143,164 ج.م زيادة. سعّرها بتكلفة النهارده، مش باللي دفعته."
+   },
+   {
+    "kind": "customers",
+    "tone": "bad",
+    "egp": null,
+    "pct": 1.6,
+    "en": "Inflation rose 1.6 points. Your customers can postpone what you sell, so expect slower sales. Push essentials and smaller items; hold back on bulky stock.",
+    "ar": "التضخم زاد 1.6 نقطة. زباينك يقدروا يأجلوا الشرا، فتوقع بيع أبطأ. ركّز على الأساسيات والقطع الصغيرة وقلل المخزون الكبير الحجم."
+   },
+   {
+    "kind": "interest",
+    "tone": "warning",
+    "egp": null,
+    "pct": 1.0,
+    "en": "The Central Bank raised rates by 1.0 point. The credit you give shops costs you more: shorten payment terms and follow up late payers in the Credit book.",
+    "ar": "البنك المركزي رفع الفايدة 1.0 نقطة. الآجل اللي بتديه للمحلات بقى بيكلفك أكتر: قصّر مدة السداد وتابع المتأخرين في دفتر الآجل."
+   }
+  ],
+  "plan_egp": 6004014.61,
+  "stock_egp": 12649757.68,
+  "note": "Estimates from the business profile; they get more exact as your own data grows."
+ },
+ "Mobiles and accessories": {
+  "profile": {
+   "business_type": "Mobiles and accessories",
+   "group": "Electronics",
+   "usd": 0.8,
+   "fuel": 0.03,
+   "gold": 0.0,
+   "capped": false,
+   "wait": 0.7,
+   "credit": 0.5,
+   "lag_weeks": 2,
+   "tip": "instalments"
+  },
+  "items": [
+   {
+    "kind": "cost",
+    "tone": "bad",
+    "egp": 78896,
+    "pct": 1.31,
+    "en": "Your restock cost is likely up about 1.3% (dollar +1.3%, fuel +9.9%): about EGP 78,896 more on your purchase plan, reaching your suppliers' prices within about 2 weeks.",
+    "ar": "تكلفة البضاعة الجاية غالباً هتزيد حوالي 1.3% (الدولار +1.3%، الوقود +9.9%): يعني حوالي 78,896 ج.م زيادة على خطة الشراء، وده هيوصل لأسعار الموردين خلال حوالي أسبوعين."
+   },
+   {
+    "kind": "stock",
+    "tone": "info",
+    "egp": 166224,
+    "pct": 1.31,
+    "en": "Stock you already have (bought at the old cost) will cost about EGP 166,224 more to replace. Price it at today's replacement cost, not what you paid.",
+    "ar": "البضاعة اللي عندك (اتشرت بالتكلفة القديمة) تعويضها هيكلف حوالي 166,224 ج.م زيادة. سعّرها بتكلفة النهارده، مش باللي دفعته."
+   },
+   {
+    "kind": "customers",
+    "tone": "bad",
+    "egp": null,
+    "pct": 1.6,
+    "en": "Inflation rose 1.6 points. Your customers can postpone what you sell, so expect slower sales. Offer instalment plans and keep cheaper models in stock.",
+    "ar": "التضخم زاد 1.6 نقطة. زباينك يقدروا يأجلوا الشرا، فتوقع بيع أبطأ. قدّم أنظمة تقسيط ووفّر الموديلات الأرخص."
+   },
+   {
+    "kind": "interest",
+    "tone": "warning",
+    "egp": null,
+    "pct": 1.0,
+    "en": "The Central Bank raised rates by 1.0 point. Instalments now cost customers more: offer short plans with your finance partners or a cash discount.",
+    "ar": "البنك المركزي رفع الفايدة 1.0 نقطة. التقسيط بقى أغلى على الزبون: قدّم أنظمة قصيرة مع شركات التمويل أو خصم للكاش."
+   }
+  ],
+  "plan_egp": 6004014.61,
+  "stock_egp": 12649757.68,
+  "note": "Estimates from the business profile; they get more exact as your own data grows."
+ },
+ "Gold and jewellery": {
+  "profile": {
+   "business_type": "Gold and jewellery",
+   "group": "Gifts and personal items",
+   "usd": 0.0,
+   "fuel": 0.01,
+   "gold": 0.9,
+   "capped": false,
+   "wait": 0.8,
+   "credit": 0.1,
+   "lag_weeks": 0,
+   "tip": "jewellery"
+  },
+  "items": [
+   {
+    "kind": "gold",
+    "tone": "info",
+    "egp": -552162,
+    "pct": -4.85,
+    "en": "Gold is down 4.8% in a month: the gold in your stock is worth about EGP 552,162 less. Lower gold brings jewellery buyers back: stock popular light pieces.",
+    "ar": "الدهب نزل 4.8% في شهر: الدهب اللي في مخزونك قيمته قلت حوالي 552,162 ج.م. نزول الدهب بيرجّع زباين المشغولات: وفّر القطع الخفيفة المطلوبة."
+   },
+   {
+    "kind": "customers",
+    "tone": "info",
+    "egp": null,
+    "pct": 1.6,
+    "en": "Inflation rose 1.6 points. Families buy gold to protect savings: keep bars and coins in stock and light jewellery pieces.",
+    "ar": "التضخم زاد 1.6 نقطة. الناس بتشتري دهب تحمي بيه فلوسها: وفّر السبائك والجنيهات الدهب والقطع الخفيفة."
+   }
+  ],
+  "plan_egp": 6004014.61,
+  "stock_egp": 12649757.68,
+  "note": "Estimates from the business profile; they get more exact as your own data grows."
+ },
+ "Pharmacy": {
+  "profile": {
+   "business_type": "Pharmacy",
+   "group": "Health and beauty",
+   "usd": 0.85,
+   "fuel": 0.03,
+   "gold": 0.0,
+   "capped": true,
+   "wait": 0.1,
+   "credit": 0.1,
+   "lag_weeks": 26,
+   "tip": "pharmacy"
+  },
+  "items": [
+   {
+    "kind": "cost",
+    "tone": "bad",
+    "egp": 82708,
+    "pct": 1.38,
+    "en": "Your restock cost is likely up about 1.4% (dollar +1.3%, fuel +9.9%): about EGP 82,708 more on your purchase plan, reaching your suppliers' prices after the next official price review.",
+    "ar": "تكلفة البضاعة الجاية غالباً هتزيد حوالي 1.4% (الدولار +1.3%، الوقود +9.9%): يعني حوالي 82,708 ج.م زيادة على خطة الشراء، وده هيوصل لأسعار الموردين بعد مراجعة الأسعار الرسمية الجاية."
+   },
+   {
+    "kind": "margin",
+    "tone": "bad",
+    "egp": 82708,
+    "pct": 1.38,
+    "en": "Medicine prices are set by the Drug Authority, so this comes out of your margin. Order fast-moving medicines before shortages and earn more on items with free prices (cosmetics, supplements, care products).",
+    "ar": "أسعار الأدوية بتحددها هيئة الدواء، فده بيتخصم من هامش ربحك. اطلب الأدوية السريعة بدري قبل النواقص، واكسب أكتر من الأصناف اللي سعرها حر (تجميل، مكملات، عناية)."
+   },
+   {
+    "kind": "customers",
+    "tone": "warning",
+    "egp": null,
+    "pct": 1.6,
+    "en": "Inflation rose 1.6 points. Customers keep buying but switch to cheaper choices. Medicine sales hold up; cosmetics and supplements slow first.",
+    "ar": "التضخم زاد 1.6 نقطة. الزباين هيفضلوا يشتروا بس هيختاروا الأرخص. مبيعات الأدوية بتفضل ثابتة؛ مستحضرات التجميل والمكملات بتقل الأول."
+   }
+  ],
+  "plan_egp": 6004014.61,
+  "stock_egp": 12649757.68,
+  "note": "Estimates from the business profile; they get more exact as your own data grows."
+ },
+ "Grocery": {
+  "profile": {
+   "business_type": "Grocery",
+   "group": "Food and grocery",
+   "usd": 0.35,
+   "fuel": 0.1,
+   "gold": 0.0,
+   "capped": false,
+   "wait": 0.2,
+   "credit": 0.1,
+   "lag_weeks": 4,
+   "tip": "food"
+  },
+  "items": [
+   {
+    "kind": "cost",
+    "tone": "bad",
+    "egp": 86338,
+    "pct": 1.44,
+    "en": "Your restock cost is likely up about 1.4% (dollar +1.3%, fuel +9.9%): about EGP 86,338 more on your purchase plan, reaching your suppliers' prices within about 4 weeks.",
+    "ar": "تكلفة البضاعة الجاية غالباً هتزيد حوالي 1.4% (الدولار +1.3%، الوقود +9.9%): يعني حوالي 86,338 ج.م زيادة على خطة الشراء، وده هيوصل لأسعار الموردين خلال حوالي 4 أسابيع."
+   },
+   {
+    "kind": "stock",
+    "tone": "info",
+    "egp": 181904,
+    "pct": 1.44,
+    "en": "Stock you already have (bought at the old cost) will cost about EGP 181,904 more to replace. Price it at today's replacement cost, not what you paid.",
+    "ar": "البضاعة اللي عندك (اتشرت بالتكلفة القديمة) تعويضها هيكلف حوالي 181,904 ج.م زيادة. سعّرها بتكلفة النهارده، مش باللي دفعته."
+   },
+   {
+    "kind": "customers",
+    "tone": "warning",
+    "egp": null,
+    "pct": 1.6,
+    "en": "Inflation rose 1.6 points. Customers keep buying but switch to cheaper choices. Stock smaller packs and the cheaper brands customers switch to.",
+    "ar": "التضخم زاد 1.6 نقطة. الزباين هيفضلوا يشتروا بس هيختاروا الأرخص. وفّر العبوات الصغيرة والماركات الأرخص اللي الزبون بيتحول لها."
+   }
+  ],
+  "plan_egp": 6004014.61,
+  "stock_egp": 12649757.68,
+  "note": "Estimates from the business profile; they get more exact as your own data grows."
+ },
+ "Building materials": {
+  "profile": {
+   "business_type": "Building materials",
+   "group": "Hardware and building",
+   "usd": 0.45,
+   "fuel": 0.25,
+   "gold": 0.0,
+   "capped": false,
+   "wait": 0.8,
+   "credit": 0.6,
+   "lag_weeks": 1,
+   "tip": "building"
+  },
+  "items": [
+   {
+    "kind": "cost",
+    "tone": "bad",
+    "egp": 183438,
+    "pct": 3.06,
+    "en": "Your restock cost is likely up about 3.1% (dollar +1.3%, fuel +9.9%): about EGP 183,438 more on your purchase plan, reaching your suppliers' prices this week.",
+    "ar": "تكلفة البضاعة الجاية غالباً هتزيد حوالي 3.1% (الدولار +1.3%، الوقود +9.9%): يعني حوالي 183,438 ج.م زيادة على خطة الشراء، وده هيوصل لأسعار الموردين الأسبوع ده."
+   },
+   {
+    "kind": "stock",
+    "tone": "info",
+    "egp": 386482,
+    "pct": 3.06,
+    "en": "Stock you already have (bought at the old cost) will cost about EGP 386,482 more to replace. Price it at today's replacement cost, not what you paid.",
+    "ar": "البضاعة اللي عندك (اتشرت بالتكلفة القديمة) تعويضها هيكلف حوالي 386,482 ج.م زيادة. سعّرها بتكلفة النهارده، مش باللي دفعته."
+   },
+   {
+    "kind": "customers",
+    "tone": "bad",
+    "egp": null,
+    "pct": 1.6,
+    "en": "Inflation rose 1.6 points. Your customers can postpone what you sell, so expect slower sales. Building slows: keep fast sizes in stock and avoid large orders of slow items.",
+    "ar": "التضخم زاد 1.6 نقطة. زباينك يقدروا يأجلوا الشرا، فتوقع بيع أبطأ. البناء بيبطأ: وفّر المقاسات السريعة وماتطلبش كميات كبيرة من الأصناف البطيئة."
+   },
+   {
+    "kind": "interest",
+    "tone": "warning",
+    "egp": null,
+    "pct": 1.0,
+    "en": "The Central Bank raised rates by 1.0 point. Contractors postpone projects and ask for more credit: keep credit limits and check the Credit book.",
+    "ar": "البنك المركزي رفع الفايدة 1.0 نقطة. المقاولين بيأجلوا المشاريع ويطلبوا آجل أكتر: التزم بسقف الآجل وراجع دفتر الآجل."
+   }
+  ],
+  "plan_egp": 6004014.61,
+  "stock_egp": 12649757.68,
+  "note": "Estimates from the business profile; they get more exact as your own data grows."
+ }
+}
