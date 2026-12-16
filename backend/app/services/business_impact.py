@@ -256,7 +256,7 @@ def impact(business_type: str | None, market: dict, kpis: dict | None = None) ->
     # 4. Interest rates
     rp = cbe.get("change_pts")
     if rp and prof["credit"] >= 0.4 and _recent(cbe, 75):
-        tip = CREDIT_TIP.get(prof["tip"], CREDIT_TIP["wholesale"])
+        tip = CREDIT_TIP.get(prof["tip"], CREDIT_TIP["instalments"])
         if rp > 0:
             en = f"The Central Bank raised rates by {rp:.1f} {'point' if rp == 1 else 'points'}. {tip[0]}"
             ar = f"البنك المركزي رفع الفايدة {rp:.1f} نقطة. {tip[1]}"

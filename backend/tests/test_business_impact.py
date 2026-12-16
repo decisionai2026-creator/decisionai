@@ -81,6 +81,7 @@ def test_interest_matters_for_instalments_and_credit_only():
     m = market(cbe=1.0)
     assert kinds(bi.impact("Home appliances", m)) == ["interest"]
     assert "Credit book" in bi.impact("Wholesale", m)["items"][0]["en"]
+    assert "Instalments" in bi.impact("Furniture", m)["items"][0]["en"]
     assert bi.impact("Grocery", m)["items"] == []
 
 
