@@ -1,10 +1,12 @@
 // Figma: Admin (8:483)
 import { useState, type FormEvent } from 'react';
 import { ErrorState, LoadingState } from '../components/Layout';
+import { MarketAdmin } from '../components/MarketAdmin';
 import { SeasonCalendar } from '../components/SeasonCalendar';
 import { Alert, Button, Card, Input, KpiCard, PageHeader, Pill, Toast } from '../components/ui';
 import { Link } from '../lib/router';
 import { api, ApiError } from '../lib/api';
+import { useAuth } from '../lib/auth';
 import { day, num } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import type { AdminOverview, Role } from '../lib/types';
@@ -13,6 +15,7 @@ import { useApi } from '../lib/useApi';
 const ROLES: Role[] = ['owner', 'manager', 'staff', 'admin'];
 
 export function AdminPage() {
+  const { user: me } = useAuth();
   const { t, lang } = useI18n();
   const { data, error, loading, reload } = useApi<AdminOverview>('/api/admin/overview');
   const [toast, setToast] = useState<string | null>(null);
@@ -128,6 +131,7 @@ export function AdminPage() {
         </div>
       </div>
       <SeasonCalendar onMessage={setToast} />
+      <MarketAdmin canEdit={me?.role === 'admin'} onMessage={setToast} />
       <Toast message={toast} onClose={() => setToast(null)} />
     </>
   );

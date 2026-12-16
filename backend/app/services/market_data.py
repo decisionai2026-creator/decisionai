@@ -1,0 +1,241 @@
+"""Economic indicators that change what a shop pays and sells: the dollar, gold, the EGX 30, fuel, inflation and
+interest rates.
+
+* Live (fetched every MARKET_SYNC_MINUTES, default hourly, and on demand from the Admin screen):
+  the dollar in pounds (ExchangeRate-API open access, updated once a day by the provider), the world gold price
+  converted to pounds per gram (21 and 24 carat), and the EGX 30 index.
+* Set by an admin when they are announced (there is no live feed for them): fuel prices (fuel pricing committee,
+  usually every three months), urban inflation (CAPMAS, monthly) and the Central Bank's interest rates.
+
+Every value is stored with its date and source, plus one point per day so screens can show the change.
+A failed fetch never stops the app: the last good value stays and is marked with its date.
+"""
+from __future__ import annotations
+
+import logging
+import threading
+import time
+from datetime import date, datetime, timedelta, timezone
+
+import httpx
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from .. import db as dbmod
+from ..config import settings
+from ..models import MarketPoint, MarketValue
+
+log = logging.getLogger(__name__)
+
+TROY_OUNCE_GRAMS = 31.1034768
+
+# key, label, unit, live?, decimals
+INDICATORS: list[dict] = [
+    {"key": "usd_egp", "label": "US dollar", "unit": "EGP", "live": True, "decimals": 2},
+    {"key": "gold_21k", "label": "Gold 21 carat", "unit": "EGP per gram", "live": True, "decimals": 0},
+    {"key": "gold_24k", "label": "Gold 24 carat", "unit": "EGP per gram", "live": True, "decimals": 0},
+    {"key": "egx30", "label": "EGX 30", "unit": "points", "live": True, "decimals": 0},
+    {"key": "fuel_92", "label": "Petrol 92", "unit": "EGP per litre", "live": False, "decimals": 2},
+    {"key": "fuel_95", "label": "Petrol 95", "unit": "EGP per litre", "live": False, "decimals": 2},
+    {"key": "fuel_80", "label": "Petrol 80", "unit": "EGP per litre", "live": False, "decimals": 2},
+    {"key": "diesel", "label": "Diesel", "unit": "EGP per litre", "live": False, "decimals": 2},
+    {"key": "inflation", "label": "Inflation (urban, yearly)", "unit": "%", "live": False, "decimals": 1},
+    {"key": "cbe_deposit", "label": "Central Bank deposit rate", "unit": "%", "live": False, "decimals": 2},
+    {"key": "cbe_lending", "label": "Central Bank lending rate", "unit": "%", "live": False, "decimals": 2},
+]
+BY_KEY = {i["key"]: i for i in INDICATORS}
+
+# Announced values, so the screen is right before an admin enters anything.
+# (key, value, effective date, source, the value before it and its date)
+DEFAULTS = [
+    ("fuel_92", 24.50, date(2026, 12, 10), "Fuel pricing committee, from 10 Dec 2026", 22.25, date(2026, 12, 9)),
+    ("fuel_95", 26.50, date(2026, 12, 10), "Fuel pricing committee, from 10 Dec 2026", 24.00, date(2026, 12, 9)),
+    ("fuel_80", 22.75, date(2026, 12, 10), "Fuel pricing committee, from 10 Dec 2026", 20.75, date(2026, 12, 9)),
+    ("diesel", 22.50, date(2026, 12, 10), "Fuel pricing committee, from 10 Dec 2026", 20.50, date(2026, 12, 9)),
+    ("inflation", 14.3, date(2026, 11, 30), "CAPMAS, November 2026", 12.7, date(2026, 10, 31)),
+    ("cbe_deposit", 20.00, date(2026, 11, 1), "Central Bank of Egypt, from 1 Nov 2026", 19.00, date(2026, 10, 31)),
+    ("cbe_lending", 21.00, date(2026, 11, 1), "Central Bank of Egypt, from 1 Nov 2026", 20.00, date(2026, 10, 31)),
+]
+
+LAST_SYNC: dict = {"at": None, "results": {}}
+HEADERS = {"User-Agent": "Mozilla/5.0 (Decisionai market data)", "Accept": "application/json"}
+
+
+# ---------------------------------------------------------------- reading the feeds
+
+def parse_fx(data: dict) -> tuple[float, date]:
+    """ExchangeRate-API open access: pounds per US dollar and the day the provider updated it."""
+    if data.get("result") != "success":
+        raise ValueError(f"exchange rate feed answered {data.get('result')!r}")
+    rate = float(data["rates"]["EGP"])
+    ts = data.get("time_last_update_unix")
+    day = datetime.fromtimestamp(ts, tz=timezone.utc).date() if ts else date.today()
+    return rate, day
+
+
+def parse_gold(data: dict) -> float:
+    """World gold spot price in US dollars per troy ounce."""
+    for k in ("spot_usd_oz", "price", "price_usd"):
+        if data.get(k):
+            return float(data[k])
+    if isinstance(data.get("xau"), dict) and data["xau"].get("price") and data["xau"].get("currency", "USD") == "USD":
+        return float(data["xau"]["price"])
+    raise ValueError("gold feed had no US dollar price")
+
+
+def gold_per_gram(usd_per_ounce: float, usd_egp: float) -> tuple[float, float]:
+    """(21 carat, 24 carat) in pounds per gram, from the world price. Shop prices add workmanship (مصنعية)."""
+    k24 = usd_per_ounce * usd_egp / TROY_OUNCE_GRAMS
+    return k24 * 21 / 24, k24
+
+
+def parse_egx(data: dict) -> tuple[float, date]:
+    """EGX 30 last value and its trading day from a Yahoo Finance chart answer."""
+    meta = data["chart"]["result"][0]["meta"]
+    value = float(meta["regularMarketPrice"])
+    ts = meta.get("regularMarketTime")
+    day = datetime.fromtimestamp(ts, tz=timezone.utc).date() if ts else date.today()
+    return value, day
+
+
+# ---------------------------------------------------------------- storing
+
+def _save(db: Session, key: str, value: float, day: date, source: str, note: str = "", user_id: int | None = None) -> None:
+    row = db.get(MarketValue, key)
+    if row is None:
+        db.add(MarketValue(key=key, value=value, as_of=day, source=source, note=note[:200], updated_by=user_id))
+    else:
+        row.value, row.as_of, row.source, row.note, row.updated_by = value, day, source, note[:200], user_id
+    point = db.scalar(select(MarketPoint).where(MarketPoint.key == key, MarketPoint.day == day))
+    if point is None:
+        db.add(MarketPoint(key=key, day=day, value=value))
+    else:
+        point.value = value
+
+
+def seed_defaults(db: Session) -> None:
+    """Announced fuel prices, inflation and interest rates, the first time the app starts."""
+    for key, value, day, note, before, before_day in DEFAULTS:
+        if db.get(MarketValue, key) is None:
+            db.add(MarketPoint(key=key, day=before_day, value=before))
+            _save(db, key, value, day, "default", note)
+    db.commit()
+
+
+def sync(db: Session, client: httpx.Client | None = None) -> dict:
+    """Fetch the live indicators. Each feed is tried on its own; a failure keeps the last good value."""
+    own = client is None
+    client = client or httpx.Client(timeout=20, follow_redirects=True, headers=HEADERS)
+    results: dict[str, str] = {}
+    try:
+        usd = None
+        try:
+            usd, day = parse_fx(client.get(settings.market_fx_url).json())
+            _save(db, "usd_egp", usd, day, "live", "ExchangeRate-API")
+            results["usd_egp"] = "ok"
+        except Exception as e:  # noqa: BLE001 - a feed may be down; the app keeps working
+            results["usd_egp"] = f"failed: {e}"[:200]
+            row = db.get(MarketValue, "usd_egp")
+            usd = row.value if row else None
+        try:
+            if usd is None:
+                raise ValueError("no dollar price yet to convert gold to pounds")
+            k21, k24 = gold_per_gram(parse_gold(client.get(settings.market_gold_url).json()), usd)
+            today = date.today()
+            _save(db, "gold_21k", k21, today, "live", "World price converted to pounds; shop prices add workmanship")
+            _save(db, "gold_24k", k24, today, "live", "World price converted to pounds; shop prices add workmanship")
+            results["gold"] = "ok"
+        except Exception as e:  # noqa: BLE001
+            results["gold"] = f"failed: {e}"[:200]
+        try:
+            value, day = parse_egx(client.get(settings.market_egx_url).json())
+            _save(db, "egx30", value, day, "live", "Egyptian Exchange, delayed quote")
+            results["egx30"] = "ok"
+        except Exception as e:  # noqa: BLE001
+            results["egx30"] = f"failed: {e}"[:200]
+        db.commit()
+    finally:
+        if own:
+            client.close()
+    LAST_SYNC.update(at=datetime.now(timezone.utc).isoformat(timespec="seconds"), results=results)
+    bad = [k for k, v in results.items() if v != "ok"]
+    if bad:
+        log.warning("market data: %s", {k: results[k] for k in bad})
+    return results
+
+
+def set_value(db: Session, key: str, value: float, day: date, note: str, user_id: int | None) -> None:
+    """An admin enters an announced value (new fuel prices, this month's inflation, a rate decision)."""
+    _save(db, key, value, day, "admin", note or "Entered by admin", user_id)
+    db.commit()
+
+
+# ---------------------------------------------------------------- reading for the screens
+
+def _change(points: list[MarketPoint], live: bool) -> tuple[float | None, str | None]:
+    """Change against about a month ago for live values, against the previous value for announced ones."""
+    if len(points) < 2:
+        return None, None
+    last = points[-1]
+    if live:
+        target = last.day - timedelta(days=30)
+        base = next((p for p in points if p.day >= target and p.day < last.day), None)
+    else:
+        base = next((p for p in reversed(points[:-1]) if p.value != last.value), None)
+    if base is None or not base.value:
+        return None, None
+    return round((last.value - base.value) / base.value * 100, 2), base.day.isoformat()
+
+
+def payload(db: Session) -> dict:
+    rows = {r.key: r for r in db.scalars(select(MarketValue)).all()}
+    since = date.today() - timedelta(days=400)
+    hist: dict[str, list[MarketPoint]] = {}
+    for p in db.scalars(select(MarketPoint).where(MarketPoint.day >= since).order_by(MarketPoint.key, MarketPoint.day)).all():
+        hist.setdefault(p.key, []).append(p)
+    out = []
+    for ind in INDICATORS:
+        r = rows.get(ind["key"])
+        pts = hist.get(ind["key"], [])
+        change, change_since = _change(pts, ind["live"])
+        out.append({**ind, "value": None if r is None else round(r.value, 4), "as_of": None if r is None else r.as_of.isoformat(),
+                    "source": None if r is None else r.source, "note": "" if r is None else r.note,
+                    "change_pct": change, "change_since": change_since,
+                    "stale": bool(ind["live"] and r is not None and (date.today() - r.as_of).days > 4),
+                    "history": [{"day": p.day.isoformat(), "value": round(p.value, 4)} for p in pts[-60:]]})
+    return {"indicators": out, "live": settings.market_sync_minutes > 0, "every_minutes": settings.market_sync_minutes,
+            "last_sync": LAST_SYNC["at"], "results": LAST_SYNC["results"],
+            "attribution": {"label": "Rates by ExchangeRate-API", "url": "https://www.exchangerate-api.com"}}
+
+
+def demo_payload() -> dict:
+    """What the demo website shows (no server): the announced values only."""
+    ind = []
+    for i in INDICATORS:
+        d = next((x for x in DEFAULTS if x[0] == i["key"]), None)
+        change = None if d is None else round((d[1] - d[4]) / d[4] * 100, 2)
+        ind.append({**i, "value": None if d is None else d[1], "as_of": None if d is None else d[2].isoformat(),
+                    "source": None if d is None else "default", "note": "" if d is None else d[3], "change_pct": change,
+                    "change_since": None if d is None else d[5].isoformat(), "stale": False, "history": []})
+    return {"indicators": ind, "live": False, "every_minutes": 0, "last_sync": None, "results": {},
+            "attribution": {"label": "Rates by ExchangeRate-API", "url": "https://www.exchangerate-api.com"}}
+
+
+# ---------------------------------------------------------------- background refresh
+
+def _loop() -> None:
+    while True:
+        try:
+            with dbmod.SessionLocal() as db:
+                sync(db)
+        except Exception:  # noqa: BLE001
+            log.exception("market data loop")
+        time.sleep(max(5, settings.market_sync_minutes) * 60)
+
+
+def start_background_sync() -> None:
+    """Seed announced values now, then fetch live values in a background thread (startup never waits)."""
+    with dbmod.SessionLocal() as db:
+        seed_defaults(db)
+    if settings.market_sync_minutes > 0:
+        threading.Thread(target=_loop, name="market-sync", daemon=True).start()

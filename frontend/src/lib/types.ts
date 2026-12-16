@@ -231,3 +231,14 @@ export interface Report {
   highlights: { key: string; values: Record<string, string | number> }[];
   periods: { start: string; end: string; en: string }[];
 }
+
+// Market data (services/market_data.py)
+export type MarketIndicator = {
+  key: string; label: string; unit: string; live: boolean; decimals: number;
+  value: number | null; as_of: string | null; source: 'live' | 'admin' | 'default' | null; note: string;
+  change_pct: number | null; change_since: string | null; stale: boolean; history: { day: string; value: number }[];
+};
+export type MarketData = {
+  indicators: MarketIndicator[]; live: boolean; every_minutes: number; last_sync: string | null;
+  results: Record<string, string>; attribution: { label: string; url: string };
+};
