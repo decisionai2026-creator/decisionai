@@ -10,7 +10,7 @@ const AR: Record<string, string> = {
   'Petrol 92': 'بنزين 92', 'Petrol 95': 'بنزين 95', 'Petrol 80': 'بنزين 80', 'Diesel': 'سولار',
   'Inflation (urban, yearly)': 'التضخم السنوي (الحضر)', 'Central Bank deposit rate': 'سعر الإيداع (البنك المركزي)',
   'Central Bank lending rate': 'سعر الإقراض (البنك المركزي)', 'EGP': 'ج.م', 'EGP per gram': 'ج.م للجرام',
-  'EGP per litre': 'ج.م للتر', 'points': 'نقطة', 'Live': 'مباشر', 'Indicator': 'المؤشر', 'Update now': 'حدّث الآن',
+  'EGP per litre': 'ج.م للتر', 'points': 'نقطة', 'pts': 'نقطة', 'EGP/g': 'ج.م/جم', 'EGP/L': 'ج.م/لتر', 'Live': 'مباشر', 'Indicator': 'المؤشر', 'Update now': 'حدّث الآن',
   'Waiting for the first update': 'في انتظار أول تحديث', 'Not updated lately': 'لم يتحدث مؤخراً',
   'Dollar, gold and EGX 30 update live': 'الدولار والذهب ومؤشر EGX 30 يتحدثوا تلقائياً', 'Announced values': 'قيم معلنة',
   'Rising costs (dollar, fuel, inflation, interest) are red. Gold is the world price in pounds; shop prices add workmanship.':
