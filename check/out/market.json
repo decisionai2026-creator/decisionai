@@ -1,0 +1,279 @@
+{
+ "results": {
+  "usd_egp": "ok",
+  "gold": "ok",
+  "egx30": "ok"
+ },
+ "indicators": [
+  {
+   "key": "usd_egp",
+   "label": "US dollar",
+   "unit": "EGP",
+   "live": true,
+   "decimals": 2,
+   "value": 54.15,
+   "as_of": "2026-12-16",
+   "source": "live",
+   "note": "Yahoo Finance",
+   "change_pct": null,
+   "change_pts": null,
+   "change_since": null,
+   "stale": false,
+   "history": [
+    {
+     "day": "2026-12-16",
+     "value": 54.15
+    }
+   ]
+  },
+  {
+   "key": "gold_21k",
+   "label": "Gold 21 carat",
+   "unit": "EGP per gram",
+   "live": true,
+   "decimals": 0,
+   "value": 5522.8022,
+   "as_of": "2026-12-16",
+   "source": "live",
+   "note": "World price converted to pounds; shop prices add workmanship",
+   "change_pct": null,
+   "change_pts": null,
+   "change_since": null,
+   "stale": false,
+   "history": [
+    {
+     "day": "2026-12-16",
+     "value": 5522.8022
+    }
+   ]
+  },
+  {
+   "key": "gold_24k",
+   "label": "Gold 24 carat",
+   "unit": "EGP per gram",
+   "live": true,
+   "decimals": 0,
+   "value": 6311.774,
+   "as_of": "2026-12-16",
+   "source": "live",
+   "note": "World price converted to pounds; shop prices add workmanship",
+   "change_pct": null,
+   "change_pts": null,
+   "change_since": null,
+   "stale": false,
+   "history": [
+    {
+     "day": "2026-12-16",
+     "value": 6311.774
+    }
+   ]
+  },
+  {
+   "key": "egx30",
+   "label": "EGX 30",
+   "unit": "points",
+   "live": true,
+   "decimals": 0,
+   "value": 49005.8,
+   "as_of": "2026-12-16",
+   "source": "live",
+   "note": "Egyptian Exchange, delayed quote",
+   "change_pct": null,
+   "change_pts": null,
+   "change_since": null,
+   "stale": false,
+   "history": [
+    {
+     "day": "2026-12-16",
+     "value": 49005.8
+    }
+   ]
+  },
+  {
+   "key": "fuel_92",
+   "label": "Petrol 92",
+   "unit": "EGP per litre",
+   "live": false,
+   "decimals": 2,
+   "value": 24.5,
+   "as_of": "2026-12-10",
+   "source": "default",
+   "note": "Fuel pricing committee, from 10 Dec 2026",
+   "change_pct": 10.11,
+   "change_pts": null,
+   "change_since": "2026-12-09",
+   "stale": false,
+   "history": [
+    {
+     "day": "2026-12-09",
+     "value": 22.25
+    },
+    {
+     "day": "2026-12-10",
+     "value": 24.5
+    }
+   ]
+  },
+  {
+   "key": "fuel_95",
+   "label": "Petrol 95",
+   "unit": "EGP per litre",
+   "live": false,
+   "decimals": 2,
+   "value": 26.5,
+   "as_of": "2026-12-10",
+   "source": "default",
+   "note": "Fuel pricing committee, from 10 Dec 2026",
+   "change_pct": 10.42,
+   "change_pts": null,
+   "change_since": "2026-12-09",
+   "stale": false,
+   "history": [
+    {
+     "day": "2026-12-09",
+     "value": 24.0
+    },
+    {
+     "day": "2026-12-10",
+     "value": 26.5
+    }
+   ]
+  },
+  {
+   "key": "fuel_80",
+   "label": "Petrol 80",
+   "unit": "EGP per litre",
+   "live": false,
+   "decimals": 2,
+   "value": 22.75,
+   "as_of": "2026-12-10",
+   "source": "default",
+   "note": "Fuel pricing committee, from 10 Dec 2026",
+   "change_pct": 9.64,
+   "change_pts": null,
+   "change_since": "2026-12-09",
+   "stale": false,
+   "history": [
+    {
+     "day": "2026-12-09",
+     "value": 20.75
+    },
+    {
+     "day": "2026-12-10",
+     "value": 22.75
+    }
+   ]
+  },
+  {
+   "key": "diesel",
+   "label": "Diesel",
+   "unit": "EGP per litre",
+   "live": false,
+   "decimals": 2,
+   "value": 22.5,
+   "as_of": "2026-12-10",
+   "source": "default",
+   "note": "Fuel pricing committee, from 10 Dec 2026",
+   "change_pct": 9.76,
+   "change_pts": null,
+   "change_since": "2026-12-09",
+   "stale": false,
+   "history": [
+    {
+     "day": "2026-12-09",
+     "value": 20.5
+    },
+    {
+     "day": "2026-12-10",
+     "value": 22.5
+    }
+   ]
+  },
+  {
+   "key": "inflation",
+   "label": "Inflation (urban, yearly)",
+   "unit": "%",
+   "live": false,
+   "decimals": 1,
+   "value": 14.3,
+   "as_of": "2026-11-30",
+   "source": "default",
+   "note": "CAPMAS, November 2026",
+   "change_pct": null,
+   "change_pts": 1.6,
+   "change_since": "2026-10-31",
+   "stale": false,
+   "history": [
+    {
+     "day": "2026-10-31",
+     "value": 12.7
+    },
+    {
+     "day": "2026-11-30",
+     "value": 14.3
+    }
+   ]
+  },
+  {
+   "key": "cbe_deposit",
+   "label": "Central Bank deposit rate",
+   "unit": "%",
+   "live": false,
+   "decimals": 2,
+   "value": 20.0,
+   "as_of": "2026-11-01",
+   "source": "default",
+   "note": "Central Bank of Egypt, from 1 Nov 2026",
+   "change_pct": null,
+   "change_pts": 1.0,
+   "change_since": "2026-10-31",
+   "stale": false,
+   "history": [
+    {
+     "day": "2026-10-31",
+     "value": 19.0
+    },
+    {
+     "day": "2026-11-01",
+     "value": 20.0
+    }
+   ]
+  },
+  {
+   "key": "cbe_lending",
+   "label": "Central Bank lending rate",
+   "unit": "%",
+   "live": false,
+   "decimals": 2,
+   "value": 21.0,
+   "as_of": "2026-11-01",
+   "source": "default",
+   "note": "Central Bank of Egypt, from 1 Nov 2026",
+   "change_pct": null,
+   "change_pts": 1.0,
+   "change_since": "2026-10-31",
+   "stale": false,
+   "history": [
+    {
+     "day": "2026-10-31",
+     "value": 20.0
+    },
+    {
+     "day": "2026-11-01",
+     "value": 21.0
+    }
+   ]
+  }
+ ],
+ "live": true,
+ "every_minutes": 60,
+ "last_sync": "2026-12-16T17:54:57+00:00",
+ "auto_check": false,
+ "check_every_hours": 24,
+ "last_check": null,
+ "check_results": {},
+ "attribution": {
+  "label": "Rates by ExchangeRate-API",
+  "url": "https://www.exchangerate-api.com"
+ }
+}
