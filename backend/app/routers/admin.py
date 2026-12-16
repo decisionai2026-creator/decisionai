@@ -12,6 +12,7 @@ from ..deps import latest_run, require_roles
 from ..models import ROLES, AlertDelivery, Invoice, ModelRun, Upload, User
 from ..security import hash_password
 from ..ml import calendar_eg as cal
+from ..config import settings
 from ..services import calendar_sync, market_data
 from ..services.notify import channels_status
 from .uploads import _background_run
@@ -139,6 +140,15 @@ class MarketValueIn(BaseModel):
 def market_sync_now(user: User = Depends(PLATFORM_ADMINS), db: Session = Depends(get_db)):
     """Fetch the dollar, gold and EGX 30 now."""
     results = market_data.sync(db)
+    return {"results": results, **market_data.payload(db)}
+
+
+@router.post("/market/check")
+def market_check_now(user: User = Depends(PLATFORM_ADMINS), db: Session = Depends(get_db)):
+    """Ask the AI to read the latest fuel prices, inflation and Central Bank rates now (needs ANTHROPIC_API_KEY)."""
+    if not settings.anthropic_api_key:
+        raise HTTPException(422, "Automatic checks need ANTHROPIC_API_KEY in the server settings.")
+    results = market_data.check_announced(db)
     return {"results": results, **market_data.payload(db)}
 
 

@@ -11,7 +11,8 @@ res = api('/api/admin/market/sync', admin, 'POST')
 json.dump(res, open('check/out/market.json', 'w'), indent=1)
 print('SYNC', res['results'])
 for i in res['indicators']:
-    print('IND', i['key'], i['value'], i['as_of'], i['source'], i['change_pct'])
+    print('IND', i['key'], i['value'], i['as_of'], i['source'], i['note'], i['change_pct'])
+print('AUTO', res.get('auto_check'), res.get('every_minutes'))
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
