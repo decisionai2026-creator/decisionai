@@ -1,0 +1,71 @@
+/home/runner/work/decisionai/decisionai/backend/scripts/benchmark_models.py:39: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  feats = cal.weekly_features(y_cat.index[0] - pd.Timedelta(days=6), y_cat.index[-1])
+104 weeks, 12 categories, 10 top products
+window 2025-03-07 to 2025-05-30
+Importing plotly failed. Interactive plots will not work.
+window 2025-06-06 to 2025-08-29
+window 2025-09-05 to 2025-11-28
+
+== Categories (mean WAPE over 3 windows)
+  prophet        WAPE  39.36%   total error  21.77%
+  previous       WAPE  39.36%   total error  21.77% <-- previous
+  auto           WAPE  40.49%   total error  23.60% <-- automatic
+  prophet_mult   WAPE  40.63%   total error  24.00%
+  xgb_C          WAPE  40.87%   total error  23.93%
+  ma8            WAPE  41.14%   total error  28.09%
+  xgb_F          WAPE  42.00%   total error  25.04%
+  xgb_B          WAPE  43.07%   total error  26.63%
+  xgb_E          WAPE  44.41%   total error  25.74%
+  xgb_A          WAPE  45.21%   total error  27.11%
+  xgb_D          WAPE  46.10%   total error  28.39%
+  snaive         WAPE  54.24%   total error  27.55%
+
+== Store total (mean WAPE over 3 windows)
+  ma8            WAPE  17.27%   total error   4.75%
+  prophet        WAPE  18.74%   total error   8.65%
+  xgb_F          WAPE  18.88%   total error   7.53%
+  prophet_mult   WAPE  19.03%   total error   9.12%
+  auto           WAPE  19.45%   total error   6.27% <-- automatic
+  xgb_C          WAPE  19.52%   total error   7.72%
+  previous       WAPE  21.37%   total error   7.82% <-- previous
+  xgb_E          WAPE  21.54%   total error   7.64%
+  xgb_B          WAPE  21.84%   total error   8.27%
+  xgb_D          WAPE  22.68%   total error   9.59%
+  xgb_A          WAPE  22.75%   total error   9.95%
+  snaive         WAPE  27.24%   total error   6.20%
+
+== Top products (mean WAPE over 3 windows)
+  xgb_E          WAPE  78.19%   total error  40.29%
+  xgb_C          WAPE  78.60%   total error  34.84%
+  xgb_A          WAPE  79.62%   total error  43.08%
+  xgb_F          WAPE  79.82%   total error  40.53%
+  xgb_B          WAPE  79.96%   total error  39.63%
+  xgb_D          WAPE  81.84%   total error  42.26%
+  previous       WAPE  82.32%   total error  43.24% <-- previous
+  auto           WAPE  82.99%   total error  35.90% <-- automatic
+  ma8            WAPE  84.42%   total error  48.69%
+  prophet        WAPE  90.62%   total error  43.96%
+  prophet_mult   WAPE 102.39%   total error  65.69%
+  snaive         WAPE 142.00%   total error  86.99%
+
+chosen: [
+ {
+  "window": "2025-03-07 to 2025-05-30",
+  "Categories": "avg(ma8+snaive+xgb_B)",
+  "Store total": "avg(sum:xgb_F+sum:xgb_B+xgb_A+xgb_E)",
+  "Top products": "xgb_C"
+ },
+ {
+  "window": "2025-06-06 to 2025-08-29",
+  "Categories": "avg(ma8+xgb_F)",
+  "Store total": "sum:xgb_F",
+  "Top products": "avg(xgb_B+xgb_F+xgb_C)"
+ },
+ {
+  "window": "2025-09-05 to 2025-11-28",
+  "Categories": "avg(xgb_C+ma8+prophet)",
+  "Store total": "ma8",
+  "Top products": "share:prophet"
+ }
+]
+seconds per automatic run: [16.0, 17.4, 23.9]
