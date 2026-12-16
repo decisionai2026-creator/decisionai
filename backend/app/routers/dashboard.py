@@ -30,7 +30,8 @@ def overview(user: User = Depends(current_user), db: Session = Depends(get_db)):
     urgent = db.scalars(select(ProductRecommendation).where(ProductRecommendation.run_id == run.id,
                         ProductRecommendation.action == "Restock – urgent").order_by(ProductRecommendation.priority_egp.desc()).limit(5)).all()
     events = cal.upcoming_events(run.today)        # live, so corrected season dates show at once
-    season = next((e for e in events if e["event"] in ("Pre-Ramadan", "Back to school", "White Friday", "Pre-Eid al-Adha")), None)
+    watch = (run.info.get("rules") or {}).get("seasons") or ["Pre-Ramadan", "Back to school", "White Friday", "Pre-Eid al-Adha"]
+    season = next((e for e in events if e["event"] in watch), None)          # the seasons that matter to this trade
     return {
         "data_up_to": str(run.today), "forecast_weeks": run.info.get("forecast_weeks", []),
         "kpis": {x: k.get(x) for x in ("period_label", "sales_ytd_egp", "sales_growth_pct", "units_growth_pct", "gross_margin_pct",

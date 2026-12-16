@@ -24,7 +24,8 @@ def next_order_date(today: pd.Timestamp, day_name: str) -> pd.Timestamp:
     return today + pd.Timedelta(days=(DAY[day_name] - today.weekday()) % 7 or 7)
 
 
-def products_plan(sales, products, suppliers, stock, cat_fc: pd.DataFrame, today) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+def products_plan(sales, products, suppliers, stock, cat_fc: pd.DataFrame, today, dead_days: int = DEAD_DAYS,
+                  overstock_weeks: int = OVERSTOCK_WEEKS) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     """
     sales:     invoice_datetime, product_id, category, quantity, line_total_egp
     products:  product_id, description, category, supplier_id, case_size, lead_time_days, unit_cost_egp, wholesale_price_egp
@@ -53,7 +54,7 @@ def products_plan(sales, products, suppliers, stock, cat_fc: pd.DataFrame, today
 
     fc = cat_fc.reindex(columns=sorted(set(cat_fc.columns) | set(p.category)), fill_value=0)
     F = pd.DataFrame(np.outer(p.share.values, np.ones(h)) * fc[p.category].T.values, index=p.product_id, columns=cat_fc.index)
-    dead = (p.days_since_sale > DEAD_DAYS).values
+    dead = (p.days_since_sale > dead_days).values
     F.loc[dead] = 0
     p["fc_4w"], p["fc_13w"] = F.iloc[:, :4].sum(axis=1).values, F.sum(axis=1).values
     p["fc_weekly"] = p.fc_13w / h
@@ -98,13 +99,13 @@ def products_plan(sales, products, suppliers, stock, cat_fc: pd.DataFrame, today
     rising = set(growth[growth >= RISING_PCT].index)
 
     def decide(r):
-        if r.stock_on_hand > 0 and r.days_since_sale > DEAD_DAYS:
+        if r.stock_on_hand > 0 and r.days_since_sale > dead_days:
             return "Clear – dead stock"
         if r.order_qty > 0:
             return "Restock – urgent" if r.weeks_of_cover < r.lead_time_weeks else "Restock"
-        if r.fc_weekly > 0 and r.weeks_of_cover > OVERSTOCK_WEEKS:
+        if r.fc_weekly > 0 and r.weeks_of_cover > overstock_weeks:
             return "Discount – overstock"
-        if r.category in rising and r.abc in ("A", "B") and 4 <= r.weeks_of_cover <= OVERSTOCK_WEEKS:
+        if r.category in rising and r.abc in ("A", "B") and min(4, overstock_weeks) <= r.weeks_of_cover <= overstock_weeks:
             return "Promote"
         return "No action"
     p["action"] = p.apply(decide, axis=1)

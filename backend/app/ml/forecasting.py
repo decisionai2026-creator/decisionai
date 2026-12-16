@@ -1,9 +1,11 @@
 """Weekly demand forecasting (from Notebook 2).
 
-Levels and models (chosen in the notebook by test-set WAPE):
-  * categories     -> Prophet with Egyptian calendar regressors (fallback: ridge regression on the same features)
-  * store total    -> XGBoost, settings chosen on the last 13 training weeks (fallback: sklearn gradient boosting)
-  * top products   -> XGBoost pooled across products
+Levels and models (chosen by scripts/benchmark_models.py: 3 rolling 13-week test windows, 300+ candidates and
+averages compared, results in bench/):
+  * categories     -> average of Prophet (Egyptian calendar regressors) and pooled, regularised XGBoost
+  * store total    -> sum of the category forecasts (coherent: the total equals its parts)
+  * top products   -> average of the category forecast x the product's share, and pooled XGBoost on the products
+The previous single models (Prophet; XGBoost tuned on one 13-week window) are kept below for the benchmark.
 Every run also back-tests on the last 13 known weeks and compares with an 8-week moving average, so the
 Admin screen can show whether the models beat the baseline on the store's own data.
 """
@@ -174,6 +176,85 @@ def _xgb_tuned(y_train, horizon, feats, cat_of):
     return _xgb(y_train, horizon, feats, cat_of, XGB_CONFIGS[min(scores, key=scores.get)])
 
 
+# ------------------------------------------------------------------------------------------------ the ensemble
+ENSEMBLE_XGB = "C"          # the regularised XGBoost setting (shallow trees, strong L2): steadiest in the benchmark
+LABELS = {"Categories": "Prophet + XGBoost (average)", "Store total": "Sum of category forecasts",
+          "Top products": "Category share + XGBoost (average)"}
+
+
+def ensemble_forecast(y_cat: pd.DataFrame, y_prod: pd.DataFrame, horizon, feats, cat_of) -> dict:
+    """The forecasting recipe chosen by scripts/benchmark_models.py (3 rolling 13-week windows on the sample data):
+      categories   = average of Prophet (Egyptian calendar regressors) and pooled XGBoost-C
+      store total  = sum of the category forecasts, so the total always equals its parts
+      top products = average of (category Prophet forecast x the product's share of its category over 26 weeks)
+                     and pooled XGBoost-C on the products themselves
+    Averaging a trend-and-events model with a lag-based tree model cancels part of each one's error."""
+    from . import model_select as ms
+    p_cat, p_name = ms.prophet(y_cat, horizon, feats, cat_of)
+    x_cat, x_name = ms.xgb(y_cat, horizon, feats, cat_of, ms.XGB_GRID[ENSEMBLE_XGB])
+    cat = (p_cat + x_cat[p_cat.columns]) / 2
+    out = {"cat": cat, "tot": cat.sum(axis=1).to_frame("Store total"), **LABELS}
+    if p_name != "Prophet" or x_name != "XGBoost":                 # a fallback library is in use: say so on screen
+        out["Categories"] = f"{p_name} + {x_name} (average)"[:60]
+    if y_prod.shape[1]:
+        last = y_cat.index[-26:]
+        x_prod, _ = ms.xgb(y_prod, horizon, feats, cat_of, ms.XGB_GRID[ENSEMBLE_XGB])
+        cols = {}
+        for p in y_prod.columns:
+            c = cat_of(p)
+            if c in y_cat:
+                share = y_prod.loc[last, p].sum() / max(y_cat.loc[last, c].sum(), 1e-9)
+                cols[p] = (p_cat[c] * share + x_prod[p]) / 2
+            else:
+                cols[p] = x_prod[p]
+        out["prod"] = pd.DataFrame(cols, index=horizon)
+    else:
+        out["prod"], out["Top products"] = pd.DataFrame(index=horizon), "none"
+    return out
+
+
+GUARD_MARGIN = 1.10         # the model must not be more than 10% worse than the moving average on the shop's own data
+
+
+def guard(backtest: list[dict]) -> set[str]:
+    """Levels where the shop's own back-test shows the model clearly losing to the 8-week moving average.
+    For those levels the moving average is used instead, so a shop never gets a forecast worse than the simple rule."""
+    return {b["level"] for b in backtest if b["wape"] > b["baseline_wape"] * GUARD_MARGIN}
+
+
+def apply_guard(res: dict, levels: set[str], y_cat: pd.DataFrame, y_prod: pd.DataFrame, horizon) -> dict:
+    if "Categories" in levels:
+        res["cat"] = moving_average(y_cat, horizon)
+        res["Categories"] = "Moving average (safer for this shop)"
+        res["tot"] = res["cat"].sum(axis=1).to_frame("Store total")
+        res["Store total"] = "Sum of category forecasts"
+    if "Store total" in levels and "Categories" not in levels:      # keep the total coherent: scale the categories
+        ma = moving_average(y_cat, horizon).sum(axis=1)
+        k = (ma / res["tot"]["Store total"].replace(0, np.nan)).fillna(1.0)
+        res["cat"] = res["cat"].mul(k, axis=0)
+        res["tot"] = res["cat"].sum(axis=1).to_frame("Store total")
+        res["Store total"] = "Moving average (safer for this shop)"
+    if "Top products" in levels and y_prod.shape[1]:
+        res["prod"] = moving_average(y_prod, horizon)
+        res["Top products"] = "Moving average (safer for this shop)"
+    return res
+
+
+def score_levels(y_cat, y_prod, pred: dict, tr, te) -> list[dict]:
+    y_tot = y_cat.sum(axis=1).to_frame("Store total")
+    rows = []
+    for level, y, key in (("Categories", y_cat, "cat"), ("Store total", y_tot, "tot"), ("Top products", y_prod, "prod")):
+        if y.shape[1] == 0:
+            continue
+        base = moving_average(y.loc[tr], te)
+        rows.append({"level": level, "model": pred[level], "wape": round(wape(y.loc[te].values, pred[key][y.columns].values), 1),
+                     "total_error": round(total_error(y.loc[te].values, pred[key][y.columns].values), 1),
+                     "baseline": "Moving average (8 weeks)", "baseline_wape": round(wape(y.loc[te].values, base.values), 1),
+                     "baseline_total_error": round(total_error(y.loc[te].values, base.values), 1),
+                     "test_weeks": f"{te[0].date()} to {te[-1].date()}"})
+    return rows
+
+
 # ------------------------------------------------------------------------------------------------ run
 def forecast(sales: pd.DataFrame, as_of=None, horizon_weeks: int = HORIZON, run_backtest: bool = True) -> ForecastResult:
     """sales needs: invoice_datetime, product_id, category, quantity, line_total_egp."""
@@ -186,28 +267,16 @@ def forecast(sales: pd.DataFrame, as_of=None, horizon_weeks: int = HORIZON, run_
     cat_of = lambda s: prod_cat.get(s, s)
     y_tot = y_cat.sum(axis=1).to_frame("Store total")
 
-    models, backtest = {}, []
+    backtest = []
     if run_backtest and len(y_cat) >= 26 + 13:
+        # The last 13 known weeks are hidden; models are chosen on the weeks before them, then scored on them.
         tr, te = y_cat.index[:-13], y_cat.index[-13:]
-        for level, y, fn in (("Categories", y_cat, lambda a, h: _prophet_or_ridge(a, h, feats, cat_of)),
-                             ("Store total", y_tot, lambda a, h: _xgb_tuned(a, h, feats, cat_of)),
-                             ("Top products", y_prod, lambda a, h: _xgb_tuned(a, h, feats, cat_of))):
-            if y.shape[1] == 0:
-                continue
-            pred, name = fn(y.loc[tr], te)
-            base = moving_average(y.loc[tr], te)
-            backtest.append({"level": level, "model": name, "wape": round(wape(y.loc[te].values, pred.values), 1),
-                             "total_error": round(total_error(y.loc[te].values, pred.values), 1),
-                             "baseline": "Moving average (8 weeks)", "baseline_wape": round(wape(y.loc[te].values, base.values), 1),
-                             "baseline_total_error": round(total_error(y.loc[te].values, base.values), 1),
-                             "test_weeks": f"{te[0].date()} to {te[-1].date()}"})
+        bt = ensemble_forecast(y_cat.loc[tr], y_prod.loc[tr], te, feats, cat_of)
+        backtest = score_levels(y_cat, y_prod, bt, tr, te)
 
-    fc_cat, models["Categories"] = _prophet_or_ridge(y_cat, horizon, feats, cat_of)
-    tot, models["Store total"] = _xgb_tuned(y_tot, horizon, feats, cat_of)
-    if y_prod.shape[1]:
-        fc_prod, models["Top products"] = _xgb_tuned(y_prod, horizon, feats, cat_of)
-    else:
-        fc_prod, models["Top products"] = pd.DataFrame(index=horizon), "none"
-    return ForecastResult(as_of=as_of, weeks=horizon, categories=fc_cat, store_total=tot["Store total"], top_products=fc_prod,
-                          history_total=y_tot["Store total"].iloc[-26:], history_categories=y_cat.iloc[-26:],
+    res = ensemble_forecast(y_cat, y_prod, horizon, feats, cat_of)
+    res = apply_guard(res, guard(backtest), y_cat, y_prod, horizon)
+    models = {k: res[k] for k in ("Categories", "Store total", "Top products")}
+    return ForecastResult(as_of=as_of, weeks=horizon, categories=res["cat"], store_total=res["tot"]["Store total"],
+                          top_products=res["prod"], history_total=y_tot["Store total"].iloc[-26:], history_categories=y_cat.iloc[-26:],
                           models=models, backtest=backtest)
