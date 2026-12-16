@@ -304,6 +304,8 @@ def main() -> None:
                                   "error": "", "created_at": today, "report": {}}], "analysis_status": "done"})
     from app.services.market_data import demo_payload
     save("market", demo_payload())
+    from app.services.business_impact import impact
+    save("market_impact", impact("Home and kitchen", demo_payload(), kpis))
     print(f"Demo data written to {OUT} ({sum(1 for _ in OUT.rglob('*.json'))} files)")
     # Results summary (also used for the Chapter 7 test results)
     print("RESULTS models", json.dumps(clean(fc.models)))
