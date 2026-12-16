@@ -78,7 +78,9 @@ def parse_fx(data: dict) -> tuple[float, date]:
 
 
 def parse_gold(data: dict) -> float:
-    """World gold spot price in US dollars per troy ounce."""
+    """World gold price in US dollars per troy ounce (xaus spot, or a Yahoo Finance gold quote)."""
+    if "chart" in data:
+        return parse_egx(data)[0]
     for k in ("spot_usd_oz", "price", "price_usd"):
         if data.get(k):
             return float(data[k])
@@ -153,7 +155,21 @@ def sync(db: Session, client: httpx.Client | None = None) -> dict:
         try:
             if usd is None:
                 raise ValueError("no dollar price yet to convert gold to pounds")
-            k21, k24 = gold_per_gram(parse_gold(client.get(settings.market_gold_url).json()), usd)
+            ounce, errors = None, []
+            for url, name in ((settings.market_gold_url, "spot"), (settings.market_gold_backup_url, "Yahoo Finance")):
+                if not url:
+                    continue
+                try:
+                    ounce = parse_gold(client.get(url).json())
+                    if not 500 < ounce < 50_000:
+                        raise ValueError(f"unlikely gold price {ounce}")
+                    break
+                except Exception as e:  # noqa: BLE001 - try the backup
+                    ounce = None
+                    errors.append(f"{name}: {e}")
+            if ounce is None:
+                raise ValueError("; ".join(errors))
+            k21, k24 = gold_per_gram(ounce, usd)
             today = date.today()
             _save(db, "gold_21k", k21, today, "live", "World price converted to pounds; shop prices add workmanship")
             _save(db, "gold_24k", k24, today, "live", "World price converted to pounds; shop prices add workmanship")

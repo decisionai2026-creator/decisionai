@@ -664,6 +664,7 @@ a.owed:hover { text-decoration: underline; }
 .market-tile { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-card); }
 .market-tile .label, .market-tile .note { font-size: 13px; color: var(--text-muted); }
 .market-tile .value { font-size: 20px; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+.market-tile .value .waiting { display: block; white-space: normal; font-size: 13px; font-weight: 500; }
 .market-tile .value .unit { font-size: 12px; font-weight: 500; color: var(--text-muted); }
 .market-tile .note { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
 .market-tile .note .date { white-space: nowrap; }

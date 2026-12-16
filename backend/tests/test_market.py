@@ -23,10 +23,10 @@ def _client(fx=FX, gold=GOLD, egx=EGX, yfx=yahoo(52.4), fail=()):
     def handler(request: httpx.Request) -> httpx.Response:
         host = request.url.host
         name = ("fx" if "er-api" in host else "gold" if "xaus" in host
-                else "yfx" if "EGP" in str(request.url) else "egx")
+                else "yfx" if "EGP" in str(request.url) else "ygold" if "GC" in str(request.url) else "egx")
         if name in fail:
             return httpx.Response(503, json={"error": "down"})
-        return httpx.Response(200, json={"fx": fx, "gold": gold, "egx": egx, "yfx": yfx}[name])
+        return httpx.Response(200, json={"fx": fx, "gold": gold, "egx": egx, "yfx": yfx, "ygold": yahoo(4150.0)}[name])
     return httpx.Client(transport=httpx.MockTransport(handler))
 
 
@@ -84,6 +84,15 @@ def test_gold_waits_for_a_dollar_price(db):
     with _client(fail=("fx", "yfx")) as c:
         results = md.sync(db, c)
     assert results["usd_egp"].startswith("failed") and results["gold"].startswith("failed")
+
+
+def test_gold_falls_back_to_the_second_feed(db):
+    with _client(fail=("gold",)) as c:
+        assert md.sync(db, c)["gold"] == "ok"
+    assert db.get(MarketValue, "gold_24k").value == pytest.approx(4150 * 52.4 / 31.1034768)
+    with _client(fail=("gold", "ygold")) as c:
+        assert md.sync(db, c)["gold"].startswith("failed")
+    assert db.get(MarketValue, "gold_24k").value == pytest.approx(4150 * 52.4 / 31.1034768)   # last good value stays
 
 
 def test_dollar_falls_back_to_the_daily_feed(db):
