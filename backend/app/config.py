@@ -27,6 +27,7 @@ class Settings:
     market_fx_url: str = os.getenv("MARKET_FX_URL", "https://query1.finance.yahoo.com/v8/finance/chart/EGP%3DX?range=5d&interval=1d")
     market_fx_backup_url: str = os.getenv("MARKET_FX_BACKUP_URL", "https://open.er-api.com/v6/latest/USD")
     market_gold_url: str = os.getenv("MARKET_GOLD_URL", "https://xaus.com/api/v1/spot")
+    market_gold_backup_url: str = os.getenv("MARKET_GOLD_BACKUP_URL", "https://query1.finance.yahoo.com/v8/finance/chart/GC%3DF?range=5d&interval=1d")
     market_egx_url: str = os.getenv("MARKET_EGX_URL", "https://query1.finance.yahoo.com/v8/finance/chart/%5ECASE30?range=5d&interval=1d")
     # Fuel prices, inflation and Central Bank rates have no data feed: every MARKET_CHECK_HOURS the AI (needs
     # ANTHROPIC_API_KEY and web search enabled for the key) reads the latest official announcements. 0 = off.
