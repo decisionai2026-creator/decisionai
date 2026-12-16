@@ -31,6 +31,7 @@ jobs:
           nohup npx vite --port 5173 > ../web.log 2>&1 &
           for i in $(seq 1 40); do curl -sf http://localhost:5173 >/dev/null && break; sleep 2; done
       - name: Record
+        if: hashFiles('demo_rec/skip_record') == ''
         run: python demo_rec/record.py
       - name: Screenshots
         if: always()
@@ -39,8 +40,8 @@ jobs:
         if: always()
         run: |
           cd demo_rec
-          ffmpeg -y -loglevel error -f concat -safe 0 -i frames.txt -vf "scale=1920:1080:flags=lanczos,fps=30,format=yuv420p" -c:v libx264 -crf 16 -preset medium demo_raw.mp4
-          ls -la demo_raw.mp4
+          [ -f frames.txt ] && ffmpeg -y -loglevel error -f concat -safe 0 -i frames.txt -vf "scale=1920:1080:flags=lanczos,fps=30,format=yuv420p" -c:v libx264 -crf 16 -preset medium demo_raw.mp4
+          ls -la demo_raw.mp4 || true
           cd ..
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           git add -f demo_rec/demo_raw.mp4 demo_rec/log.json; git add -f demo_rec/shots || true; git add -f demo_rec/fail.png demo_rec/fail.txt || true

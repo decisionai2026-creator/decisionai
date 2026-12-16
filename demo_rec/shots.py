@@ -18,9 +18,8 @@ async def login(b, email, lang='en'):
     await page.click('button[type=submit]'); await page.wait_for_timeout(4000)
     skip = page.get_by_role('button', name='Skip', exact=True)
     if await skip.count(): await skip.click(); await page.wait_for_timeout(800)
-    if lang == 'ar':
-        await page.goto(BASE + '/settings'); await page.wait_for_timeout(1500)
-        await page.get_by_role('button', name='العربية', exact=True).click(); await page.wait_for_timeout(1500)
+    await page.goto(BASE + '/settings'); await page.wait_for_timeout(1500)       # the language is saved per user: set it
+    await page.get_by_role('button', name='العربية' if lang == 'ar' else 'English', exact=True).click(); await page.wait_for_timeout(1500)
     return ctx, page
 
 def card(page, text):
