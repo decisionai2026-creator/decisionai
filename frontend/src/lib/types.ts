@@ -238,6 +238,12 @@ export type MarketIndicator = {
   value: number | null; as_of: string | null; source: 'live' | 'auto' | 'admin' | 'default' | null; note: string;
   change_pct: number | null; change_pts: number | null; change_since: string | null; stale: boolean; history: { day: string; value: number }[];
 };
+export type MarketImpact = {
+  profile: { business_type: string; group: string; usd: number; fuel: number; gold: number; capped: boolean; wait: number; credit: number; lag_weeks: number; tip: string };
+  items: { kind: string; tone: 'bad' | 'warning' | 'good' | 'info'; egp: number | null; pct: number | null; en: string; ar: string }[];
+  plan_egp: number | null; stock_egp: number | null; note: string;
+};
+
 export type MarketData = {
   indicators: MarketIndicator[]; live: boolean; every_minutes: number; last_sync: string | null;
   results: Record<string, string>; attribution: { label: string; url: string };

@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..ml import calendar_eg as cal
-from ..models import CustomerSegment, ModelRun, ProductRecommendation, PurchasePlanRow
+from ..models import CustomerSegment, ModelRun, ProductRecommendation, PurchasePlanRow, Store
 from .answers import _fmt_egp, _rule_answer, is_arabic  # noqa: F401
 
 log = logging.getLogger(__name__)
@@ -52,7 +52,21 @@ def build_context(db: Session, run: ModelRun) -> dict:
         "high_value_lapsed_customers": [{"customer_id": c.customer_id, "days_since_order": c.recency_days, "spend_egp": round(c.monetary_egp),
                                          "favourite_category": c.favourite_category} for c in lapsed[:5]],
         "model_accuracy": run.backtest,
+        "market_impact": _market_impact(db, run, k),
     }
+
+
+def _market_impact(db: Session, run: ModelRun, kpis: dict) -> dict:
+    """The market changes and what they mean for this shop's type (services/business_impact.py)."""
+    from . import business_impact, market_data
+    try:
+        store = db.get(Store, run.store_id)
+        imp = business_impact.impact(store.business_type if store else None, market_data.payload(db), kpis)
+        return {"business_type": imp["profile"]["business_type"], "profile": {k: imp["profile"][k] for k in
+                ("usd", "fuel", "gold", "capped", "wait", "credit", "lag_weeks")}, "effects": [i["en"] for i in imp["items"]]}
+    except Exception:  # noqa: BLE001 - the assistant works without it
+        log.exception("market impact for the assistant")
+        return {}
 
 
 def _llm_answer(q: str, ctx: dict) -> str | None:
@@ -60,7 +74,8 @@ def _llm_answer(q: str, ctx: dict) -> str | None:
         return None
     system = ("You are the Decisionai assistant for an Egyptian retail SME. Answer the manager's question using ONLY the JSON "
               "data provided. Never invent numbers. Be short and practical (2-4 sentences), give the concrete action, and "
-              "mention the numbers behind it. Answer in the same language as the question; for Arabic use simple Egyptian Arabic.")
+              "mention the numbers behind it. For questions about the dollar, gold, fuel, inflation or interest rates, use "
+              "market_impact, which already says what the changes mean for this kind of shop. Answer in the same language as the question; for Arabic use simple Egyptian Arabic.")
     try:
         r = httpx.post("https://api.anthropic.com/v1/messages", timeout=30,
                        headers={"x-api-key": settings.anthropic_api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},

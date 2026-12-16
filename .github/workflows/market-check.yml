@@ -19,7 +19,7 @@ jobs:
       - run: pip install -r backend/requirements.txt playwright && python -m playwright install --with-deps chromium
       - name: Start the server
         working-directory: backend
-        env: { DATABASE_URL: "sqlite:///./decisionai.db", MARKET_SYNC_MINUTES: "60", CALENDAR_ICS_URL: "", MARKET_GOLD_URL: "https://xaus.invalid/none" }
+        env: { DATABASE_URL: "sqlite:///./decisionai.db", MARKET_SYNC_MINUTES: "60", CALENDAR_ICS_URL: "" }
         run: |
           python scripts/seed.py
           nohup uvicorn app.main:app --port 8000 > ../server.log 2>&1 &

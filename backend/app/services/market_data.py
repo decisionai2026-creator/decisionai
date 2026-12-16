@@ -104,6 +104,17 @@ def parse_egx(data: dict) -> tuple[float, date]:
     return value, day
 
 
+def yahoo_series(data: dict) -> list[tuple[date, float]]:
+    """Daily closes from a Yahoo Finance chart answer, oldest first."""
+    res = data["chart"]["result"][0]
+    closes = res["indicators"]["quote"][0]["close"]
+    out: dict[date, float] = {}
+    for ts, c in zip(res.get("timestamp") or [], closes):
+        if c:
+            out[datetime.fromtimestamp(ts, tz=timezone.utc).date()] = float(c)
+    return sorted(out.items())
+
+
 # ---------------------------------------------------------------- storing
 
 def _save(db: Session, key: str, value: float, day: date, source: str, note: str = "", user_id: int | None = None) -> None:
@@ -117,6 +128,43 @@ def _save(db: Session, key: str, value: float, day: date, source: str, note: str
         db.add(MarketPoint(key=key, day=day, value=value))
     else:
         point.value = value
+
+
+def _has_month(db: Session, key: str) -> bool:
+    old = date.today() - timedelta(days=25)
+    return db.scalar(select(MarketPoint.id).where(MarketPoint.key == key, MarketPoint.day <= old).limit(1)) is not None
+
+
+def backfill(db: Session, client: httpx.Client) -> None:
+    """A new installation has no history, so 'change in a month' would stay empty for weeks. Fill the last three months
+    of daily closes for the dollar, gold and EGX 30 from the same Yahoo Finance charts (only when missing)."""
+    def series(url: str) -> dict[date, float]:
+        if "finance.yahoo.com" not in url:
+            return {}
+        return dict(yahoo_series(client.get(url.replace("range=5d", "range=3mo")).json()))
+
+    def add(key: str, points: dict[date, float]) -> None:
+        have = set(db.scalars(select(MarketPoint.day).where(MarketPoint.key == key)).all())
+        for d, v in points.items():
+            if d not in have and d < date.today():
+                db.add(MarketPoint(key=key, day=d, value=v))
+
+    usd = {}
+    if not _has_month(db, "usd_egp"):
+        usd = {d: v for d, v in series(settings.market_fx_url).items() if 5 < v < 1000}
+        add("usd_egp", usd)
+    if not _has_month(db, "gold_21k"):
+        usd = usd or {d: v for d, v in series(settings.market_fx_url).items() if 5 < v < 1000}
+        oz = series(settings.market_gold_backup_url)
+        k21, k24 = {}, {}
+        for d, o in oz.items():
+            if d in usd and 500 < o < 50_000:
+                k21[d], k24[d] = gold_per_gram(o, usd[d])
+        add("gold_21k", k21)
+        add("gold_24k", k24)
+    if not _has_month(db, "egx30"):
+        add("egx30", series(settings.market_egx_url))
+    db.commit()
 
 
 def seed_defaults(db: Session) -> None:
@@ -176,6 +224,10 @@ def sync(db: Session, client: httpx.Client | None = None) -> dict:
             results["gold"] = "ok"
         except Exception as e:  # noqa: BLE001
             results["gold"] = f"failed: {e}"[:200]
+        try:
+            backfill(db, client)
+        except Exception:  # noqa: BLE001 - history only feeds the monthly change
+            log.warning("market history backfill failed", exc_info=True)
         try:
             value, day = parse_egx(client.get(settings.market_egx_url).json())
             _save(db, "egx30", value, day, "live", "Egyptian Exchange, delayed quote")

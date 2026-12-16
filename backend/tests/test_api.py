@@ -467,6 +467,15 @@ def test_voice_guide_is_remembered(client):
     assert client.get("/api/auth/me", headers=h).json()["preferences"]["guide_done"] is True
 
 
+def test_market_impact_follows_the_shop_type(client):
+    owner = login(client)
+    r = client.get("/api/market/impact", headers=owner)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["profile"]["business_type"] == "Home and kitchen" and d["profile"]["group"] == "Home"
+    assert all({"en", "ar", "tone", "kind"} <= set(i) for i in d["items"])
+
+
 def test_market_data_for_every_shop_and_admin_updates(client):
     owner, admin = login(client), login(client, "admin@decisionai.app")
     m = client.get("/api/market", headers=owner).json()
