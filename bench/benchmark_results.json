@@ -4,24 +4,6 @@
  "summary": [
   {
    "level": "Categories",
-   "model": "auto",
-   "wape": 42.86,
-   "total_error": 26.6
-  },
-  {
-   "level": "Categories",
-   "model": "auto_f4",
-   "wape": 42.86,
-   "total_error": 26.6
-  },
-  {
-   "level": "Categories",
-   "model": "auto_small",
-   "wape": 40.73,
-   "total_error": 27.28
-  },
-  {
-   "level": "Categories",
    "model": "avg(ma8+prophet)",
    "wape": 37.54,
    "total_error": 22.99
@@ -364,6 +346,12 @@
   },
   {
    "level": "Categories",
+   "model": "new",
+   "wape": 36.86,
+   "total_error": 20.27
+  },
+  {
+   "level": "Categories",
    "model": "previous",
    "wape": 39.36,
    "total_error": 21.77
@@ -421,24 +409,6 @@
    "model": "xgb_F",
    "wape": 42.0,
    "total_error": 25.04
-  },
-  {
-   "level": "Store total",
-   "model": "auto",
-   "wape": 19.22,
-   "total_error": 6.0
-  },
-  {
-   "level": "Store total",
-   "model": "auto_f4",
-   "wape": 18.69,
-   "total_error": 3.7
-  },
-  {
-   "level": "Store total",
-   "model": "auto_small",
-   "wape": 18.17,
-   "total_error": 7.0
   },
   {
    "level": "Store total",
@@ -2164,6 +2134,12 @@
   },
   {
    "level": "Store total",
+   "model": "new",
+   "wape": 16.07,
+   "total_error": 6.14
+  },
+  {
+   "level": "Store total",
    "model": "previous",
    "wape": 21.37,
    "total_error": 7.82
@@ -2251,24 +2227,6 @@
    "model": "xgb_F",
    "wape": 18.88,
    "total_error": 7.53
-  },
-  {
-   "level": "Top products",
-   "model": "auto",
-   "wape": 79.17,
-   "total_error": 35.96
-  },
-  {
-   "level": "Top products",
-   "model": "auto_f4",
-   "wape": 79.47,
-   "total_error": 36.31
-  },
-  {
-   "level": "Top products",
-   "model": "auto_small",
-   "wape": 80.4,
-   "total_error": 36.75
   },
   {
    "level": "Top products",
@@ -3994,6 +3952,12 @@
   },
   {
    "level": "Top products",
+   "model": "new",
+   "wape": 76.63,
+   "total_error": 33.74
+  },
+  {
+   "level": "Top products",
    "model": "previous",
    "wape": 82.32,
    "total_error": 43.24
@@ -4556,23 +4520,9 @@
   {
    "window": "2025-03-07 to 2025-05-30",
    "level": "Categories",
-   "model": "auto",
-   "wape": 48.25,
-   "total_error": 26.54
-  },
-  {
-   "window": "2025-03-07 to 2025-05-30",
-   "level": "Categories",
-   "model": "auto_f4",
-   "wape": 48.25,
-   "total_error": 26.54
-  },
-  {
-   "window": "2025-03-07 to 2025-05-30",
-   "level": "Categories",
-   "model": "auto_small",
-   "wape": 41.87,
-   "total_error": 28.57
+   "model": "new",
+   "wape": 40.86,
+   "total_error": 23.56
   },
   {
    "window": "2025-03-07 to 2025-05-30",
@@ -6691,23 +6641,9 @@
   {
    "window": "2025-03-07 to 2025-05-30",
    "level": "Store total",
-   "model": "auto",
-   "wape": 24.27,
-   "total_error": 1.68
-  },
-  {
-   "window": "2025-03-07 to 2025-05-30",
-   "level": "Store total",
-   "model": "auto_f4",
-   "wape": 24.27,
-   "total_error": 1.68
-  },
-  {
-   "window": "2025-03-07 to 2025-05-30",
-   "level": "Store total",
-   "model": "auto_small",
-   "wape": 21.97,
-   "total_error": 6.57
+   "model": "new",
+   "wape": 16.49,
+   "total_error": 6.56
   },
   {
    "window": "2025-03-07 to 2025-05-30",
@@ -8826,23 +8762,9 @@
   {
    "window": "2025-03-07 to 2025-05-30",
    "level": "Top products",
-   "model": "auto",
-   "wape": 68.53,
-   "total_error": 36.15
-  },
-  {
-   "window": "2025-03-07 to 2025-05-30",
-   "level": "Top products",
-   "model": "auto_f4",
-   "wape": 68.53,
-   "total_error": 36.15
-  },
-  {
-   "window": "2025-03-07 to 2025-05-30",
-   "level": "Top products",
-   "model": "auto_small",
-   "wape": 68.53,
-   "total_error": 36.15
+   "model": "new",
+   "wape": 63.09,
+   "total_error": 33.38
   },
   {
    "window": "2025-06-06 to 2025-08-29",
@@ -9316,23 +9238,9 @@
   {
    "window": "2025-06-06 to 2025-08-29",
    "level": "Categories",
-   "model": "auto",
-   "wape": 42.52,
-   "total_error": 29.24
-  },
-  {
-   "window": "2025-06-06 to 2025-08-29",
-   "level": "Categories",
-   "model": "auto_f4",
-   "wape": 42.52,
-   "total_error": 29.24
-  },
-  {
-   "window": "2025-06-06 to 2025-08-29",
-   "level": "Categories",
-   "model": "auto_small",
-   "wape": 42.52,
-   "total_error": 29.24
+   "model": "new",
+   "wape": 36.11,
+   "total_error": 16.71
   },
   {
    "window": "2025-06-06 to 2025-08-29",
@@ -11451,23 +11359,9 @@
   {
    "window": "2025-06-06 to 2025-08-29",
    "level": "Store total",
-   "model": "auto",
-   "wape": 19.32,
-   "total_error": 7.72
-  },
-  {
-   "window": "2025-06-06 to 2025-08-29",
-   "level": "Store total",
-   "model": "auto_f4",
-   "wape": 19.32,
-   "total_error": 7.72
-  },
-  {
-   "window": "2025-06-06 to 2025-08-29",
-   "level": "Store total",
-   "model": "auto_small",
-   "wape": 19.32,
-   "total_error": 7.72
+   "model": "new",
+   "wape": 19.81,
+   "total_error": 6.75
   },
   {
    "window": "2025-06-06 to 2025-08-29",
@@ -13586,23 +13480,9 @@
   {
    "window": "2025-06-06 to 2025-08-29",
    "level": "Top products",
-   "model": "auto",
-   "wape": 86.25,
-   "total_error": 37.8
-  },
-  {
-   "window": "2025-06-06 to 2025-08-29",
-   "level": "Top products",
-   "model": "auto_f4",
-   "wape": 86.25,
-   "total_error": 37.8
-  },
-  {
-   "window": "2025-06-06 to 2025-08-29",
-   "level": "Top products",
-   "model": "auto_small",
-   "wape": 85.1,
-   "total_error": 41.51
+   "model": "new",
+   "wape": 78.85,
+   "total_error": 34.3
   },
   {
    "window": "2025-09-05 to 2025-11-28",
@@ -14076,23 +13956,9 @@
   {
    "window": "2025-09-05 to 2025-11-28",
    "level": "Categories",
-   "model": "auto",
-   "wape": 37.8,
-   "total_error": 24.03
-  },
-  {
-   "window": "2025-09-05 to 2025-11-28",
-   "level": "Categories",
-   "model": "auto_f4",
-   "wape": 37.8,
-   "total_error": 24.03
-  },
-  {
-   "window": "2025-09-05 to 2025-11-28",
-   "level": "Categories",
-   "model": "auto_small",
-   "wape": 37.8,
-   "total_error": 24.03
+   "model": "new",
+   "wape": 33.6,
+   "total_error": 20.56
   },
   {
    "window": "2025-09-05 to 2025-11-28",
@@ -16211,23 +16077,9 @@
   {
    "window": "2025-09-05 to 2025-11-28",
    "level": "Store total",
-   "model": "auto",
-   "wape": 14.07,
-   "total_error": 8.6
-  },
-  {
-   "window": "2025-09-05 to 2025-11-28",
-   "level": "Store total",
-   "model": "auto_f4",
-   "wape": 12.48,
-   "total_error": 1.71
-  },
-  {
-   "window": "2025-09-05 to 2025-11-28",
-   "level": "Store total",
-   "model": "auto_small",
-   "wape": 13.22,
-   "total_error": 6.72
+   "model": "new",
+   "wape": 11.91,
+   "total_error": 5.12
   },
   {
    "window": "2025-09-05 to 2025-11-28",
@@ -18346,126 +18198,14 @@
   {
    "window": "2025-09-05 to 2025-11-28",
    "level": "Top products",
-   "model": "auto",
-   "wape": 82.73,
-   "total_error": 33.93
-  },
-  {
-   "window": "2025-09-05 to 2025-11-28",
-   "level": "Top products",
-   "model": "auto_f4",
-   "wape": 83.63,
-   "total_error": 34.99
-  },
-  {
-   "window": "2025-09-05 to 2025-11-28",
-   "level": "Top products",
-   "model": "auto_small",
-   "wape": 87.56,
-   "total_error": 32.61
+   "model": "new",
+   "wape": 87.96,
+   "total_error": 33.53
   }
  ],
- "chosen": [
-  {
-   "window": "2025-03-07 to 2025-05-30",
-   "how": "auto",
-   "Categories": "avg(ma8+snaive+xgb_B)",
-   "Store total": "avg(sum:xgb_F+sum:xgb_B+xgb_A+xgb_E)",
-   "Top products": "xgb_C"
-  },
-  {
-   "window": "2025-03-07 to 2025-05-30",
-   "how": "auto_f4",
-   "Categories": "avg(ma8+snaive+xgb_B)",
-   "Store total": "avg(sum:xgb_F+sum:xgb_B+xgb_A+xgb_E)",
-   "Top products": "xgb_C"
-  },
-  {
-   "window": "2025-03-07 to 2025-05-30",
-   "how": "auto_small",
-   "Categories": "ma8",
-   "Store total": "sum:xgb_F",
-   "Top products": "xgb_C"
-  },
-  {
-   "window": "2025-06-06 to 2025-08-29",
-   "how": "auto",
-   "Categories": "ma8",
-   "Store total": "sum:xgb_F",
-   "Top products": "avg(xgb_C+xgb_F+xgb_B)"
-  },
-  {
-   "window": "2025-06-06 to 2025-08-29",
-   "how": "auto_f4",
-   "Categories": "ma8",
-   "Store total": "sum:xgb_F",
-   "Top products": "avg(xgb_C+xgb_F+xgb_B)"
-  },
-  {
-   "window": "2025-06-06 to 2025-08-29",
-   "how": "auto_small",
-   "Categories": "ma8",
-   "Store total": "sum:xgb_F",
-   "Top products": "avg(xgb_C+xgb_F+ma8)"
-  },
-  {
-   "window": "2025-09-05 to 2025-11-28",
-   "how": "auto",
-   "Categories": "avg(ma8+xgb_C)",
-   "Store total": "avg(xgb_F+sum:xgb_F+ma8)",
-   "Top products": "avg(xgb_C+xgb_F+xgb_E)"
-  },
-  {
-   "window": "2025-09-05 to 2025-11-28",
-   "how": "auto_f4",
-   "Categories": "avg(ma8+xgb_C)",
-   "Store total": "avg(sum:xgb_F+sum:xgb_C+xgb_F+sum:xgb_B)",
-   "Top products": "xgb_C"
-  },
-  {
-   "window": "2025-09-05 to 2025-11-28",
-   "how": "auto_small",
-   "Categories": "avg(ma8+xgb_C)",
-   "Store total": "avg(sum:xgb_F+sum:xgb_C+xgb_F+ma8)",
-   "Top products": "avg(xgb_C+xgb_F+share:ma8)"
-  }
- ],
- "auto_seconds_per_run": [
-  [
-   "auto",
-   10.9
-  ],
-  [
-   "auto_f4",
-   11.0
-  ],
-  [
-   "auto_small",
-   10.4
-  ],
-  [
-   "auto",
-   16.7
-  ],
-  [
-   "auto_f4",
-   16.7
-  ],
-  [
-   "auto_small",
-   13.7
-  ],
-  [
-   "auto",
-   19.4
-  ],
-  [
-   "auto_f4",
-   23.7
-  ],
-  [
-   "auto_small",
-   19.6
-  ]
+ "seconds_per_run": [
+  1.4,
+  1.4,
+  1.5
  ]
 }
