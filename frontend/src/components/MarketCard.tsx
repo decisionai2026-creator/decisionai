@@ -1,5 +1,6 @@
 // Overview: the economic indicators that change what a shop pays and sells. The dollar, gold and EGX 30 update
-// live on the server; fuel, inflation and interest rates change when they are announced (Admin enters them).
+// live on the server (every 15 minutes); fuel, inflation and interest rates are checked against the official
+// announcements every day, and an admin can correct them.
 import { useEffect } from 'react';
 import { Card, Pill } from './ui';
 import { day, num, pct } from '../lib/format';
@@ -10,7 +11,7 @@ import { useApi } from '../lib/useApi';
 const SHOWN = ['usd_egp', 'gold_21k', 'egx30', 'fuel_92', 'diesel', 'inflation', 'cbe_deposit'];
 // A rise is bad news for a shop's costs (red), good for the stock market (green); gold is shown without a colour.
 const UP_IS = (k: string): 'bad' | 'good' | 'neutral' => (k === 'egx30' ? 'good' : k.startsWith('gold') ? 'neutral' : 'bad');
-const REFRESH_MS = 5 * 60 * 1000;
+const REFRESH_MS = 60 * 1000;
 
 const SHORT_UNIT: Record<string, string> = { 'EGP per gram': 'EGP/g', 'EGP per litre': 'EGP/L' };
 const change = (m: MarketIndicator) => m.change_pts ?? m.change_pct;
@@ -50,7 +51,7 @@ export function MarketCard() {
   const rows = SHOWN.map((k) => data.indicators.find((i) => i.key === k)).filter((x): x is MarketIndicator => !!x);
   return (
     <Card title={t('Market today')}
-      right={<span className="muted small">{data.live ? t('Dollar, gold and EGX 30 update live') : t('Announced values')}</span>}>
+      right={<span className="muted small">{data.live ? (data.auto_check ? t('Updates automatically') : t('Dollar, gold and EGX 30 update live')) : t('Announced values')}</span>}>
       <div className="market-grid">
         {rows.map((m) => (
           <div className="market-tile" key={m.key} title={m.note}>
@@ -60,6 +61,9 @@ export function MarketCard() {
               <MarketChange m={m} />
               {m.as_of && <span className="date">{day(m.as_of, lang, { year: true })}</span>}
               {m.stale && <> <Pill tone="warning">{t('Not updated lately')}</Pill></>}
+              {m.source === 'auto' && /^https?:\/\//.test(m.note) && (
+                <a className="date" href={m.note} target="_blank" rel="noreferrer">{t('source')}</a>
+              )}
             </span>
           </div>
         ))}

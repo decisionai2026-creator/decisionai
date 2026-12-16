@@ -116,8 +116,8 @@ class MarketValue(Base):
     key: Mapped[str] = mapped_column(String(30), primary_key=True)
     value: Mapped[float] = mapped_column(Float)
     as_of: Mapped[date] = mapped_column(Date)
-    source: Mapped[str] = mapped_column(String(10))          # live | admin | default
-    note: Mapped[str] = mapped_column(String(200), default="")
+    source: Mapped[str] = mapped_column(String(10))          # live | auto (AI read the announcement) | admin | default
+    note: Mapped[str] = mapped_column(String(300), default="")  # where it came from (a link for auto values)
     updated_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
 

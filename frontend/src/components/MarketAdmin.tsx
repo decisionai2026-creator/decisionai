@@ -9,7 +9,7 @@ import { useI18n } from '../lib/i18n';
 import type { MarketData, MarketIndicator } from '../lib/types';
 import { useApi } from '../lib/useApi';
 
-const SOURCE = { live: ['Live', 'good'], admin: ['Set by admin', 'good'], default: ['Announced', 'info'] } as const;
+const SOURCE = { live: ['Live', 'good'], auto: ['Checked automatically', 'good'], admin: ['Set by admin', 'good'], default: ['Announced', 'info'] } as const;
 
 export function MarketAdmin({ canEdit, onMessage }: { canEdit: boolean; onMessage: (m: string) => void }) {
   const { t, lang } = useI18n();
@@ -43,12 +43,31 @@ export function MarketAdmin({ canEdit, onMessage }: { canEdit: boolean; onMessag
     setForm({ value: m.value === null ? '' : String(m.value), as_of: new Date().toISOString().slice(0, 10), note: '' });
   };
 
+  async function checkNow() {
+    setBusy(true);
+    try {
+      const r = await api.post<MarketData & { results: Record<string, string> }>('/api/admin/market/check');
+      const updated = Object.entries(r.results).filter(([, v]) => v === 'updated').map(([k]) => k);
+      const doubt = Object.entries(r.results).filter(([, v]) => v.startsWith('rejected') || v.startsWith('failed'));
+      onMessage([updated.length ? `${t('Updated:')} ${updated.join(', ')}` : t('No new announcements.'),
+        doubt.length ? `${t('Check by hand:')} ${doubt.map(([k, v]) => `${k} (${v})`).join(', ')}` : ''].filter(Boolean).join(' '));
+      reload();
+    } catch (e) { fail(e); } finally { setBusy(false); }
+  }
+
   return (
     <Card title={t('Market data')}
-      right={canEdit ? <Button size="small" disabled={busy} onClick={() => void updateNow()}>{t('Update now')}</Button> : undefined}>
+      right={canEdit ? <>
+        {data.auto_check && <><Button size="small" disabled={busy} onClick={() => void checkNow()}>{t('Check announcements')}</Button>{' '}</>}
+        <Button size="small" disabled={busy} onClick={() => void updateNow()}>{t('Update now')}</Button>
+      </> : undefined}>
       <p className="muted small">
-        {t('The dollar, gold and EGX 30 update live. Fuel prices, inflation and the Central Bank rates change when they are announced: enter the new value here.')}{' '}
+        {t('The dollar, gold and EGX 30 update live every {n} minutes.', { n: data.every_minutes })}{' '}
+        {data.auto_check
+          ? t('Fuel prices, inflation and the Central Bank rates are checked against the official announcements every {n} hours; a value is taken only with its source link. You can still correct any of them here.', { n: data.check_every_hours })
+          : t('Fuel prices, inflation and the Central Bank rates change when they are announced: enter the new value here. Add ANTHROPIC_API_KEY to the server to check them automatically.')}{' '}
         {data.last_sync ? t('Last update: {d}.', { d: day(data.last_sync, lang, { year: true }) }) : data.live ? t('First update is running.') : t('Live updates are off.')}
+        {data.last_check && <> {t('Last check: {d}.', { d: day(data.last_check, lang, { year: true }) })}</>}
       </p>
       <div className="table-wrap">
         <table>
@@ -72,7 +91,10 @@ export function MarketAdmin({ canEdit, onMessage }: { canEdit: boolean; onMessag
                   {editing === m.key
                     ? <input className="input" placeholder={t('Source, for example CAPMAS, December 2026')} value={form.note}
                         onChange={(e) => setForm({ ...form, note: e.target.value })} aria-label={t('Note')} />
-                    : m.source ? <><Pill tone={SOURCE[m.source][1]}>{t(SOURCE[m.source][0])}</Pill> <span className="muted small">{m.note}</span></> : '–'}
+                    : m.source ? <><Pill tone={SOURCE[m.source][1]}>{t(SOURCE[m.source][0])}</Pill>{' '}
+                        {/^https?:\/\//.test(m.note)
+                          ? <a className="small" href={m.note} target="_blank" rel="noreferrer">{new URL(m.note).hostname.replace(/^www\./, '')}</a>
+                          : <span className="muted small">{m.note}</span>}</> : '–'}
                 </td>
                 {canEdit && (
                   <td style={{ whiteSpace: 'nowrap' }}>
