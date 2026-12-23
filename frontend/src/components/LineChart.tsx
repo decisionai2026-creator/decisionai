@@ -95,7 +95,7 @@ export function LineChart({ history, forecast, events = [], height = 250 }: Prop
   );
 }
 
-function niceStep(raw: number): number {
+export function niceStep(raw: number): number {
   const p = Math.pow(10, Math.floor(Math.log10(raw)));
   const f = raw / p;
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;

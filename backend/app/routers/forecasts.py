@@ -8,8 +8,15 @@ from ..db import get_db
 from ..deps import current_user, latest_run
 from ..ml import calendar_eg as cal
 from ..models import ForecastRow, User
+from ..services.proof import summary
 
 router = APIRouter(prefix="/api/forecasts", tags=["forecasts"])
+
+
+@router.get("/proof")
+def proof(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """The forecast tested on the shop's own last 13 weeks, which the models did not see."""
+    return summary(latest_run(db, user.store_id).info.get("proof"))
 
 
 @router.get("")

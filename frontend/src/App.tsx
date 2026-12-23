@@ -16,6 +16,12 @@ import { ReportsPage } from './pages/Reports';
 import { WelcomePage } from './pages/Welcome';
 import { WhatIfPage } from './pages/WhatIf';
 import { LeaksPage } from './pages/Leaks';
+import { ConnectPage } from './pages/Connect';
+import { DeliveriesPage } from './pages/Deliveries';
+import { ProofPage } from './pages/Proof';
+import { ProfitPage } from './pages/Profit';
+import { SizesPage } from './pages/Sizes';
+import { SupplierOrdersPage } from './pages/SupplierOrders';
 import { CreditPage } from './pages/Credit';
 import { SettingsPage } from './pages/Settings';
 import { UploadPage } from './pages/Upload';
@@ -25,7 +31,7 @@ import { navigate, useRoute } from './lib/router';
 import { useTheme } from './lib/theme';
 
 const PAGES: Record<string, ComponentType> = {
-  '/overview': OverviewPage, '/sales': SalesPage, '/reports': ReportsPage, '/whatif': WhatIfPage, '/leaks': LeaksPage, '/credit': CreditPage, '/forecasts': ForecastsPage, '/inventory': InventoryPage,
+  '/overview': OverviewPage, '/sales': SalesPage, '/reports': ReportsPage, '/whatif': WhatIfPage, '/leaks': LeaksPage, '/credit': CreditPage, '/profit': ProfitPage, '/proof': ProofPage, '/sizes': SizesPage, '/deliveries': DeliveriesPage, '/orders': SupplierOrdersPage, '/connect': ConnectPage, '/forecasts': ForecastsPage, '/inventory': InventoryPage,
   '/customers': CustomersPage, '/assistant': AssistantPage, '/upload': UploadPage, '/settings': SettingsPage, '/admin': AdminPage,
   '/profile': ProfilePage, '/notifications': NotificationsPage, '/billing': BillingPage,
 };
@@ -50,7 +56,7 @@ export function App() {
     if (!ready) return;
     if (!user && !isAuthPage) navigate('/welcome');
     else if (user && path === '/reset-password') return;   // a reset link opened while logged in still works
-    else if (user && (isAuthPage || !PAGES[path] || (path === '/admin' && !can.admin(user)) || (path === '/billing' && !can.billing(user))))
+    else if (user && (isAuthPage || !PAGES[path] || (path === '/admin' && !can.admin(user)) || (path === '/billing' && !can.billing(user)) || (path === '/connect' && user.role === 'staff')))
       navigate('/overview');
   }, [ready, user, path, isAuthPage]);
 

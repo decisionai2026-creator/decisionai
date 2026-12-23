@@ -71,7 +71,7 @@ Settings → Pages → Source: GitHub Actions).
 
 ## Screens
 
-Overview · Sales · Forecasts · Inventory actions · Customers · AI assistant · Upload data · Settings · Admin, plus
+Overview · Sales · Forecasts · Inventory actions · Sizes and colours · Supplier orders · Deliveries · Real profit · Connections · Customers · AI assistant · Upload data · Settings · Admin, plus
 Log in and Sign up. Roles: owner and admin see everything; manager and staff do not see Admin.
 
 The AI assistant answers in Arabic or English from the store's own results. Set `ANTHROPIC_API_KEY` to let a Claude
@@ -84,6 +84,19 @@ model write the answers; without it, built-in answers cover the common questions
 - Decisionai templates (`products`, `suppliers`, `stock`, `sales`), downloadable from the Upload screen
 
 Upload the product list first, then stock and sales.
+
+## Connect Shopify or Odoo
+
+The owner connects their own store on the **Connections** screen; keys are stored encrypted with `SECRET_KEY`.
+
+- **Shopify** (reads only): create an app in the store owner's Dev Dashboard with `read_products`, `read_inventory`,
+  `read_orders` and `read_customers`, install it, then enter the Client ID and secret. Shopify shows an app the last 60
+  days of orders unless it approved `read_all_orders`, so upload the full orders export once for the history.
+- **Odoo**: address, database, login and API key. Odoo's cloud allows this on the Custom plan only. Version 19 and later
+  use the JSON-2 API, older ones XML-RPC. The only thing ever written is a draft purchase order, when someone asks.
+- **Daftra and others**: export CSV or Excel and use Upload data.
+
+An order that comes from a connection and from a file is counted once. Stores that do not sell in EGP are refused.
 
 ## Tests
 

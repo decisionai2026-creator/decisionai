@@ -55,6 +55,7 @@ class ForecastResult:
     history_categories: pd.DataFrame
     models: dict = field(default_factory=dict)
     backtest: list = field(default_factory=list)
+    proof: dict = field(default_factory=dict)       # the hidden 13 weeks, week by week (see proof_of)
 
     def long_table(self) -> pd.DataFrame:
         rows = []
@@ -255,6 +256,16 @@ def score_levels(y_cat, y_prod, pred: dict, tr, te) -> list[dict]:
     return rows
 
 
+def proof_of(y_cat: pd.DataFrame, pred: dict, tr, te) -> dict:
+    """What the shop owner can check: units really sold in the hidden weeks, what the models said before seeing them, and
+    what the usual rule (average of the last 8 weeks) would have said."""
+    y, fc, simple = y_cat.loc[te], pred["cat"][y_cat.columns], moving_average(y_cat.loc[tr], te)
+    row = lambda a, f, m: {"actual": round(float(a), 1), "forecast": round(float(f), 1), "simple": round(float(m), 1)}
+    return {"start": (te[0] - pd.Timedelta(days=6)).date().isoformat(), "end": te[-1].date().isoformat(), "learned_weeks": len(tr),
+            "weeks": [{"week_end": w.date().isoformat(), **row(y.loc[w].sum(), pred["tot"]["Store total"][w], simple.loc[w].sum())} for w in te],
+            "categories": [{"category": str(c), **row(y[c].sum(), fc[c].sum(), simple[c].sum())} for c in y_cat.columns]}
+
+
 # ------------------------------------------------------------------------------------------------ run
 def forecast(sales: pd.DataFrame, as_of=None, horizon_weeks: int = HORIZON, run_backtest: bool = True) -> ForecastResult:
     """sales needs: invoice_datetime, product_id, category, quantity, line_total_egp."""
@@ -267,16 +278,17 @@ def forecast(sales: pd.DataFrame, as_of=None, horizon_weeks: int = HORIZON, run_
     cat_of = lambda s: prod_cat.get(s, s)
     y_tot = y_cat.sum(axis=1).to_frame("Store total")
 
-    backtest = []
+    backtest, proof = [], {}
     if run_backtest and len(y_cat) >= 26 + 13:
         # The last 13 known weeks are hidden; models are chosen on the weeks before them, then scored on them.
         tr, te = y_cat.index[:-13], y_cat.index[-13:]
         bt = ensemble_forecast(y_cat.loc[tr], y_prod.loc[tr], te, feats, cat_of)
         backtest = score_levels(y_cat, y_prod, bt, tr, te)
+        proof = proof_of(y_cat, bt, tr, te)
 
     res = ensemble_forecast(y_cat, y_prod, horizon, feats, cat_of)
     res = apply_guard(res, guard(backtest), y_cat, y_prod, horizon)
     models = {k: res[k] for k in ("Categories", "Store total", "Top products")}
     return ForecastResult(as_of=as_of, weeks=horizon, categories=res["cat"], store_total=res["tot"]["Store total"],
                           top_products=res["prod"], history_total=y_tot["Store total"].iloc[-26:], history_categories=y_cat.iloc[-26:],
-                          models=models, backtest=backtest)
+                          models=models, backtest=backtest, proof=proof)

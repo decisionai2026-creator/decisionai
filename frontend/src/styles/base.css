@@ -671,3 +671,24 @@ a.owed:hover { text-decoration: underline; }
 .market-tile .value .unit { font-size: 12px; font-weight: 500; color: var(--text-muted); }
 .market-tile .note { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
 .market-tile .note .date { white-space: nowrap; }
+
+/* ---------- Sizes, real profit, supplier orders, connections */
+.form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.size-style { padding: 14px 0; border-top: 1px solid var(--border-default); }
+.size-style:first-of-type { border-top: 0; padding-top: 0; }
+.size-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.size-mix, .size-cells { display: flex; flex-wrap: wrap; gap: 6px; }
+.size-mix > span, .size-cells > span { display: inline-flex; flex-direction: column; align-items: center; min-width: 58px; padding: 5px 9px; border-radius: 8px; background: var(--bg-surface-2); font-size: 13px; }
+.size-cells > span.need { background: var(--accent-soft); color: var(--accent-text); }
+.money-steps { display: grid; gap: 10px; }
+.money-steps > div { display: grid; grid-template-columns: minmax(130px, 220px) 1fr minmax(110px, auto); gap: 14px; align-items: center; }
+.money-steps .num { text-align: end; }
+.money-steps .bar-track, .money-steps .bar-fill { display: block; }
+.money-steps .bar-fill.minus { background: var(--status-serious); }
+.money-steps .total { border-top: 1px solid var(--border-default); padding-top: 10px; font-weight: 700; }
+.input.qty { width: 100px; text-align: end; }
+.wa-preview { margin-top: 14px; padding: 14px; border-radius: 10px; background: var(--bg-surface-2); display: grid; gap: 10px; justify-items: start; }
+.wa-preview pre { margin: 0; white-space: pre-wrap; font: inherit; width: 100%; max-height: 320px; overflow: auto; }
+.connect-help { margin: 0 0 14px; padding-inline-start: 20px; display: grid; gap: 4px; }
+@media (max-width: 640px) { .money-steps > div { grid-template-columns: 1fr auto; } .money-steps .bar-track { grid-column: 1 / -1; grid-row: 2; } }
+.btn.btn-fit { align-self: flex-start; width: auto; }

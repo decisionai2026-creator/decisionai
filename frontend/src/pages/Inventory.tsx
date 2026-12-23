@@ -91,7 +91,7 @@ export function InventoryPage() {
         </div>
       </Card>
       {plan.data && plan.data.suppliers.length > 0 && (
-        <Card title={t('Purchase plan by supplier')} right={<span className="strong num">{egp(plan.data.total_egp, lang)}</span>}>
+        <Card title={t('Purchase plan by supplier')} right={<span className="credit-tools"><span className="strong num">{egp(plan.data.total_egp, lang)}</span><Link to="/orders" className="btn btn-small">{t('Order from suppliers')}</Link></span>}>
           <div className="table-wrap">
             <table>
               <thead><tr><th>{t('Supplier')}</th><th>{t('Order date')}</th><th>{t('Arrives')}</th><th className="num">{t('Products')}</th><th className="num">{t('Urgent')}</th><th className="num">{t('Value at cost')}</th></tr></thead>

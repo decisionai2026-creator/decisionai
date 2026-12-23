@@ -147,12 +147,29 @@ def products_frame(db: Session, store_id: int) -> pd.DataFrame:
     return pd.DataFrame([{c: getattr(r, c) for c in cols} for r in rows], columns=cols)
 
 
+CONNECTED = ("Shopify", "Odoo")
+
+
+def drop_synced(db: Session, store_id: int, d: pd.DataFrame) -> pd.DataFrame:
+    """Leaves out file lines of orders a connection already brought: same order number, within a day of the same date."""
+    have: dict[str, list] = {}
+    for rec, when in db.execute(select(SalesLine.record_id, SalesLine.invoice_datetime).where(
+            SalesLine.store_id == store_id, SalesLine.source.in_(CONNECTED), SalesLine.line_type != "return").distinct()):
+        have.setdefault(rec, []).append(when)
+    if not have or d.empty:
+        return d
+    same = [any(abs((pd.Timestamp(t) - pd.Timestamp(w)).total_seconds()) <= 86400 for w in have.get(str(r), ()))
+            for r, t in zip(d.record_id, d.invoice_datetime)]
+    return d[~pd.Series(same, index=d.index)]
+
+
 def import_sales(db: Session, store_id: int, upload_id: int | None, clean: pd.DataFrame, products: pd.DataFrame) -> int:
     """Insert cleaned lines. Re-uploading the same invoices replaces them instead of counting them twice."""
     cost = products.set_index("product_id").unit_cost_egp
     d = clean.copy()
     d["unit_cost_egp"] = d.product_id.map(cost).fillna(0.0)
     d["invoice_datetime"] = pd.to_datetime(d.invoice_datetime)
+    d = drop_synced(db, store_id, d)
     for (source, ids) in d.groupby("source").record_id:
         uniq = list(map(str, ids.unique()))
         for i in range(0, len(uniq), 1000):
