@@ -60,6 +60,12 @@ class Settings:
     payment_bank: str = os.getenv("PAYMENT_BANK", "")
     payment_wallet: str = os.getenv("PAYMENT_WALLET", "")
 
+    # Shopify and Odoo connections: read new orders and stock every CONNECT_SYNC_HOURS (0 = only when someone presses Sync)
+    connect_sync_hours: int = int(os.getenv("CONNECT_SYNC_HOURS", "6"))
+    shopify_api_version: str = os.getenv("SHOPIFY_API_VERSION", "2026-10")
+    # An Odoo server inside your own network has a private address; those are refused unless this is 1
+    odoo_allow_private: bool = os.getenv("ODOO_ALLOW_PRIVATE", "0") == "1"
+
     @property
     def email_ready(self) -> bool:
         return bool(self.smtp_host)

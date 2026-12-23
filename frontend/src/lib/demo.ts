@@ -44,6 +44,16 @@ export async function demoRequest<T>(method: string, path: string, body?: unknow
       case '/api/whatif/data': return file<T>('whatif');
       case '/api/credit': return file<T>('credit');
       case '/api/health-score': return file<T>('health-score');
+      case '/api/profit': return file<T>(`profit/${q.get('days') || '90'}`);
+      case '/api/deliveries': return file<T>('deliveries');
+      case '/api/purchase-orders': return file<T>('purchase-orders');
+      case '/api/connections': return { connections: [], every_hours: 6, can_edit: true } as T;
+      case '/api/sizes': {
+        const d = await file<{ styles: { style: string; category: string }[]; page_size: number; total: number }>('sizes');
+        const term = (q.get('q') ?? '').toLowerCase(), page = Number(q.get('page') || 1);
+        const all = d.styles.filter((s) => `${s.style} ${s.category}`.toLowerCase().includes(term));
+        return { ...d, page, total: all.length, styles: all.slice((page - 1) * d.page_size, page * d.page_size) } as T;
+      }
       case '/api/leakage': return file<T>(`leakage/${q.get('days') || '90'}`);
       case '/api/reports': return file<T>(`reports/${q.get('period') || 'month'}/${q.get('start') || 'latest'}`);
       case '/api/forecasts': return file<T>(`forecasts/${q.get('series') || 'Store total'}`);

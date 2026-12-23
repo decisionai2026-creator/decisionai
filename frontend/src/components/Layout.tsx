@@ -15,6 +15,11 @@ const ICONS: Record<string, ReactNode> = {
   reports: <path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" />,
   credit: <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM5 17a3 3 0 0 1 3-3h11M9 8h6M9 11h4" />,
   leaks: <path d="M12 3C8 8 6 11 6 14a6 6 0 0 0 12 0c0-3-2-6-6-11zM10 15a2 2 0 0 0 2 2" />,
+  profit: <path d="M12 3v18M16.5 7.5C15.5 6 14 5.5 12 5.5c-2.5 0-4.5 1.200-4.500 3.200S9.500 11.500 12 12s4.500 1.300 4.500 3.300-2 3.200-4.500 3.200c-2 0-3.500-.5-4.500-2" />,
+  sizes: <path d="M8 3L3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z" />,
+  deliveries: <path d="M2 6h11v10H2zM13 10h4l4 3v3h-8M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />,
+  orders: <path d="M9 4h6v3H9zM9 5H5v16h14V5h-4M8 12h8M8 16h5" />,
+  connect: <path d="M9 15l6-6M10.500 6.500l2-2a4 4 0 0 1 6 6l-2 2M13.500 17.500l-2 2a4 4 0 0 1-6-6l2-2" />,
   whatif: <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4" />,
   forecasts: <path d="M3 17l5-5 4 3 8-8M15 7h5v5" />,
   inventory: <path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8" />,
@@ -48,9 +53,9 @@ export function Layout({ children, badge }: { children: ReactNode; badge?: numbe
   useEffect(() => { if (user && !guideSeen(user)) setGuide(true); }, [user]);   // first login: start the voice guide
   const openGuide = () => { setOpen(false); setGuide(true); };
   const items = [
-    ['overview', '/overview', 'Overview'], ['sales', '/sales', 'Sales'], ['reports', '/reports', 'Reports'], ['whatif', '/whatif', 'What if'], ['leaks', '/leaks', 'Money leaks'], ['forecasts', '/forecasts', 'Forecasts'],
-    ['inventory', '/inventory', 'Inventory actions'], ['customers', '/customers', 'Customers'], ['credit', '/credit', 'Credit book'], ['assistant', '/assistant', 'AI assistant'],
-    ['upload', '/upload', 'Upload data'], ['notifications', '/notifications', 'Notifications'], ['settings', '/settings', 'Settings'],
+    ['overview', '/overview', 'Overview'], ['sales', '/sales', 'Sales'], ['reports', '/reports', 'Reports'], ['whatif', '/whatif', 'What if'], ['leaks', '/leaks', 'Money leaks'], ['profit', '/profit', 'Real profit'], ['forecasts', '/forecasts', 'Forecasts'],
+    ['inventory', '/inventory', 'Inventory actions'], ['sizes', '/sizes', 'Sizes and colours'], ['orders', '/orders', 'Supplier orders'], ['deliveries', '/deliveries', 'Deliveries'], ['customers', '/customers', 'Customers'], ['credit', '/credit', 'Credit book'], ['assistant', '/assistant', 'AI assistant'],
+    ['upload', '/upload', 'Upload data'], ...(user?.role === 'staff' ? [] : [['connect', '/connect', 'Connections']]), ['notifications', '/notifications', 'Notifications'], ['settings', '/settings', 'Settings'],
     ...(can.admin(user) ? [['admin', '/admin', 'Admin']] : []),
   ];
   return (

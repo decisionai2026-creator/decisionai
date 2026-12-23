@@ -38,4 +38,7 @@ export function monthLabel(iso: string, lang: Lang = 'en'): string {
   return (lang === 'ar' ? MONTHS_AR : MONTHS_EN)[m - 1];
 }
 
+/** Product names: SHOUTED names are made readable, others stay as the shop wrote them ("Black / XL"). */
+export const productName = (s: string) => (s === s.toUpperCase() ? title(s) : s);
+
 export const title = (s: string) => s.toLowerCase().replace(/(^|[\s/(-])\S/g, (c) => c.toUpperCase());

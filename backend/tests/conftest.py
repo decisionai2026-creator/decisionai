@@ -14,6 +14,8 @@ os.environ.setdefault("RUN_BACKTEST", "0")
 os.environ.setdefault("ANTHROPIC_API_KEY", "")
 os.environ.setdefault("MARKET_SYNC_MINUTES", "0")          # no live market fetch in tests; tests/test_market.py feeds samples
 os.environ.setdefault("MARKET_CHECK_HOURS", "0")           # and no AI check of the announcements
+os.environ.setdefault("CONNECT_SYNC_HOURS", "0")          # no Shopify or Odoo calls; tests/test_connect.py fakes them
+os.environ.setdefault("SECRET_KEY", "test-secret-key-for-the-tests-only-0123456789")
 os.environ.setdefault("CALENDAR_ICS_URL", "")          # no network in tests; tests/test_calendar.py feeds a sample calendar
 
 ROOT = Path(__file__).resolve().parents[1]

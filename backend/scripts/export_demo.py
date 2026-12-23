@@ -77,6 +77,33 @@ def save(name: str, data) -> None:
     path.write_text(json.dumps(clean(data), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+def new_screens(s, products, stock, recs, now, today) -> None:
+    """Sizes (from the real product names), real profit (sample costs) and deliveries (simulated, and marked as such)."""
+    from app.services import deliveries as dl
+    from app.services.profit import calculate
+    from app.services.sizes import analyse
+    r = analyse(s, products, pd.DataFrame(), stock, recs, price_sensitivity(s), now.date(), seasonal=False)
+    save("sizes", {**r, "total": len(r["styles"]), "page": 1, "page_size": 20})
+
+    # The dataset has no delivery results: outcomes below are drawn at random, only to show the screen.
+    rng = np.random.default_rng(7)
+    x = s[(s.channel == "Website") & (s.payment_method == "Cash on delivery") & (s.quantity > 0) & (s.invoice_datetime > now - pd.Timedelta(days=180))]
+    base = {"Cairo": .09, "Giza": .11, "Alexandria": .12}
+    rows = []
+    for inv, g in x.groupby("invoice_id"):
+        first = g.iloc[0]
+        waiting = first.invoice_datetime > now - pd.Timedelta(days=3)
+        refused = rng.random() < base.get(first.governorate, .2)
+        rows.append({"order_id": inv, "order_date": first.invoice_datetime.date(), "status": "pending" if waiting else "refused" if refused else "delivered", "cod": True,
+                     "value_egp": float(g.line_total_egp.sum()), "governorate": first.governorate or "", "customer_id": "", "items": [[p, int(q)] for p, q in zip(g.product_id, g.quantity)]})
+    d = pd.DataFrame(rows)
+    costs = {"shipping_per_order": 60, "return_shipping": 40, "packaging_per_order": 10, "cod_fee_pct": 1, "payment_fee_pct": 2.75, "ads_per_month": 25000, "fixed_per_month": 60000}
+    save("deliveries", {**dl.analyse(d, dict(zip(products.product_id, products.description)), costs), "sample": True})
+    for n in (30, 90, 365):
+        save(f"profit/{n}", {**calculate(s, products, pd.DataFrame(), pd.DataFrame(), costs, n), "sample": True})
+    save("purchase-orders", {"orders": [], "can_edit": True})
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-backtest", action="store_true")
@@ -302,6 +329,7 @@ def main() -> None:
     save("uploads", {"uploads": [{"id": 1, "file_name": "sales_transactions.csv", "kind": "sales", "detected_format": "standard",
                                   "status": "analysed", "lines": len(sales), "net_sales_egp": float((sales.quantity * sales.unit_price_egp).sum()) if "unit_price_egp" in sales else 0,
                                   "error": "", "created_at": today, "report": {}}], "analysis_status": "done"})
+    new_screens(s, products, stock, recs, res.today, today)
     from app.services.market_data import demo_payload
     save("market", demo_payload())
     from app.services.business_impact import impact

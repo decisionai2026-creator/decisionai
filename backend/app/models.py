@@ -392,3 +392,82 @@ class Invoice(Base):
     confirmed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     paid_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class Integration(Base):
+    """A connection to the shop's own Shopify store or Odoo database. The secret is kept encrypted (services/connect/vault.py)."""
+    __tablename__ = "integrations"
+    __table_args__ = (Index("ix_integration_store_kind", "store_id", "kind", unique=True),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"))
+    kind: Mapped[str] = mapped_column(String(12))                  # shopify | odoo
+    address: Mapped[str] = mapped_column(String(200))              # my-shop.myshopify.com | https://company.odoo.com
+    account: Mapped[dict] = mapped_column(JSON, default=dict)      # not secret: client_id, or database, login and api
+    secret_enc: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(12), default="new")  # new | syncing | ok | failed
+    error: Mapped[str] = mapped_column(Text, default="")
+    synced_to: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)      # orders changed up to here are in (UTC)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    report: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class ProductVariant(Base):
+    """Size and colour of a product code. style groups the codes that are the same garment."""
+    __tablename__ = "product_variants"
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), primary_key=True)
+    product_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    style: Mapped[str] = mapped_column(String(200), index=True)
+    size: Mapped[str] = mapped_column(String(30), default="")
+    colour: Mapped[str] = mapped_column(String(40), default="")
+
+
+class StoreCost(Base):
+    """What selling costs besides the goods: shipping, packaging, payment fees, ads and fixed costs."""
+    __tablename__ = "store_costs"
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), primary_key=True)
+    data: Mapped[dict] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+class Delivery(Base):
+    """One online order and how its delivery ended. No names, phones or addresses are kept: only the area."""
+    __tablename__ = "deliveries"
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), primary_key=True)
+    order_id: Mapped[str] = mapped_column(String(60), primary_key=True)
+    source: Mapped[str] = mapped_column(String(20), default="")            # shopify | file
+    order_date: Mapped[date] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(12), default="pending")     # pending | delivered | refused
+    cod: Mapped[bool] = mapped_column(Boolean, default=True)
+    value_egp: Mapped[float] = mapped_column(Float, default=0)
+    governorate: Mapped[str] = mapped_column(String(60), default="")
+    customer_id: Mapped[str] = mapped_column(String(40), default="")
+    items: Mapped[list] = mapped_column(JSON, default=list)                # [[product_id, units], ...]
+
+
+class SupplierContact(Base):
+    """WhatsApp number of a supplier. Kept apart from the supplier list, so a new supplier file does not erase it."""
+    __tablename__ = "supplier_contacts"
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), primary_key=True)
+    supplier_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    phone: Mapped[str] = mapped_column(String(30), default="")
+
+
+class PurchaseOrder(Base):
+    """An order to a supplier: drafted from the purchase plan, checked by a person, then sent by that person."""
+    __tablename__ = "purchase_orders"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), index=True)
+    number: Mapped[str] = mapped_column(String(20))
+    supplier_id: Mapped[str] = mapped_column(String(40), default="")
+    supplier_name: Mapped[str] = mapped_column(String(160), default="")
+    status: Mapped[str] = mapped_column(String(12), default="draft")       # draft | sent | received | cancelled
+    lines: Mapped[list] = mapped_column(JSON, default=list)                # [{product_id, description, qty, unit_cost_egp}]
+    total_egp: Mapped[float] = mapped_column(Float, default=0)
+    note: Mapped[str] = mapped_column(String(300), default="")
+    odoo_ref: Mapped[str] = mapped_column(String(40), default="", server_default="")
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    received_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
