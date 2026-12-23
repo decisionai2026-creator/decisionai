@@ -87,7 +87,7 @@ def run_for_store(db: Session, store_id: int, trigger: str = "upload", run_backt
         run.status, run.finished_at, run.today = "done", datetime.utcnow(), res.today.date()
         run.models, run.backtest, run.checks, run.seconds = fc.models, fc.backtest, res.checks, res.seconds
         kpis = compute_kpis(sales, products, stock, res.products, res.purchase_plan, res.today)
-        run.info = {**res.info, "kpis": kpis, "as_of": fc.as_of.date().isoformat(), "forecast_weeks": [w.date().isoformat() for w in fc.weeks],
+        run.info = {**res.info, "kpis": kpis, "proof": fc.proof, "as_of": fc.as_of.date().isoformat(), "forecast_weeks": [w.date().isoformat() for w in fc.weeks],
                     "high_value_lapsed": int(res.customers.alert_high_value_lapsed.sum())}
         db.commit()
     except Exception as e:  # noqa: BLE001 - the error is shown on the Admin screen

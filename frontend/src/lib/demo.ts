@@ -56,6 +56,7 @@ export async function demoRequest<T>(method: string, path: string, body?: unknow
       }
       case '/api/leakage': return file<T>(`leakage/${q.get('days') || '90'}`);
       case '/api/reports': return file<T>(`reports/${q.get('period') || 'month'}/${q.get('start') || 'latest'}`);
+      case '/api/forecasts/proof': return file<T>('proof');
       case '/api/forecasts': return file<T>(`forecasts/${q.get('series') || 'Store total'}`);
       case '/api/inventory/purchase-plan': return file<T>('purchase-plan');
       case '/api/customers': return file<T>(`customers/${q.get('segment') || 'all'}`);

@@ -6,6 +6,7 @@ import { Card, PageHeader, Pill } from '../components/ui';
 import { day, num, pct } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import type { Forecasts } from '../lib/types';
+import { Link } from '../lib/router';
 import { useApi } from '../lib/useApi';
 
 export function ForecastsPage() {
@@ -21,10 +22,11 @@ export function ForecastsPage() {
       <PageHeader
         title={t('Forecasts')}
         subtitle={t('Weekly demand for the next 13 weeks, to {date}', { date: day(last, lang, { year: true }) })}
-        actions={
+        actions={<>
+          <Link to="/proof" className="btn">{t('Was it right? See the test')}</Link>
           <select className="input" style={{ minWidth: 220 }} aria-label={t('Store total')} value={series} onChange={(e) => setSeries(e.target.value)}>
             {data.series_options.map((s) => <option key={s} value={s}>{s === 'Store total' ? t('Store total') : s}</option>)}
-          </select>
+          </select></>
         }
       />
       <Card title={t('Units sold per week: actual and forecast')} right={loading ? <span className="muted small">{t('Loading…')}</span> : undefined}>

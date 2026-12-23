@@ -214,6 +214,9 @@ def main() -> None:
         save(f"forecasts/{c}", {**common, "series": c, "history": series(fc.history_categories[c]), "forecast": series(fc.categories[c]),
                                 "model": fc.models["Categories"], "accuracy": backtest.get("Categories")})
 
+    from app.services.proof import summary as proof_summary
+    save("proof", proof_summary(fc.proof))
+
     # Inventory: first 4 pages per action (the demo search filters within these)
     counts = {slug: int((recs.action == name).sum()) for slug, name in SLUGS.items()}
     highlights = {slug: (recs[recs.action == SLUGS[slug]].head(1)[COLUMNS].to_dict("records") or [None])[0]
